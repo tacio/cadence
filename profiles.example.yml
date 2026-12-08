@@ -1,0 +1,25 @@
+# Copy to ~/.dbt/profiles.yml (never commit the real one).
+# Auth: run `gcloud auth application-default login` once; dbt then uses those credentials (method: oauth).
+cadence:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: cadence_dev            # your sandbox; tables here expire after 7 days
+      location: US
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 5368709120   # 5 GiB: any single query above this fails instead of billing
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: cadence                # what the dashboard reads
+      location: US
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 10737418240  # 10 GiB

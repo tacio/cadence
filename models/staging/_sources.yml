@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: gharchive
+    description: >
+      Slim aggregate of the public GH Archive event tables, built by hand with sql/01_user_day.sql
+      (3 columns of githubarchive.day.2026*, Mar to Jun 2026). v2 replaces it with an incremental dbt model.
+    database: "{{ target.project }}"
+    schema: cadence
+    tables:
+      - name: user_day
+        description: One row per GitHub account per UTC day with at least one public event. Bot ([bot]) logins removed.
+        columns:
+          - name: activity_date
+            description: UTC day of activity. Partition column.
+          - name: actor_id
+            description: GitHub account id (actor.id). Stable across login renames.
+          - name: login
+            description: The login the account used last that day.
+          - name: event_count
+            description: Public events by this account that day.

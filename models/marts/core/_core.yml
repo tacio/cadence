@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar spine, one row per day of the loaded window.
+    columns:
+      - name: date_day
+        description: The calendar day (UTC). Primary key.
+        data_tests: [unique, not_null]
+      - name: week_start
+        description: Monday of the ISO week.
+      - name: month_start
+        description: First day of the month.
+      - name: day_name
+        description: English day name.
+      - name: is_weekend
+        description: True on Saturday and Sunday.
+      - name: is_warm_up_month
+        description: True in the first loaded month, where every user looks new. Marts hide it.
+
+  - name: fct_user_lifecycle_monthly
+    description: >
+      One row per user per month with the user's lifecycle state: new, retained, resurrected,
+      or churned (active last month, not this month). Includes the warm-up month, flagged.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, month]
+    columns:
+      - name: user_id
+        description: GitHub account id.
+        data_tests: [not_null]
+      - name: month
+        description: First day of the calendar month the state applies to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: lifecycle_state
+        description: new, retained, resurrected or churned.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [new, retained, resurrected, churned]
+      - name: is_active
+        description: False only for churn rows.
+      - name: prev_active_month
+        description: The user's previous active month, null for new users.
+      - name: is_warm_up_month
+        description: True in the first loaded month; every user is "new" there, so marts exclude it.

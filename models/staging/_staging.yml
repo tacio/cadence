@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_gharchive__user_day
+    description: One row per user per UTC day with at least one public event. Bots ([bot] logins) removed.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, activity_date]
+    columns:
+      - name: activity_date
+        description: UTC day of activity.
+        data_tests: [not_null]
+      - name: user_id
+        description: GitHub account id (actor.id).
+        data_tests: [not_null]
+      - name: login
+        description: The login the account used last that day.
+      - name: event_count
+        description: Public events by this user that day (never commits; see docs/decisions.md).
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1

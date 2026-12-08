@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: mart_kpi_daily
+    description: Daily DAU, rolling WAU (7 days) and MAU (28 days), and stickiness. Read by the dashboard.
+    columns:
+      - name: metric_date
+        description: UTC day. Primary key.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: dau
+        description: Distinct users active that day.
+        data_tests: [not_null]
+      - name: wau
+        description: Distinct users active in the 7 days ending that day. Null while the window reaches before the first loaded day.
+      - name: mau
+        description: Distinct users active in the 28 days ending that day. 28 days hold exactly four of each weekday, so weekend dips cancel out.
+      - name: stickiness
+        description: DAU / MAU. The share of monthly users active on a given day.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: false
+
+  - name: mart_lifecycle_monthly
+    description: Users per month per lifecycle state, churned as a negative number. Read by the stacked bar chart.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [month, lifecycle_state]
+    columns:
+      - name: month
+        description: First day of the calendar month.
+        data_tests: [not_null]
+      - name: lifecycle_state
+        description: new, retained, resurrected or churned.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [new, retained, resurrected, churned]
+      - name: users
+        description: Users in that state. Negative for churned.
+
+  - name: mart_kpi_monthly
+    description: One row per month with the headline KPIs for the dashboard tiles.
+    columns:
+      - name: month
+        description: First day of the calendar month. Primary key.
+        data_tests: [unique, not_null]
+      - name: monthly_active_users
+        description: Distinct users active in the calendar month.
+      - name: avg_dau
+        description: Average DAU over the month.
+      - name: mau_28d_month_end
+        description: Rolling 28-day MAU on the last day of the month.
+      - name: avg_stickiness
+        description: Average daily DAU / MAU over the month.
+      - name: new_users
+        description: Active this month, first seen this month.
+      - name: retained_users
+        description: Active this month and last month.
+      - name: resurrected_users
+        description: Active this month, not last month, seen before.
+      - name: churned_users
+        description: Active last month, not this month (positive here).
+      - name: quick_ratio
+        description: (new + resurrected) / churned. Above 1 the user base grows.
+
+  - name: mart_cohort_retention
+    description: Share of each first-active-month cohort that is active N months later. Read by the retention heatmap.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [cohort_month, months_since_first]
+    columns:
+      - name: cohort_month
+        description: Month of the cohort's first activity since the window start.
+        data_tests: [not_null]
+      - name: months_since_first
+        description: Months between the cohort month and the activity month. 0 is the cohort month itself.
+        data_tests: [not_null]
+      - name: active_users
+        description: Cohort members active in that month.
+      - name: cohort_size
+        description: Users in the cohort (active users at month 0).
+      - name: retention_rate
+        description: active_users / cohort_size.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1

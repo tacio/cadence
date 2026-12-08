@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, decision, why.
 
+- 2026-12-08 (v1): dbt Core 1.12 (open source, `pip install dbt-bigquery`), not dbt v2. v2 runs on the dbt platform; Core is what the plan's CI and Terraform phases assume. Tests use the `arguments:` syntax so the project has no deprecation warnings, which would become errors on v2.
+- 2026-12-08 (v1): `cadence.user_day` stays a hand-built source (sql/01) in v1; dbt starts at staging. v2 turns ingest into an incremental model. This keeps v1 to "move logic, change no number".
+- 2026-12-08 (v1): Dev and prod are two datasets in one project: `cadence_dev` (tables expire after 7 days, so dev copies never eat free storage) and `cadence`. Each target has `maximum_bytes_billed` (5 GiB dev, 10 GiB prod).
+- 2026-12-08 (v1): Added dbt_utils now rather than in v2: compound-key uniqueness (`unique_combination_of_columns`) is the main test on user-by-month tables, and dbt has no built-in for it.
+- 2026-12-08 (v1): `mart_kpi_daily` is a table, not incremental as the plan sketched. Rolling 28-day windows make incremental logic subtle, and incremental is v2's topic. The +1/-1 running-sum method from v0 is kept, not the row expansion the plan described.
+- 2026-12-08 (v1): Lifecycle states are stored per user (`fct_user_lifecycle_monthly`, with churn rows) and the dashboard marts are plain group-bys on it. Cohorts are first active month since 1 Mar 2026; March is not a cohort because it mixes new and long-time users.
 - 2026-12-08: Cut the v0 window to Mar to Jun 2026 (Apr to Jun visible). From ~2026-07-09 accounts with >100 events a day rise from ~2k to ~12k and take 66% of events, while distinct actors fall ~40% and total events rise. That looks like the archive capturing heavy automation at the expense of everyone else, not a real drop in users.
 - 2026-12-08: Billing is enabled on gh-cadence-517102 (not the sandbox), so user_day is date-partitioned.
 
