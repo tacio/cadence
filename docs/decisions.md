@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, decision, why.
 
+- 2026-12-08 (v1): After the dashboard moved to the dbt marts, dropped the v0 tables (daily_metrics, monthly_lifecycle, kpi_monthly) and the one-off reconciliation query. Both stay reproducible from the v0.1.0 and v1.0.0 tags.
 - 2026-12-08 (v1): dbt Core 1.12 (open source, `pip install dbt-bigquery`), not dbt v2. v2 runs on the dbt platform; Core is what the plan's CI and Terraform phases assume. Tests use the `arguments:` syntax so the project has no deprecation warnings, which would become errors on v2.
 - 2026-12-08 (v1): `cadence.user_day` stays a hand-built source (sql/01) in v1; dbt starts at staging. v2 turns ingest into an incremental model. This keeps v1 to "move logic, change no number".
 - 2026-12-08 (v1): Dev and prod are two datasets in one project: `cadence_dev` (tables expire after 7 days, so dev copies never eat free storage) and `cadence`. Each target has `maximum_bytes_billed` (5 GiB dev, 10 GiB prod).
