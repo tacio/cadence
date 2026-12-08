@@ -74,7 +74,11 @@ approving every query that costs money and reviewing every change. Conventions l
 
 ## What I learned
 
-_To be written by me._
+* Configuring a GCP project from the web console from scratch
+* Main engagement KPIs used by companies with consumer facing products
+* Connecting BigQuery to Looker / DataStudio
+* Steering the model to get the updated interface information for Google DataStudio
+* Some interesting insights about Github user engagement in the past few months
 
 ## Run it yourself
 
