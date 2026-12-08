@@ -1,0 +1,10 @@
+.env
+*.json.key
+service-account*.json
+profiles.yml
+.venv/
+__pycache__/
+target/
+dbt_packages/
+logs/
+.DS_Store
