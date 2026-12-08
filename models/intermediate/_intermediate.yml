@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_user_activity_monthly
+    description: One row per user per calendar month in which the user was active at least one day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, activity_month]
+    columns:
+      - name: user_id
+        description: GitHub account id.
+        data_tests: [not_null]
+      - name: activity_month
+        description: First day of the calendar month (UTC).
+        data_tests: [not_null]
+      - name: active_days
+        description: Distinct UTC days the user was active in the month.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 31
+      - name: event_count
+        description: Public events by the user in the month.

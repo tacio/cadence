@@ -27,6 +27,19 @@ and a dry run over all of it did not even finish in 2 minutes.
 | 2026-12-08 | sql/02 to 04 (metrics tables) | 1.23 GiB each | 1.23 GiB each | Read only user_day, never GH Archive |
 | 2026-12-08 | sql/checks.sql | 1.44 GiB | 1.44 GiB | Includes the raw DAU hand check on 2 days |
 
+| 2026-12-08 | dbt build, dev (v1, 8 models + 34 tests) | ~8.3 GiB | ~8.3 GiB | Reads only cadence.user_day. Largest: int_user_activity_monthly 1.8 GiB, mart_kpi_daily 1.2 GiB |
+| 2026-12-08 | dbt build, prod (v1) | ~7.8 GiB | ~7.8 GiB | Same models into `cadence` |
+| 2026-12-08 | analyses/reconcile_v0.sql (dev and prod) | <1 MiB | 20 MiB | 0 rows differ from v0 |
+| 2026-12-08 | sql/checks.sql (raw DAU hand check) | 0.21 GiB | 0.21 GiB | 2 days match exactly |
+
+**v1 total: 99 jobs, 17.3 GiB billed (1.7% of the free 1 TiB), $0.** Measured from `INFORMATION_SCHEMA.JOBS_BY_USER`.
+Storage after v1: 6.5 GiB (user_day 2.8, plus int and fct tables 1.8 in each of `cadence` and `cadence_dev`). The dev copies expire after 7 days.
+
+### v1 optimization: filter on the partition column, not on a flag
+`mart_lifecycle_monthly` first excluded the warm-up month with `where not is_warm_up_month`. BigQuery cannot prune partitions on a boolean column,
+so it read every month of `fct_user_lifecycle_monthly`: **586 MiB**. Filtering on the partition column instead
+(`where month > date_trunc(window_start, month)`) skips the March partition: **468 MiB (-20%)**. `mart_kpi_monthly` went from 784 to 615 MiB the same way.
+
 **v0 total, all 20 jobs tonight: 41.6 GiB billed, about 4% of the monthly free 1 TiB, $0.**
 Storage: 2.84 GiB of the 10 GiB free.
 A dashboard load reads only `daily_metrics`, `kpi_monthly` and `monthly_lifecycle` (each a few KB; BigQuery bills a 10 MB minimum per table).
