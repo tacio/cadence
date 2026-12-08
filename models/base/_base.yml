@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: base_user_day
+    description: >
+      One row per GitHub account per UTC day with at least one public event, loaded incrementally from
+      GH Archive (insert_overwrite on daily partitions). Raw: bots kept, event types kept as-is.
+      Partitioned by activity_date with require_partition_filter, so any query without a date filter fails
+      instead of scanning every day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [actor_id, activity_date]
+          config:
+            where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+    columns:
+      - name: activity_date
+        description: UTC day of activity. Partition column (daily).
+        data_tests:
+          - not_null:
+              config:
+                where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+      - name: actor_id
+        description: GitHub account id (actor.id). Stable across login renames. Cluster column.
+        data_tests:
+          - not_null:
+              config:
+                where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+      - name: login
+        description: The login the account used last that day.
+      - name: event_count
+        description: Public events by this account that day, all types.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+              config:
+                where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+      - name: event_types
+        description: Array of (event_type, event_count), one entry per event type the account produced that day.

@@ -2,7 +2,14 @@ version: 2
 
 models:
   - name: mart_kpi_daily
-    description: Daily DAU, rolling WAU (7 days) and MAU (28 days), and stickiness. Read by the dashboard.
+    description: Daily DAU, rolling WAU (7 days) and MAU (28 days), contributor DAU and MAU, and stickiness. Human users only. Read by the dashboard.
+    data_tests:
+      - dbt_expectations.expect_column_pair_values_A_to_be_greater_than_B:
+          arguments:
+            column_A: mau
+            column_B: contributor_mau
+            or_equal: true
+            row_condition: "mau is not null"
     columns:
       - name: metric_date
         description: UTC day. Primary key.
@@ -14,8 +21,12 @@ models:
                 to: ref('dim_date')
                 field: date_day
       - name: dau
-        description: Distinct users active that day.
+        description: Distinct human users active that day.
         data_tests: [not_null]
+      - name: contributor_dau
+        description: Distinct human users with at least one contributor action that day.
+      - name: contributor_mau
+        description: Distinct human users with a contributor action in the 28 days ending that day.
       - name: wau
         description: Distinct users active in the 7 days ending that day. Null while the window reaches before the first loaded day.
       - name: mau
@@ -63,7 +74,7 @@ models:
       - name: avg_stickiness
         description: Average daily DAU / MAU over the month.
       - name: new_users
-        description: Active this month, first seen this month.
+        description: Active this month, first public event ever this month.
       - name: retained_users
         description: Active this month and last month.
       - name: resurrected_users
@@ -81,7 +92,7 @@ models:
             combination_of_columns: [cohort_month, months_since_first]
     columns:
       - name: cohort_month
-        description: Month of the cohort's first activity since the window start.
+        description: Month of the cohort's first public event ever (dim_users.first_active_month).
         data_tests: [not_null]
       - name: months_since_first
         description: Months between the cohort month and the activity month. 0 is the cohort month itself.
@@ -97,3 +108,62 @@ models:
               arguments:
                 min_value: 0
                 max_value: 1
+
+  - name: mart_l28_histogram
+    description: >
+      Users by number of active days in the 28 days ending each day (L28, 1 to 28). Human users only.
+      Summed over buckets it equals that day's MAU. Read by the Depth page.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [metric_date, l28_days]
+    columns:
+      - name: metric_date
+        description: UTC day the 28-day window ends on.
+        data_tests: [not_null]
+      - name: is_month_end
+        description: True on the last day of a month. The dashboard filters on it to show one histogram per month.
+      - name: l28_days
+        description: Active days in the 28 days ending metric_date.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 28
+      - name: users
+        description: Human users with exactly l28_days active days.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: share_of_mau
+        description: users / MAU of that day.
+
+  - name: mart_bot_share_monthly
+    description: >
+      Accounts and events per month by account type: human, or the bot rule that flagged the account.
+      Shows how much of GH Archive activity the bot flag removes. Read by the Depth page.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [month, account_type]
+    columns:
+      - name: month
+        description: First day of the calendar month. Warm-up month excluded.
+        data_tests: [not_null]
+      - name: account_type
+        description: human, or the bot_reason from dim_users.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['human', '[bot] login', 'known bot list', 'bot-like login', 'over 500 events in a day']
+      - name: is_likely_bot
+        description: False for humans.
+      - name: accounts
+        description: Distinct accounts of this type active in the month.
+      - name: events
+        description: Public events by these accounts in the month.
+      - name: share_of_events
+        description: events / all events that month.
+      - name: share_of_accounts
+        description: accounts / all accounts active that month.

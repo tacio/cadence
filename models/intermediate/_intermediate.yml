@@ -1,16 +1,99 @@
 version: 2
 
 models:
-  - name: int_user_activity_monthly
-    description: One row per user per calendar month in which the user was active at least one day.
+  - name: int_user_activity_daily
+    description: >
+      One row per user per UTC active day, all accounts, with events split into contributor, light and
+      other tiers by the event_type_tiers seed. Incremental (insert_overwrite), partitioned by day,
+      require_partition_filter.
     data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, activity_date]
+          config:
+            where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+      - dbt_expectations.expect_column_pair_values_to_be_equal:
+          # the tiers must add up to the total: no event lost or double counted by the seed join
+          arguments:
+            column_A: event_count
+            column_B: contributor_event_count + light_event_count + other_event_count
+          config:
+            where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+    columns:
+      - name: activity_date
+        description: UTC day of activity. Partition column.
+        data_tests:
+          - not_null:
+              config:
+                where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+      - name: user_id
+        description: GitHub account id. Cluster column.
+        data_tests:
+          - not_null:
+              config:
+                where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+              config:
+                where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+      - name: login
+        description: The login the account used last that day.
+      - name: event_count
+        description: Public events that day, all types.
+      - name: contributor_event_count
+        description: Events whose type is a contributor action in event_type_tiers.
+      - name: light_event_count
+        description: Events whose type is a light action in event_type_tiers.
+      - name: other_event_count
+        description: Events whose type is not in event_type_tiers. Should stay 0; a new GitHub event type shows up here.
+        data_tests:
+          - dbt_expectations.expect_column_max_to_be_between:
+              arguments:
+                max_value: 0
+              config:
+                where: "activity_date between '{{ var('window_start') }}' and '{{ var('window_end') }}'"
+                severity: warn
+
+  - name: int_human_activity_daily
+    description: >
+      One row per human user per UTC active day in the loaded window: int_user_activity_daily minus the
+      accounts dim_users flags as likely bots. A view; every user metric starts here.
+    columns:
+      - name: activity_date
+        description: UTC day of activity.
+      - name: user_id
+        description: GitHub account id.
+      - name: event_count
+        description: Public events that day.
+      - name: contributor_event_count
+        description: Contributor-tier events that day.
+      - name: light_event_count
+        description: Light-tier events that day.
+      - name: is_contributor_day
+        description: True if the user did at least one contributor action that day.
+
+  - name: int_user_activity_monthly
+    description: One row per human user per calendar month in which the user was active at least one day.
+    data_tests:
+      - dbt_expectations.expect_column_pair_values_A_to_be_greater_than_B:
+          arguments:
+            column_A: active_days
+            column_B: contributor_days
+            or_equal: true
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [user_id, activity_month]
     columns:
       - name: user_id
         description: GitHub account id.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
       - name: activity_month
         description: First day of the calendar month (UTC).
         data_tests: [not_null]
@@ -21,5 +104,9 @@ models:
               arguments:
                 min_value: 1
                 max_value: 31
+      - name: contributor_days
+        description: Days in the month with at least one contributor action.
       - name: event_count
         description: Public events by the user in the month.
+      - name: contributor_event_count
+        description: Contributor-tier events in the month.
