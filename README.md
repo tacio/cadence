@@ -4,7 +4,7 @@
 GitHub, and this project tracks it the way a growth team would: DAU, WAU, MAU, stickiness, and
 how many users are new, retained, resurrected or churned each month.
 
-**Live dashboard:** _link coming tonight_
+**Live dashboard:** [Data Studio report](https://datastudio.google.com/reporting/58b14bde-d917-4609-bb66-40aceed57d6e) (Google Data Studio, formerly Looker Studio)
 
 ![Dashboard, page 1](docs/dashboard.png)
 
@@ -43,6 +43,8 @@ cadence.user_day          82.5M rows, one per user per day, partitioned by date
    ▼
 daily_metrics · monthly_lifecycle · kpi_monthly   (tiny tables the dashboard reads)
 ```
+
+The dashboard reads only the three small tables. Build steps: [docs/dashboard-guide.html](docs/dashboard-guide.html).
 
 Four SQL files in [`sql/`](sql), run in order with [`scripts/run_sql.sh`](scripts/run_sql.sh), which dry-runs every query and refuses to run past a byte cap.
 

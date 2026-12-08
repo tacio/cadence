@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Looker Studio build guide</title>
+<meta name="claude:search" content="A step-by-step guide to building a one-page growth dashboard in Looker Studio with the Portuguese interface. It shows sketches of the editor and the finished layout, then gives the exact settings for each chart: scorecards, a time series and a stacked column chart. Similar to a setup checklist or a click-by-click tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise, a field manual for one evening's task
+   IDEA: an instrument maker's assembly sheet: a sketch of the bench, then numbered fittings
+   PICTURE: annotated sketches of the Looker Studio editor and of the finished page
+   COLOUR and TYPE: aluminium ground, black ink, one orange pointer for "click here"; Geist
+   LAYOUT: sketches first, then one numbered card per chart with a settings table */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#101214,#eceef0);--mute:light-dark(#5a5f66,#a2a7ae);--line:light-dark(#c9ccd1,#34373c);--acc:#ff4f00;--pane:light-dark(#f4f5f6,#25282c);--red:light-dark(#c8341f,#ff6a52);--blue:light-dark(#2456c7,#7fa2ff);--teal:light-dark(#11806a,#4cc9a8);--sky:light-dark(#8fb0ec,#4a68a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:600;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;font-weight:600;margin:0 0 6px}
+h3{font-size:17px;margin:22px 0 6px;font-weight:600}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:17px;color:var(--mute);max-width:70ch}
+.note{font-size:13px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+svg text{font-family:Geist,system-ui,sans-serif}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;background:var(--card)}
+.nav a:hover,.nav a:focus-visible{border-color:var(--acc);outline:none}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px);margin-top:18px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px}
+.num{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:600;font-size:18px}
+ol{padding-left:20px;margin:6px 0 12px}li{margin:4px 0;max-width:72ch}
+table{border-collapse:collapse;width:100%;margin:8px 0 6px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+.pt{font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--pane);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.ui{background:var(--acc);color:#fff;padding:1px 6px;border-radius:4px;font-size:.92em;white-space:nowrap}
+.tip{border-left:3px solid var(--acc);padding:6px 12px;background:var(--pane);border-radius:0 8px 8px 0;margin:10px 0;max-width:72ch}
+.copy{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--pane);color:var(--ink);border-radius:6px;padding:4px 10px;min-height:32px;cursor:pointer;margin-left:6px}
+.copy:focus-visible{outline:2px solid var(--acc)}
+.title-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+@media(max-width:760px){.figs{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+<h1>Build the GH Cadence dashboard in Looker Studio</h1>
+<p class="lead">You have the three data sources. Next: six steps, about 40 minutes, for one page with 4 KPI tiles, a DAU/WAU/MAU line chart and a lifecycle bar chart. Menu names are in Portuguese, as your screen shows them. Chart titles stay in English for recruiters.</p>
+<p class="note">The pictures are hand-drawn sketches, not screenshots. Looker Studio moves buttons now and then, so if a label differs slightly, look for the same word in the right-hand panel.</p>
+
+<div class="figs">
+<figure class="fig">
+<svg viewBox="0 0 560 330" role="img" aria-label="Sketch of the Looker Studio editor: toolbar on top with Adicionar um gráfico, canvas in the middle, properties panel on the right with tabs Configuração and Estilo">
+  <rect x="1" y="1" width="558" height="328" rx="8" fill="var(--pane)" stroke="var(--line)"/>
+  <rect x="1" y="1" width="558" height="40" rx="8" fill="var(--card)" stroke="var(--line)"/>
+  <text x="14" y="26" font-size="12" fill="var(--mute)">Arquivo  Editar  Visualizar  Inserir  Página  Organizar  Recurso</text>
+  <rect x="14" y="48" width="150" height="26" rx="5" fill="none" stroke="var(--acc)" stroke-width="2"/>
+  <text x="24" y="66" font-size="12" fill="var(--ink)">+ Adicionar um gráfico ▾</text>
+  <text x="176" y="66" font-size="12" fill="var(--mute)">Adicionar um controle ▾</text>
+  <rect x="460" y="48" width="86" height="26" rx="13" fill="var(--blue)"/>
+  <text x="474" y="66" font-size="12" fill="#fff">Compartilhar</text>
+  <rect x="14" y="86" width="330" height="230" fill="var(--card)" stroke="var(--line)"/>
+  <text x="120" y="205" font-size="13" fill="var(--mute)">tela (canvas)</text>
+  <rect x="40" y="110" width="120" height="60" fill="none" stroke="var(--acc)" stroke-dasharray="4 3"/>
+  <text x="48" y="145" font-size="11" fill="var(--mute)">gráfico selecionado</text>
+  <rect x="356" y="86" width="190" height="230" fill="var(--card)" stroke="var(--line)"/>
+  <text x="368" y="106" font-size="12" font-weight="600" fill="var(--ink)">CONFIGURAÇÃO</text>
+  <text x="470" y="106" font-size="12" fill="var(--mute)">ESTILO</text>
+  <line x1="364" y1="113" x2="460" y2="113" stroke="var(--acc)" stroke-width="2"/>
+  <g font-size="11" fill="var(--mute)">
+    <text x="368" y="134">Fonte de dados</text><rect x="368" y="139" width="166" height="18" rx="3" fill="var(--pane)"/>
+    <text x="368" y="174">Dimensão do período</text><rect x="368" y="179" width="166" height="18" rx="3" fill="var(--pane)"/>
+    <text x="368" y="214">Dimensão</text><rect x="368" y="219" width="166" height="18" rx="3" fill="var(--pane)"/>
+    <text x="368" y="254">Métrica</text><rect x="368" y="259" width="166" height="18" rx="3" fill="var(--pane)"/>
+    <text x="368" y="294">Período padrão</text><rect x="368" y="299" width="166" height="12" rx="3" fill="var(--pane)"/>
+  </g>
+  <line x1="356" y1="86" x2="356" y2="316" stroke="var(--acc)" stroke-width="3"/>
+</svg>
+<figcaption>Where things are. Select a chart on the canvas, and its settings open in the right panel: what to show on <b>Configuração</b>, how it looks on <b>Estilo</b>.</figcaption>
+</figure>
+<figure class="fig">
+<svg viewBox="0 0 560 330" role="img" aria-label="Sketch of the finished page: title, four KPI tiles, a line chart with three lines, a stacked column chart with churn below zero">
+  <rect x="1" y="1" width="558" height="328" rx="8" fill="var(--card)" stroke="var(--line)"/>
+  <text x="18" y="30" font-size="15" font-weight="600" fill="var(--ink)">GitHub users, Apr to Jun 2026</text>
+  <g font-size="10" fill="var(--mute)">
+    <rect x="18" y="44" width="122" height="58" rx="5" fill="var(--pane)"/><text x="26" y="60">MAU (28d)</text><text x="26" y="84" font-size="17" fill="var(--ink)">5.69M</text><text x="26" y="97" fill="var(--red)">▼ 6.8%</text>
+    <rect x="150" y="44" width="122" height="58" rx="5" fill="var(--pane)"/><text x="158" y="60">Avg DAU</text><text x="158" y="84" font-size="17" fill="var(--ink)">636K</text>
+    <rect x="282" y="44" width="122" height="58" rx="5" fill="var(--pane)"/><text x="290" y="60">Stickiness</text><text x="290" y="84" font-size="17" fill="var(--ink)">10.8%</text>
+    <rect x="414" y="44" width="126" height="58" rx="5" fill="var(--pane)"/><text x="422" y="60">Quick ratio</text><text x="422" y="84" font-size="17" fill="var(--ink)">0.86</text>
+  </g>
+  <rect x="18" y="114" width="300" height="200" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="28" y="132" font-size="11" fill="var(--mute)">Série temporal: MAU, WAU, DAU</text>
+  <polyline points="30,160 90,156 150,162 210,172 270,184 308,190" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+  <polyline points="30,240 90,238 150,242 210,246 270,250 308,252" fill="none" stroke="var(--teal)" stroke-width="2.5"/>
+  <polyline points="30,290 90,289 150,290 210,292 270,294 308,295" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
+  <rect x="330" y="114" width="210" height="200" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="340" y="132" font-size="11" fill="var(--mute)">Colunas empilhadas: lifecycle</text>
+  <line x1="340" y1="230" x2="530" y2="230" stroke="var(--mute)"/>
+  <g>
+    <rect x="356" y="150" width="34" height="80" fill="var(--sky)"/><rect x="356" y="150" width="34" height="38" fill="var(--blue)"/><rect x="356" y="230" width="34" height="56" fill="var(--red)"/>
+    <rect x="420" y="160" width="34" height="70" fill="var(--sky)"/><rect x="420" y="190" width="34" height="10" fill="var(--teal)"/><rect x="420" y="160" width="34" height="30" fill="var(--blue)"/><rect x="420" y="230" width="34" height="58" fill="var(--red)"/>
+    <rect x="484" y="168" width="34" height="62" fill="var(--sky)"/><rect x="484" y="196" width="34" height="14" fill="var(--teal)"/><rect x="484" y="168" width="34" height="28" fill="var(--blue)"/><rect x="484" y="230" width="34" height="60" fill="var(--red)"/>
+  </g>
+  <g font-size="10" fill="var(--mute)"><text x="362" y="304">Apr</text><text x="426" y="304">May</text><text x="488" y="304">Jun</text></g>
+</svg>
+<figcaption>What you are building. Tile values are your real June numbers. Churned users draw below zero because the table stores them as negative.</figcaption>
+</figure>
+</div>
+
+<nav class="nav" aria-label="Steps">
+<a href="#s1">1 Prepare fields</a><a href="#s2">2 Title</a><a href="#s3">3 KPI tiles</a><a href="#s4">4 Line chart</a><a href="#s5">5 Lifecycle bars</a><a href="#s6">6 Share and screenshot</a>
+</nav>
+
+<section class="step" id="s1"><div class="num">1</div><div>
+<h2>Prepare three fields in the data sources</h2>
+<p>This makes stickiness show as a percent. Keep every <code>month</code> and <code>metric_date</code> field as type <b>Data</b>: "Dimensão do período" only lists full date fields, so "Ano e mês" would hide them.</p>
+<ol>
+<li>Menu <span class="ui">Recurso</span> → <span class="ui">Gerenciar fontes de dados adicionadas</span>.</li>
+<li>On <code>kpi_monthly</code> click <span class="ui">Editar</span>. Find <code>avg_stickiness</code>, click its <b>Tipo</b> cell and choose <b>Numérico → Porcentagem</b>.</li>
+<li>At the top, set <b>Atualização dos dados</b> to <b>12 horas</b>. Click <span class="ui">Concluído</span>.</li>
+<li>Repeat on <code>monthly_lifecycle</code>: freshness 12 horas.</li>
+<li>Repeat on <code>daily_metrics</code>: <code>stickiness</code> → <b>Porcentagem</b>, freshness 12 horas.</li>
+</ol>
+<div class="tip">Leave <b>Credenciais da fonte de dados</b> on <b>Proprietário</b> (owner). That is what lets public viewers see the charts without a Google Cloud account. It is safe because the charts read only the three tiny tables.</div>
+</div></section>
+
+<section class="step" id="s2"><div class="num">2</div><div>
+<h2>Add a page title that states the finding</h2>
+<ol>
+<li><span class="ui">Inserir</span> → <span class="ui">Texto</span>, then draw a wide box across the top of the canvas.</li>
+<li>Paste the title, then size it at about 24 in <span class="ui">Estilo</span> or the text toolbar.</li>
+</ol>
+<div class="title-box"><code id="t1">GitHub users, Apr to Jun 2026: MAU fell 11% and churn outpaced new users</code><button class="copy" data-c="t1">Copy</button></div>
+<p>Add a second small text box under it:</p>
+<div class="title-box"><code id="t2">Source: GH Archive public events, bot logins removed. Built with BigQuery SQL. github.com/tacio/cadence</code><button class="copy" data-c="t2">Copy</button></div>
+</div></section>
+
+<section class="step" id="s3"><div class="num">3</div><div>
+<h2>Four KPI tiles ("Visão geral")</h2>
+<p>Build one tile fully, then copy and paste it three times and change only the metric. Each tile shows June and the change against May.</p>
+<ol>
+<li><span class="ui">Adicionar um gráfico</span> → under <b>Visão geral</b>, pick the plain number (the first icon). Click on the canvas to drop it.</li>
+<li>In <span class="ui">Configuração</span>, set:</li>
+</ol>
+<table class="stack"><thead><tr><th>Campo (PT)</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td class="pt">Fonte de dados</td><td><code>kpi_monthly</code></td><td>Data source</td></tr>
+<tr><td class="pt">Dimensão do período</td><td><code>month</code></td><td>Which date the date range filters on</td></tr>
+<tr><td class="pt">Métrica</td><td><code>mau_28d_month_end</code></td><td>The number shown</td></tr>
+<tr><td class="pt">Período padrão</td><td><b>Personalizado</b>: 1 jun 2026 to 30 jun 2026</td><td>Shows June</td></tr>
+<tr><td class="pt">Período de comparação</td><td><b>Personalizado</b>: 1 mai 2026 to 31 mai 2026</td><td>Arrow and % vs May</td></tr>
+</tbody></table>
+<ol start="3">
+<li>On <span class="ui">Estilo</span>, turn on <b>Número compacto</b> so it reads 5.7M.</li>
+<li>Rename the label: in <span class="ui">Configuração</span>, click the pencil next to the metric name and type <b>MAU (28-day)</b>.</li>
+<li>Select the tile, press Ctrl+C, then Ctrl+V three times. Line the four up in a row and change each one's metric:</li>
+</ol>
+<table class="stack"><thead><tr><th>Tile</th><th>Métrica</th><th>Label</th><th>Estilo</th></tr></thead><tbody>
+<tr><td>2</td><td><code>avg_dau</code></td><td>Avg DAU</td><td>Número compacto</td></tr>
+<tr><td>3</td><td><code>avg_stickiness</code></td><td>Stickiness (DAU/MAU)</td><td>Precisão decimal: 1</td></tr>
+<tr><td>4</td><td><code>quick_ratio</code></td><td>Quick ratio</td><td>Precisão decimal: 2</td></tr>
+</tbody></table>
+<p>Put a small text box under each tile with its definition:</p>
+<table class="stack"><thead><tr><th>Tile</th><th>Definition to paste</th></tr></thead><tbody>
+<tr><td>MAU</td><td>Users active in the 28 days ending Jun 30</td></tr>
+<tr><td>Avg DAU</td><td>Average users active per day in June</td></tr>
+<tr><td>Stickiness</td><td>DAU / MAU: share of monthly users active on a given day</td></tr>
+<tr><td>Quick ratio</td><td>(new + resurrected) / churned. Below 1 means shrinking</td></tr>
+</tbody></table>
+<div class="tip">Check: the MAU tile should read 5.7M with a red drop of about 6.8% against May. If it shows a much bigger number, the <b>Período padrão</b> is still on Automático and the tile is adding up all three months.</div>
+</div></section>
+
+<section class="step" id="s4"><div class="num">4</div><div>
+<h2>DAU, WAU and MAU line chart ("Série temporal")</h2>
+<ol>
+<li><span class="ui">Adicionar um gráfico</span> → <b>Série temporal</b> → the first icon. Draw it on the left half, below the tiles.</li>
+</ol>
+<table class="stack"><thead><tr><th>Campo (PT)</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td class="pt">Fonte de dados</td><td><code>daily_metrics</code></td><td>Data source</td></tr>
+<tr><td class="pt">Dimensão</td><td><code>metric_date</code></td><td>X axis, one point per day</td></tr>
+<tr><td class="pt">Métrica</td><td><code>mau</code>, <code>wau</code>, <code>dau</code></td><td>Add three with <b>Adicionar métrica</b></td></tr>
+<tr><td class="pt">Período padrão</td><td><b>Personalizado</b>: 28 mar 2026 to 30 jun 2026</td><td>MAU needs 28 days of history, so it starts on Mar 28</td></tr>
+</tbody></table>
+<ol start="2">
+<li>On <span class="ui">Estilo</span>, find <b>Dados ausentes</b> and choose <b>Quebras de linha</b>, so missing values never drop to zero.</li>
+<li>Add a text box above the chart as its title:</li>
+</ol>
+<div class="title-box"><code id="t3">MAU slid from 6.4M to 5.7M; on a typical day about 1 in 9 monthly users is active</code><button class="copy" data-c="t3">Copy</button></div>
+<div class="tip">The weekly "teeth" in DAU and WAU are weekends. MAU is smooth because a 28-day window always holds exactly four of each weekday. That is the reason for 28 days rather than 30.</div>
+</div></section>
+
+<section class="step" id="s5"><div class="num">5</div><div>
+<h2>Monthly lifecycle bars ("Gráfico de colunas empilhadas")</h2>
+<ol>
+<li><span class="ui">Adicionar um gráfico</span> → <b>Barras</b> → <b>Gráfico de colunas empilhadas</b> (vertical bars stacked). Draw it on the right half.</li>
+</ol>
+<table class="stack"><thead><tr><th>Campo (PT)</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td class="pt">Fonte de dados</td><td><code>monthly_lifecycle</code></td><td>Data source</td></tr>
+<tr><td class="pt">Dimensão do período</td><td><code>month</code></td><td>Date to filter on</td></tr>
+<tr><td class="pt">Dimensão</td><td><code>month</code></td><td>One column per month</td></tr>
+<tr><td class="pt">Dimensão de detalhamento</td><td><code>lifecycle_state</code></td><td>Splits each column into new, retained, resurrected, churned</td></tr>
+<tr><td class="pt">Métrica</td><td><code>users</code> (Soma)</td><td>Bar height</td></tr>
+<tr><td class="pt">Período padrão</td><td><b>Personalizado</b>: 1 abr 2026 to 30 jun 2026</td><td>March is the warm-up month, so it is hidden</td></tr>
+<tr><td class="pt">Classificar</td><td><code>month</code>, <b>Crescente</b></td><td>Apr, May, Jun left to right</td></tr>
+</tbody></table>
+<ol start="2">
+<li>On <span class="ui">Estilo</span>, under <b>Cores por</b> choose <b>Valores de dimensão</b>, then set <b>churned</b> to red, <b>retained</b> to dark blue, <b>new</b> to light blue and <b>resurrected</b> to teal.</li>
+<li>Title text box:</li>
+</ol>
+<div class="title-box"><code id="t4">Churn outpaced new + returning users in May and June (churned shown below zero)</code><button class="copy" data-c="t4">Copy</button></div>
+<div class="tip">Check: June should show about 2.77M retained, 2.34M new, 0.86M resurrected and -3.72M churned. Hover a segment to see its number. April has no "resurrected" segment. That is expected, because only March comes before it.</div>
+</div></section>
+
+<section class="step" id="s6"><div class="num">6</div><div>
+<h2>Share and take the screenshot</h2>
+<ol>
+<li>Rename the report at the top left: <b>GH Cadence: GitHub user lifecycle</b>.</li>
+<li><span class="ui">Compartilhar</span> → <b>Gerenciar acesso</b>. Under link settings, change <b>Restrito</b> to <b>Qualquer pessoa com o link pode ver</b>. Click <span class="ui">Salvar</span> and copy the link.</li>
+<li>Open the link in an anonymous window (Ctrl+Shift+N) to confirm it loads without your login.</li>
+<li>Click <span class="ui">Visualizar</span> (top right), take a screenshot of the page, and save it as <code>docs/dashboard.png</code> in the repo folder.</li>
+<li>Send me the link. I'll add it and the screenshot to the README, push, and tag v0.1.0.</li>
+</ol>
+</div></section>
+</div>
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const t = document.getElementById(b.dataset.c).textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.c)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected: press Ctrl+C'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+    });
+  }
+}
+</script>
+</body>
+</html>
