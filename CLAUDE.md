@@ -11,7 +11,7 @@ Later versions move the logic into dbt (v1), incremental models (v2), CI (v3), T
 ## Layout
 - `sql/01_user_day.sql` hand-run ingest from GH Archive (the dbt source); `sql/checks.sql` raw DAU hand check
 - `models/` dbt models: `staging/` (stg_), `intermediate/` (int_), `marts/core` (dim_, fct_), `marts/growth` (mart_)
-- `tests/` singular dbt tests (business rules); `analyses/` one-off SQL compiled by dbt
+- `tests/` singular dbt tests (business rules); `analyses/` one-off SQL compiled by dbt (not run by `dbt build`)
 - `docs/dbt/index.html` static dbt docs site (`dbt docs generate --target prod --static`, then copy target/static_index.html)
 - `docs/cost-log.md` every query against GH Archive with measured bytes
 - `docs/decisions.md` one line per decision, newest first
