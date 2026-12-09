@@ -1,0 +1,17 @@
+login,reason
+Copilot,GitHub Copilot coding agent account
+web-flow,GitHub web commit signer
+regro-cf-autotick-bot,conda-forge version-bump automation
+OpenHarmonySCM-noreply,OpenHarmony mirror sync account
+greenkeeperio-bot,Greenkeeper dependency updates (pre-[bot] app)
+dependabot-preview,Dependabot preview (pre-[bot] app)
+renovate-bot,Renovate dependency updates (self-hosted)
+ImgBotApp,Imgbot image compression
+codecov-io,Codecov coverage comments
+codecov-commenter,Codecov coverage comments
+coveralls,Coveralls coverage comments
+pyup-bot,PyUp dependency updates
+snyk-bot,Snyk security fixes
+sonarcloud,SonarCloud analysis comments
+k8s-ci-robot,Kubernetes Prow CI
+openshift-ci-robot,OpenShift Prow CI

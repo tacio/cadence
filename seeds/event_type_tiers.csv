@@ -1,0 +1,18 @@
+event_type,activity_tier,description
+PushEvent,contributor,Pushed commits to a branch
+PullRequestEvent,contributor,"Opened, closed, merged or edited a pull request"
+PullRequestReviewEvent,contributor,Submitted a pull request review
+PullRequestReviewCommentEvent,contributor,Commented on a pull request diff
+IssuesEvent,contributor,"Opened, closed or edited an issue"
+IssueCommentEvent,contributor,Commented on an issue or pull request
+CommitCommentEvent,contributor,Commented on a commit
+CreateEvent,contributor,"Created a repository, branch or tag"
+ReleaseEvent,contributor,Published a release
+DiscussionEvent,contributor,Started or answered a discussion
+WatchEvent,light,Starred a repository
+ForkEvent,light,Forked a repository
+MemberEvent,light,Added or changed a collaborator
+PublicEvent,light,Made a repository public
+GollumEvent,light,Edited a wiki page
+DeleteEvent,light,Deleted a branch or tag
+SponsorshipEvent,light,Started or changed a sponsorship

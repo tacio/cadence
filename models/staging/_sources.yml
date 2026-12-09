@@ -1,21 +1,32 @@
 version: 2
 
 sources:
-  - name: gharchive
+  - name: githubarchive
     description: >
-      Slim aggregate of the public GH Archive event tables, built by hand with sql/01_user_day.sql
-      (3 columns of githubarchive.day.2026*, Mar to Jun 2026). v2 replaces it with an incremental dbt model.
+      Public GH Archive event tables (bigquery-public-data style, project `githubarchive`, one table per UTC day).
+      Read only by base_user_day, three columns at a time, always bounded by _TABLE_SUFFIX.
+    database: githubarchive
+    schema: day
+    tables:
+      - name: day
+        identifier: "20*"
+        description: >
+          Wildcard over the daily event tables (githubarchive.day.YYYYMMDD). The `20*` prefix means
+          _TABLE_SUFFIX is 'YYMMDD'. Never query it without a _TABLE_SUFFIX bound: every day since 2015 lives here.
+
+  - name: cadence
+    description: Tables built by hand in sql/, outside dbt, because they are one-off and too expensive to rebuild on every run.
     database: "{{ target.project }}"
     schema: cadence
     tables:
-      - name: user_day
-        description: One row per GitHub account per UTC day with at least one public event. Bot ([bot]) logins removed.
+      - name: user_first_seen
+        description: >
+          One row per GitHub account with a public event before 2025-11-01: the date of its first event since 2011.
+          Built once by sql/02_user_first_seen.sql (146.6 GiB, the project's most expensive query).
         columns:
-          - name: activity_date
-            description: UTC day of activity. Partition column.
           - name: actor_id
-            description: GitHub account id (actor.id). Stable across login renames.
-          - name: login
-            description: The login the account used last that day.
-          - name: event_count
-            description: Public events by this account that day.
+            description: GitHub account id (actor.id). Primary key.
+            data_tests: [unique, not_null]
+          - name: first_seen_date
+            description: UTC date of the account's first public event in GH Archive.
+            data_tests: [not_null]

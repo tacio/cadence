@@ -1,30 +1,43 @@
-# dbt project for GH Cadence (v1). Docs: https://docs.getdbt.com/reference/dbt_project.yml
+# dbt project for GH Cadence (v2). Docs: https://docs.getdbt.com/reference/dbt_project.yml
 name: cadence
-version: "1.0.0"
+version: "2.0.0"
 config-version: 2
 profile: cadence
 
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
+seed-paths: ["seeds"]
 macro-paths: ["macros"]
 target-path: target
 clean-targets: [target, dbt_packages]
 
 vars:
-  # The loaded window of cadence.user_day (built by sql/01_user_day.sql).
-  # The first month is a warm-up: everyone looks "new" in it, so marts hide it.
-  window_start: "2026-03-01"
+  # The loaded window. The first month is a warm-up: lifecycle states need the previous month,
+  # so marts hide it. Data after 2026-06-30 is unusable (see docs/decisions.md).
+  window_start: "2025-11-01"
   window_end: "2026-06-30"
+  # Incremental models reload the last loaded day plus this many days before it (late-arriving data).
+  lookback_days: 1
+  # dim_users flags an account as a likely bot above this many public events in one UTC day.
+  bot_daily_event_threshold: 500
 
 models:
   cadence:
     +persist_docs:        # copy model and column descriptions into BigQuery
       relation: true
       columns: true
+    base:
+      +materialized: incremental
     staging:
       +materialized: view
     intermediate:
       +materialized: table
     marts:
       +materialized: table
+
+seeds:
+  cadence:
+    +persist_docs:
+      relation: true
+      columns: true

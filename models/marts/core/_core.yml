@@ -15,13 +15,16 @@ models:
         description: English day name.
       - name: is_weekend
         description: True on Saturday and Sunday.
+      - name: is_month_end
+        description: True on the last day of the month.
       - name: is_warm_up_month
         description: True in the first loaded month, where every user looks new. Marts hide it.
 
   - name: fct_user_lifecycle_monthly
     description: >
-      One row per user per month with the user's lifecycle state: new, retained, resurrected,
-      or churned (active last month, not this month). Includes the warm-up month, flagged.
+      One row per human user per month with the user's lifecycle state: new (first public event ever is
+      this month), retained, resurrected, or churned (active last month, not this month).
+      Includes the warm-up month, flagged.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -29,7 +32,12 @@ models:
     columns:
       - name: user_id
         description: GitHub account id.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
       - name: month
         description: First day of the calendar month the state applies to.
         data_tests:
@@ -51,3 +59,47 @@ models:
         description: The user's previous active month, null for new users.
       - name: is_warm_up_month
         description: True in the first loaded month; every user is "new" there, so marts exclude it.
+
+  - name: dim_users
+    description: >
+      One row per GitHub account active in the loaded window, bots included and flagged. Holds the
+      all-years first_seen_date that defines a "new" user, and the bot flag every user metric filters on.
+    columns:
+      - name: user_id
+        description: GitHub account id (actor.id). Primary key.
+        data_tests: [unique, not_null]
+      - name: latest_login
+        description: The login the account used on its last active day in the window.
+      - name: first_seen_date
+        description: >
+          Date of the account's first public event in GH Archive (since 2011): from the all-years backfill
+          (sql/02_user_first_seen.sql) when the account was active before the window, else its first day in the window.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: "'2011-02-01'"
+                max_value: "'{{ var(\"window_end\") }}'"
+      - name: seen_before_window
+        description: True if the account has a public event before the window start (found by the backfill).
+      - name: first_active_month
+        description: Month of first_seen_date. The cohort key, and what "new" means in the lifecycle.
+      - name: first_window_date
+        description: First active day inside the loaded window.
+      - name: last_seen_date
+        description: Last active day inside the loaded window.
+      - name: active_days
+        description: Active days in the loaded window.
+      - name: event_count
+        description: Public events in the loaded window.
+      - name: max_daily_event_count
+        description: The account's busiest day, in events. Feeds the volume rule of the bot flag.
+      - name: is_likely_bot
+        description: True if any bot rule matched. Every user metric excludes these accounts.
+        data_tests: [not_null]
+      - name: bot_reason
+        description: The first bot rule that matched, strongest first; null for humans.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['[bot] login', 'known bot list', 'bot-like login', 'over 500 events in a day']

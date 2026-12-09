@@ -16,5 +16,6 @@ select
   date_trunc(date_day, month) as month_start,
   format_date('%A', date_day) as day_name,
   extract(dayofweek from date_day) in (1, 7) as is_weekend,
+  date_day = last_day(date_day, month) as is_month_end,
   date_trunc(date_day, month) = date_trunc(date '{{ var("window_start") }}', month) as is_warm_up_month
 from days

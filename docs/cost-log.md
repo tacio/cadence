@@ -43,3 +43,80 @@ so it read every month of `fct_user_lifecycle_monthly`: **586 MiB**. Filtering o
 **v0 total, all 20 jobs tonight: 41.6 GiB billed, about 4% of the monthly free 1 TiB, $0.**
 Storage: 2.84 GiB of the 10 GiB free.
 A dashboard load reads only `daily_metrics`, `kpi_monthly` and `monthly_lifecycle` (each a few KB; BigQuery bills a 10 MB minimum per table).
+
+## v2 (2026-12-08): incremental models, Nov 2025 to Jun 2026
+
+Measured from `INFORMATION_SCHEMA.JOBS_BY_USER`. dbt's own log line shows only the last statement of an
+incremental script, so it under-reports; these numbers add up every job.
+
+### One daily incremental run (the v2 exit criterion)
+`dbt run -s base_user_day int_user_activity_daily` with nothing new to load reloads the last loaded day plus the
+one-day lookback (2026-06-29 and 06-30). In production this is exactly the nightly job: yesterday plus the day before.
+
+| Step | Billed |
+| --- | --- |
+| base_user_day: INFORMATION_SCHEMA.PARTITIONS lookup (last loaded day) | 10 MiB (minimum bill) |
+| base_user_day: temp table from GH Archive, 2 day tables, 4 columns | 306 MiB |
+| base_user_day: list of partitions to replace | 10 MiB |
+| base_user_day: MERGE (reads temp table, deletes and inserts 2 partitions) | 153 MiB |
+| int_user_activity_daily: same four steps | 10 + 77 + 10 + 153 MiB |
+| **Total** | **0.73 GiB**, of which 0.30 GiB is GH Archive |
+
+At one run a day that is ~22 GiB a month (2% of the free tier). A run that loads only one new day
+(lookback 0) would be about half.
+
+### insert_overwrite versus merge (dry runs of the same 2-day load into the 155M-row table)
+| Strategy | Bytes |
+| --- | --- |
+| `insert_overwrite` (what runs): temp table + MERGE that replaces whole partitions | 306 + 153 MiB = 459 MiB |
+| `merge` on (actor_id, activity_date) with a 2-day predicate on the target | 382 MiB |
+| `merge` with no predicate on the target | refused: `require_partition_filter` blocks it. Without the guard it would read every partition of the 9.2 GiB table on every run |
+
+At this size the two are close; the difference is safety. insert_overwrite cannot touch a partition it did not
+rebuild, and needs no key. `merge` is only cheap if every run remembers the target predicate, which is exactly the
+mistake `require_partition_filter` exists to catch. Possible v3 saving: static `partitions` would skip the temp table.
+
+### Full refresh (documented, run once)
+| Run | Billed | Notes |
+| --- | --- | --- |
+| scripts/backfill_base_user_day.sh, base_user_day, 8 monthly batches | 47.0 GiB | 34 GiB of GH Archive (~140 MiB a day) plus ~1.3 GiB of temp-table reads per batch |
+| same script, int_user_activity_daily | 19.8 GiB | reads base_user_day, never GH Archive |
+| dbt build, prod, all other models + 71 tests | 24.3 + 8.6 GiB | dim_users 5.3, int_user_activity_monthly 4.8, mart_kpi_daily 3.7 |
+| sql/checks.sql (GH Archive vs base_user_day vs dim_users, 2 days) | 0.31 GiB | all three counts match on both days |
+| dbt build, dev, 2-week window | 5.7 GiB | logic check before touching prod |
+| Ad hoc (dry runs are free; event-type and top-login samples on one day, metadata) | ~1 GiB | |
+| **v2 before the backfill** | **127 GiB** (12.4% of the free 1 TiB), $0 | |
+
+Lesson: batching cost ~11 GiB extra in temp-table reads. A one-off full load is cheaper as a single
+`create table as select` with the bytes cap raised for that one run; batches only pay off when a cap or a
+quota forces them, as it did here (10 GiB prod cap, ~0.2 TiB daily quota).
+
+### All-years first-seen backfill (sql/02_user_first_seen.sql)
+| Query | Dry run | Notes |
+| --- | --- | --- |
+| actor.id, created_at over `githubarchive.year.2011` to `2024` and `month.202501` to `202510` | **146.6 GiB** | ~10B events x 16 bytes. Under the plan's 500 GiB stop line; run once, by hand, after the owner's OK |
+
+| Date | Run | Billed | Notes |
+| --- | --- | --- | --- |
+| 2026-12-09 | sql/02_user_first_seen.sql | 146.63 GiB | 86 s, 83.9M accounts, 1.25 GiB stored. Ran the morning after, when the daily quota reset |
+| 2026-12-09 | dbt build, prod, everything downstream of dim_users + 71 tests | 32.03 GiB | all pass |
+| 2026-12-09 | sql/checks.sql | 0.31 GiB | match |
+
+**v2 total: 306 GiB, 30% of the free tier, $0.** The hypothesis (under 25%) missed by 5 points. Where it went:
+the backfill (147) was planned; batching overhead (~11) and building the marts twice, before and after the
+backfill (~32), were not. Running the backfill first would have kept v2 near 26%.
+
+### Storage after v2
+| Table | Rows | Logical | Physical |
+| --- | --- | --- | --- |
+| base_user_day | 155.4M | 9.22 GiB | 1.88 GiB |
+| int_user_activity_daily | 155.4M | 8.80 GiB | |
+| fct_user_lifecycle_monthly | 72.4M | 2.15 GiB | |
+| int_user_activity_monthly | 49.1M | 2.20 GiB | |
+| dim_users | 22.7M | 1.69 GiB | |
+| user_first_seen (backfill) | 83.9M | 1.25 GiB | |
+| user_day (v1 source, no longer read) | 82.5M | 2.84 GiB | |
+
+Logical storage is now ~28 GiB, over the 10 GiB free tier: about $0.35 a month at $0.02/GiB. base_user_day compresses
+5x (logical 9.2 vs physical 1.9 GiB), so switching the dataset to physical storage billing would bring it back under
+the free tier. Dropping the unused v1 `user_day` saves 2.8 GiB.
