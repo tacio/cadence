@@ -25,8 +25,14 @@ The tables keep their v1 names in the `cadence` dataset, so nothing needs repoin
 | KPI tiles | Keep June vs May. Check each metric's aggregation is **Máx.** (see the note above) |
 | Lifecycle bars, retention | If they use a fixed **Período padrão**, set it to **1 dez 2025 to 30 jun 2026**; on **Automático** they already show every month |
 
-Page title (paste after the history backfill is in; the numbers in it are final then):
+Page title:
 `GitHub users, Dec 2025 to Jun 2026: MAU peaked in April, and churn has outpaced arrivals since May`
+
+Retention page title (cohorts are now truly new users, first public event ever):
+`Only 1 in 5 brand-new GitHub users is back the next month; by month 3, about 1 in 8`
+
+If the lifecycle chart has a subtitle about "new", replace it with:
+`New = first public event ever (GH Archive since 2011). Resurrected = seen before, inactive last month.`
 
 ## 4. Page 3, Depth
 **Página → Nova página**, rename it `Depth` (**Página → Gerenciar páginas**, three dots → **Renomear**).

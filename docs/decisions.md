@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, decision, why.
 
+- 2026-12-09 (v2): Ran the all-years backfill the morning after the build, once the ~0.2 TiB daily quota reset, instead of raising the quota. Cost: the marts were built twice (+32 GiB). With full history, December's "new" users fell from 3.0M to 1.0M; the other 2.0M are resurrected. Quick ratio is unchanged.
 - 2026-12-08 (v2): Window is Nov 2025 to Jun 2026, shown from Dec 2025 (Nov is the warm-up that lifecycle states need as "last month"). The plan said 13 months; `githubarchive.day.__TABLES__` shows Nov 2025 to Jun 2026 steady at ~3.5M events/day, a near-empty day in Oct 2025, and the July bot flood and Aug to Nov collapse after June, so 7 visible months is what the data supports.
 - 2026-12-08 (v2): base_user_day is incremental with `insert_overwrite` on daily partitions, not `merge`. GH Archive data for a past day never changes, so whole-partition replacement is exact, and it never reads the target table to match keys (merge would). Late events are handled by reloading the last loaded day (`lookback_days: 1`).
 - 2026-12-08 (v2): base_user_day stays raw: bots kept, event types kept as an array of (type, count). The bot rule (dim_users) and the event-type taxonomy (seed) can change without reloading GH Archive.
