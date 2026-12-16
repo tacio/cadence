@@ -28,11 +28,51 @@ The tables keep their v1 names in the `cadence` dataset, so nothing needs repoin
 Page title:
 `GitHub users, Dec 2025 to Jun 2026: MAU peaked in April, and churn has outpaced arrivals since May`
 
-Retention page title (cohorts are now truly new users, first public event ever):
-`Only 1 in 5 brand-new GitHub users is back the next month; by month 3, about 1 in 8`
-
 If the lifecycle chart has a subtitle about "new", replace it with:
 `New = first public event ever (GH Archive since 2011). Resurrected = seen before, inactive last month.`
+
+## 3b. Page 2 (Retention): seven cohorts instead of three
+v2 changed what a cohort is: every account whose **first public event ever** falls in that month (looked up in
+GH Archive since 2011), not the first month it showed up in our window. Cohorts now run from December 2025 to
+June 2026, so December can be followed for 6 months. The page still shows only April to June because its
+charts have a fixed date range.
+
+### Heatmap (Tabela dinâmica) and the line per cohort (Gráfico de linhas)
+Select each chart and change only these:
+| Campo | Value |
+| --- | --- |
+| Período padrão | **Personalizado: 1 dez 2025 to 30 jun 2026** (filters on `cohort_month`) |
+| Métrica `retention_rate` | aggregation **Máx.** (one stored rate per cell; SUM is only right by luck) |
+| Line chart, Dimensão detalhada | `cohort_month`, and in **Estilo** raise **Número de séries** to **7** |
+
+Rename the headers while you are there: click the pencil next to each field and type
+`Months since first activity` for `months_since_first`, `Retention` for `retention_rate`, `Cohort` for `cohort_month`.
+
+Check: the heatmap should be a triangle, 7 rows by 7 columns (0 to 6). Spot values:
+| Cohort | Month 1 | Month 3 | Month 6 |
+| --- | --- | --- | --- |
+| Dec 2025 | 20.8% | 12.2% | 8.7% |
+| Feb 2026 | 26.6% | 13.8% | - |
+| Apr 2026 | 25.5% | - | - |
+
+### KPI tiles (Visão geral)
+The three existing tiles already show v2 numbers (25%, 16%, 1.29M); just set each metric's aggregation to **Máx.**
+Add a fourth tile, copy of the first:
+| Campo | Value |
+| --- | --- |
+| Métrica | `retention_rate`, **Máx.** |
+| Filtro | **Adicionar um filtro → Incluir** `months_since_first` **Igual a** `6` |
+| Período padrão | **Personalizado: 1 dez 2025 to 31 dez 2025** |
+| Label | `Month-6 retention (Dec cohort)` |
+
+Check: 8.7%. The cohort-size tile reads "1,29 mi" because Data Studio formats numbers in the viewer's language; English-language viewers see 1.29M.
+
+### Text
+Title (keep): `Retention: Only 1 in 5 brand-new GitHub users is back the next month; by month 3, about 1 in 8`
+Replace the source line with:
+`Source: GH Archive public events. Bots removed: [bot] logins, a known-bots list, bot-like logins, and accounts with more than 500 events in a day.`
+Keep the footnote; add one sentence to it:
+`Cohorts Dec 2025 to Jun 2026. Later cohorts have fewer months to show.`
 
 ## 4. Page 3, Depth
 **Página → Nova página**, rename it `Depth` (**Página → Gerenciar páginas**, three dots → **Renomear**).
