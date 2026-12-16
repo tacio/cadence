@@ -92,6 +92,9 @@ Small text under it:
 | Métrica | `users` (SUM is fine: one day is selected) |
 | Classificar | `l28_days`, **Crescente** |
 | Período padrão | **Personalizado: 30 jun 2026 to 30 jun 2026** |
+| Estilo → Barras | **28** (the default 10 folds the rest into "Outros"); turn off **Agrupar outros** |
+
+Check: 28 bars, 1 to 28 left to right, about 2.7M at 1 falling to a few thousand at 25 to 28.
 
 Title above the chart: `L28 on Jun 30, 2026: a long tail of one-day users, a small daily core`
 Optional: **Adicionar um controle → Lista suspensa** with control field `metric_date` and, under **Filtro**, `is_month_end` equals `true`, so viewers can pick any month-end. Set **Seleção única** on.
