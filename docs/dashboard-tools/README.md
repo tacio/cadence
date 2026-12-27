@@ -204,6 +204,7 @@ tools and timed in Chrome, with a stand-in warehouse that takes one second per q
 
 - **Where the filter runs decides the speed.** In the browser or from server memory it takes 0.3 seconds or less. If the warehouse is asked again, it takes 1.3 to 3 seconds.
 - **dbt Charts takes over a second even when it has the answer stored,** because its server redraws the page. Its hosted version may differ.
+  In a later [trial](../dbt-charts-trial.md), most of the wait came from the default labels on the lines. With a legend, a change took 0.7 seconds.
 - **The test corrected the rules.** Streamlit reruns its whole script on every change, and the first rules marked it down for that. It turned out to be
   faster than Dash, so that penalty was removed. Four tools were also marked as heavy but measured under 2 MB.
 

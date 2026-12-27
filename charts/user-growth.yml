@@ -1,0 +1,135 @@
+# Trial rebuild of page 1 of the Data Studio dashboard. Reads mart_ tables only.
+title: "GitHub Users, Apr to Jun 2026: MAU Fell 11% and Churn Outpaced New Users"
+text: "Source: GH Archive, bots removed. [github.com/tacio/cadence](https://github.com/tacio/cadence)"
+source: cadence
+notes: "Active users (DAU, WAU, MAU), stickiness and user lifecycle by month, from the growth marts."
+
+variables:
+  through:   # first day of a month. Unset means all months
+    label: Through month
+    input: select
+    options: {query: months, column: month}
+
+queries:
+  # Grain: one row per month, for the dropdown. The first month is left out because it has no month to compare with.
+  months:
+    sql: |
+      select kpi.month
+      from {{ ref('mart_kpi_monthly') }} as kpi
+      where kpi.month > (select min(first_month.month) from {{ ref('mart_kpi_monthly') }} as first_month)
+      order by kpi.month desc
+
+  # Grain: one row, the last selected month with its change against the month before.
+  kpis:
+    sql: |
+      with
+
+      months as (
+        select
+          month,
+          mau_28d_month_end,
+          avg_dau,
+          avg_stickiness,
+          quick_ratio,
+          lag(mau_28d_month_end) over (order by month) as prev_mau,
+          lag(avg_dau) over (order by month) as prev_dau,
+          lag(avg_stickiness) over (order by month) as prev_stickiness,
+          lag(quick_ratio) over (order by month) as prev_quick_ratio
+        from {{ ref('mart_kpi_monthly') }}
+        where {{ filter('month', through, '<=') }}
+      )
+
+      select
+        mau_28d_month_end as mau,
+        avg_dau,
+        avg_stickiness as stickiness,
+        quick_ratio,
+        mau_28d_month_end / prev_mau - 1 as mau_change,
+        avg_dau / prev_dau - 1 as dau_change,
+        avg_stickiness / prev_stickiness - 1 as stickiness_change,
+        quick_ratio / prev_quick_ratio - 1 as quick_ratio_change
+      from months
+      order by month desc
+      limit 1
+
+  # Grain: one row per day from the first complete 28-day window.
+  daily: |
+    select
+      kpi.metric_date,
+      kpi.mau,
+      kpi.wau,
+      kpi.dau
+    from {{ ref('mart_kpi_daily') }} as kpi
+    join {{ ref('dim_date') }} as dim on dim.date_day = kpi.metric_date
+    where kpi.mau is not null
+      and {{ filter('dim.month_start', through, '<=') }}
+    order by kpi.metric_date
+
+  # Grain: one row per month per lifecycle state. Churned is negative in the mart.
+  lifecycle: |
+    select month, lifecycle_state, users
+    from {{ ref('mart_lifecycle_monthly') }}
+    where {{ filter('month', through, '<=') }}
+    order by
+      month,
+      case lifecycle_state when 'retained' then 1 when 'new' then 2 when 'resurrected' then 3 else 4 end
+
+charts:
+  mau:
+    type: kpi
+    query: kpis
+    value: mau
+    label: MAU (28-day)
+    support: {value: mau_change, label: vs previous month, good: up}
+    style: {value: {format: ".3s"}, support: {format: percent_delta}}
+  avg_dau:
+    type: kpi
+    query: kpis
+    value: avg_dau
+    label: Avg DAU
+    support: {value: dau_change, label: vs previous month, good: up}
+    style: {value: {format: ".3s"}, support: {format: percent_delta}}
+  stickiness:
+    type: kpi
+    query: kpis
+    value: stickiness
+    label: Stickiness (DAU / MAU)
+    support: {value: stickiness_change, label: vs previous month, good: up}
+    style: {value: {format: ".1%"}, support: {format: percent_delta}}
+  quick_ratio:
+    type: kpi
+    query: kpis
+    value: quick_ratio
+    label: Quick ratio
+    support: {value: quick_ratio_change, label: vs previous month, good: up}
+    style: {value: {format: ".2f"}, support: {format: percent_delta}}
+
+  active_users:
+    type: line
+    query: daily
+    title: Active Users per Day
+    subtitle: Users active in the last 28 days (MAU), 7 days (WAU) and 1 day (DAU)
+    x: metric_date
+    y: [mau, wau, dau]
+    field_labels: {mau: MAU, wau: WAU, dau: DAU}
+    style:
+      key: {type: legend}   # names drawn on the lines add 2 to 3 s to every filter change
+  lifecycle:
+    type: bar
+    query: lifecycle
+    title: Users by Lifecycle State
+    subtitle: Users per month by lifecycle state, churned shown below zero
+    x: month
+    y: users
+    color: lifecycle_state
+    style: {stack: zero, series_order: data}
+
+style:
+  charts:
+    category_colors:
+      lifecycle_state:
+        values: {retained: category.blue, new: category.sky, resurrected: category.sage, churned: negative.solid}
+
+rows:
+  - cols: [mau, avg_dau, stickiness, quick_ratio]
+  - cols: [active_users, lifecycle]
