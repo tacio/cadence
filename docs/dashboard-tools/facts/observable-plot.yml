@@ -1,0 +1,81 @@
+tool: Observable Plot
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "No connector in Plot itself (it takes arrays of JavaScript objects). A build script loads rows with Google's official Node.js client @google-cloud/bigquery (createQueryJob, getQueryResults) and writes a JSON or CSV file that the page reads.", source: "https://raw.githubusercontent.com/googleapis/nodejs-bigquery/main/samples/query.js"}
+what_it_is: "An open source JavaScript library for charts from tabular data, in the grammar-of-graphics style, made by Observable, Inc. It draws charts only; the page around them (layout, filters, KPI tiles, data loading, hosting) is written by the owner. Judged here as a self-built page, not Observable Framework."
+license: "ISC"
+first_public_release: "2021-05"
+latest_release: {version: "0.6.19", date: "2026-11-05", source: "https://registry.npmjs.org/@observablehq/plot"}
+visuals:
+  kpi_with_delta: {built_in: false, note: "No KPI or stat tile among the documented marks. The owner writes the tile in HTML and CSS; Plot could draw a sparkline inside it."}
+  multi_line: {built_in: true, note: "Plot.lineY with stroke set to the series column; legend and tip options are documented."}
+  stacked_with_negative: {built_in: true, note: "barY and rectY stack implicitly; the stack transform docs state that negative values are stacked below zero and positive values above zero."}
+  cohort_table_with_values: {built_in: true, note: "Documented pattern of two marks, Plot.cell with a fill channel plus Plot.text for the value; the cell docs show it on a grid with missing cells. There is no single cohort chart type, and text color per cell is set by the owner."}
+  ordered_histogram_28: {built_in: true, note: "barY on an ordinal x scale for pre-binned rows, or rectY with the bin transform for raw values. The scale domain sets the order. No documented limit near 28 bars found."}
+portfolio_case:
+  edition: "Open source library in a static page on GitHub Pages (public repository, GitHub Free)"
+  usd_per_month: 0
+  price_note: "The library is free under ISC. GitHub Pages is available for public repositories on GitHub Free. BigQuery query cost is separate."
+  services_to_run: 0
+  services_note: "Static files only. A scheduled or on-push CI job is needed to query BigQuery and rebuild the data files, but no server stays running."
+  public_link: yes_no_limits
+  public_link_note: "Plain static page with no login and no sleep; tooltips and any hand-written filters run in the browser. Data is as fresh as the last build, which CI can automate. GitHub Pages has a 1 GB site limit and a soft 100 GB a month bandwidth limit."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0
+    per_user_filters: 0
+    note: "Plot has no permission features. The two half points come only from a generic host or access proxy in front of separate pages (for example Cloudflare Access policies), not from GitHub Pages on the Free plan, where the site is public. A purely static page ships the same data to every visitor, so the last two points would need a server; see company_case."
+company_case:
+  edition: "Same open source library, in a self-written web app with a server and sign-in, on the company's own host"
+  usd_per_month: 0
+  price_note: "License: 55 people x 0 USD = 0 USD. Not included: generic server or container cost, sign-in provider or access proxy (for example Cloudflare Access), and the developer time to build and maintain the app."
+  permissions: {public_and_private: 0.5, roles_or_groups: 0.5, row_level: 0.5, per_user_filters: 0.5, note: "No tier of Plot includes any of these. Every point is a half: the first two from a generic host or proxy, or own code; row-level security and per-user content only from server code the owner writes."}
+agent_support:
+  mcp_server: false
+  agent_skill: false
+  llm_docs: false
+  note: "The project repository and its docs source contain no MCP server, agent skill, AGENTS.md or llms.txt, and two web searches surfaced only third-party skills and directories. The docs are Markdown files in the repository, and the package ships TypeScript declarations with documentation, but neither is presented as docs for LLMs."
+facts_for_judged_criteria:
+  interactivity: "Tooltips, crosshair and pointer highlights are built in (tip: true). Plot has no filter controls: the owner writes HTML inputs and re-renders the charts, so one filter updating several charts is possible with own code. Docs say brushing or selecting is under development, and zooming and animation are planned. A plot emits an input event with the focused datum, which can link charts by code."
+  text_in_git: "The whole dashboard is JavaScript or TypeScript, HTML and CSS written by the owner, plus the query script; a chart is typically a short options object. There is no UI-made or exported file. Data files built from BigQuery may be committed or produced only in CI."
+  dbt_integration: "None in Plot; no ref() and no dbt metadata. The query script names warehouse tables. A hand-written dbt exposure (type dashboard, with url and depends_on ref()) puts the page in dbt lineage."
+  ci_checks: "No command that validates a dashboard or its queries. General code tools apply: TypeScript checks against the shipped types, a build, a script that runs or dry-runs the queries, and snapshot tests. Plot can render in Node through its document option with a virtual DOM; Plot's own CI runs snapshot tests this way, but that harness is not a packaged feature for users."
+  agent_loop: "All files are text and the build runs from the command line on Linux (Plot's own CI runs on ubuntu-latest with Node). An agent can write code, type-check it, build it and take a picture with a separate headless browser; Plot has no screenshot or validate command. JavaScript and type errors go to the terminal or browser console. No click in a UI is required."
+  default_look: "Three single-chart images from the project repository were seen; no official dashboard image was found there. line-bls-date-unemployment-division.png: thin black lines, all one color, on white, small sans-serif labels, tick dashes without axis lines, axis titles with arrows at top left and bottom right, no grid, no title. stack.png: stacked areas in blue, green, yellow, orange, red and teal with white separators, light grey horizontal grid, no legend. cell.png: green-to-pink heatmap with a value in every cell and light grid lines through the empty cells; dark text on the darkest cells has low contrast. Grid, scheme and labels in the last two were set by options, not defaults. Images may predate the current default palette, Observable10. Page look (type, spacing, tiles) is not supplied by Plot."
+  design_control: "The page is the owner's HTML and CSS, so layout, type and tiles are open. In charts, scales, schemes, margins, axes, fonts, per-mark options, className and style are configurable, marks can be layered, and custom marks or direct SVG edits are possible. Marks and axes inherit the page's text color (currentColor); the default font is system-ui."
+  recognition: "A JavaScript chart library from Observable, Inc., which depends on D3. Work with it shows JavaScript or TypeScript and front-end skills. No job-posting data was collected for it."
+images_seen:
+  - line-bls-date-unemployment-division.png
+  - stack.png
+  - cell.png
+limits_and_drawbacks:
+  - "Draws charts only: no page layout, KPI tile, filter controls, data connector, sign-in or hosting among its documented features. Source: https://github.com/observablehq/plot/tree/main/docs"
+  - "Selecting or brushing is still under development; zooming and declarative animation are only planned. Source: https://github.com/observablehq/plot/blob/main/docs/features/interactions.md"
+  - "No incremental re-rendering or animated transitions; a changed filter means replacing the whole chart. Source: https://github.com/observablehq/plot/blob/main/docs/features/interactions.md"
+  - "Pointer tips focus one point at a time, and large marks can have dead spots unless one-dimensional pointing or maxRadius is used. Source: https://github.com/observablehq/plot/blob/main/docs/interactions/pointer.md"
+  - "Still at version 0.6 after more than five years, with no 1.0 release. Source: https://registry.npmjs.org/@observablehq/plot"
+  - "Private GitHub Pages sites need GitHub Enterprise Cloud, so a private version needs that or another host. Source: https://github.com/github/docs/blob/main/content/pages/getting-started-with-github-pages/about-privately-published-github-pages-sites.md"
+unverified:
+  - "Whether observablehq.com offers an official MCP server, agent skill or llms.txt that covers Plot: the site was not read, because the shared WebFetch budget was exhausted. The false values rest on the repository and on search result titles."
+  - "Cloudflare Access price for 55 users: the pricing page could not be read for the same reason. It is a generic host cost and is not in usd_per_month."
+  - "How often data engineer job postings name Observable Plot."
+  - "The changes in 0.6.19: the version and date are from npm; the repository changelog stops at 0.6.18."
+sources:
+  - https://github.com/observablehq/plot
+  - https://github.com/observablehq/plot/blob/main/CHANGELOG.md
+  - https://github.com/observablehq/plot/blob/main/docs/getting-started.md
+  - https://github.com/observablehq/plot/blob/main/docs/features/interactions.md
+  - https://github.com/observablehq/plot/blob/main/docs/features/plots.md
+  - https://github.com/observablehq/plot/blob/main/docs/interactions/pointer.md
+  - https://github.com/observablehq/plot/blob/main/docs/marks/cell.md
+  - https://github.com/observablehq/plot/blob/main/docs/transforms/stack.md
+  - https://github.com/observablehq/plot/blob/main/docs/marks/bar.md
+  - https://github.com/observablehq/plot/blob/main/.github/workflows/test.yml
+  - https://github.com/observablehq/plot/blob/main/CONTRIBUTING.md
+  - https://registry.npmjs.org/@observablehq/plot
+  - https://raw.githubusercontent.com/googleapis/nodejs-bigquery/main/samples/query.js
+  - https://raw.githubusercontent.com/github/docs/main/content/pages/getting-started-with-github-pages/github-pages-limits.md
+  - https://raw.githubusercontent.com/github/docs/main/data/reusables/gated-features/pages.md
+  - https://raw.githubusercontent.com/github/docs/main/content/pages/getting-started-with-github-pages/about-privately-published-github-pages-sites.md
+  - https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/cloudflare-one/access-controls/policies/index.mdx
+  - https://raw.githubusercontent.com/dbt-labs/docs.getdbt.com/current/website/docs/docs/build/exposures.md

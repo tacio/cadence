@@ -1,0 +1,27 @@
+tool,repo,measured_on,stars,created,commits_90d,license,archived,latest_version,released
+Metabase,metabase/metabase,2026-12-27,51142,2015-02-02,2822,NOASSERTION,False,,
+Apache Superset,apache/superset,2026-12-27,76155,2015-07-21,2802,Apache-2.0,False,6.1.0,2026-05-13
+Redash,getredash/redash,2026-12-27,28939,2013-10-28,55,BSD-2-Clause,False,,
+Grafana,grafana/grafana,2026-12-27,78605,2013-12-11,4199,AGPL-3.0,False,,
+Streamlit,streamlit/streamlit,2026-12-27,47010,2019-08-24,944,Apache-2.0,False,1.69.0,2026-12-21
+Plotly Dash,plotly/dash,2026-12-27,24553,2015-04-10,487,MIT,False,4.5.2,2026-11-27
+Quarto,quarto-dev/quarto-cli,2026-12-27,6308,2020-09-25,356,NOASSERTION,False,1.11.10,2026-12-21
+marimo,marimo-team/marimo,2026-12-27,24067,2023-08-14,974,Apache-2.0,False,0.26.1,2026-12-03
+Shiny for Python,posit-dev/py-shiny,2026-12-27,1774,2021-07-27,106,MIT,False,1.11.0,2026-12-18
+Voila,voila-dashboards/voila,2026-12-27,5950,2018-08-21,6,NOASSERTION,False,0.5.14,2026-12-16
+Panel,holoviz/panel,2026-12-27,5857,2018-08-23,608,BSD-3-Clause,False,1.12.0,2026-12-21
+Vizro,mckinsey/vizro,2026-12-27,3831,2023-09-04,48,Apache-2.0,False,1.0.1,2026-11-24
+D3,d3/d3,2026-12-27,114283,2010-09-27,6,ISC,False,7.9.2,2026-11-03
+Apache ECharts,apache/echarts,2026-12-27,68058,2013-04-03,59,Apache-2.0,False,6.1.0,2026-05-19
+AG Charts,ag-grid/ag-charts,2026-12-27,493,2023-06-29,6134,NOASSERTION,False,15.0.0,2026-12-09
+AnyChart,AnyChart/AnyChart,2026-12-27,396,2013-12-11,0,NOASSERTION,False,9.0.0,2026-10-12
+Observable Plot,observablehq/plot,2026-12-27,5474,2020-10-29,15,ISC,False,0.6.19,2026-11-05
+Recharts,recharts/recharts,2026-12-27,27977,2015-08-07,552,MIT,False,3.11.3,2026-11-29
+dbt Charts,dbt-labs/dbt-charts,2026-12-27,621,2026-08-14,75,Apache-2.0,False,1.0.0,2026-12-22
+Evidence,evidence-dev/evidence,2026-12-27,7233,2021-05-27,175,MIT,False,,
+Lightdash,lightdash/lightdash,2026-12-27,6307,2021-03-19,4406,NOASSERTION,False,3.563.0,2026-12-25
+Visivo,visivo-io/visivo,2026-12-27,104,2023-03-23,262,GPL-3.0,False,2.3.6,2026-12-18
+Bruin DAC,bruin-data/dac,2026-12-27,811,2026-03-16,243,AGPL-3.0,False,,
+Rill,rilldata/rill,2026-12-27,3044,2021-12-09,309,Apache-2.0,False,,
+Observable Framework,observablehq/framework,2026-12-27,3716,2023-09-27,0,ISC,False,1.13.4,2026-03-02
+Malloy Publisher,malloydata/publisher,2026-12-27,139,2024-09-16,1584,MIT,False,0.30.1,2026-12-27

@@ -1,0 +1,95 @@
+tool: Metabase
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Official built-in BigQuery connection, using a service account JSON key or (self-hosted) Application Default Credentials", source: "https://github.com/metabase/metabase/blob/master/docs/databases/connections/bigquery.md"}
+what_it_is: "A web BI server where people build questions (charts) and dashboards in a UI, in SQL, or through an API and CLI. It is self-hosted or run as Metabase Cloud, and keeps its content in an application database."
+license: "AGPL for code outside the enterprise directory; Metabase Commercial License for the enterprise directory, which holds the paid features (open core)"
+first_public_release: "2015-10"
+latest_release: {version: "0.66.3.4", date: "2026-12-24", source: "https://github.com/metabase/metabase/tree/v0.66.3.4"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Trend visualization: a number with its change against the previous period, up to three comparisons. Needs a value grouped by a time field."}
+  multi_line: {built_in: true, note: "Line chart with several series."}
+  stacked_with_negative: {built_in: true, note: "Bar chart with Stacking set to Stack. The tooltip docs describe stacks holding both positive and negative values, with Total positive and Total negative rows."}
+  cohort_table_with_values: {built_in: true, note: "Pivot table with a Color range conditional format, documented as a way to make a heat map; values are printed in the cells. Pivot tables cannot be built directly on a SQL question; the workaround is a query-builder question on top of the saved SQL question."}
+  ordered_histogram_28: {built_in: true, note: "Bar chart grouped by a number, with an x-axis scale of Histogram or Ordinal. No documented bar limit was looked for; 28 bars was not tried."}
+portfolio_case:
+  edition: "Open Source, self-hosted (Docker image or JAR)"
+  usd_per_month: 0
+  price_note: "License is free with unlimited users. The server it runs on is not included. The cheapest hosted plan is Starter on Metabase Cloud at 100 USD a month (5 users included), which removes the services to run."
+  services_to_run: 2
+  services_note: "The Metabase server and its application database (PostgreSQL recommended). The default embedded H2 database would make it one service, but the docs say to avoid H2 in production."
+  public_link: yes_no_limits
+  public_link_note: "Admins create a public link to a dashboard; no account is needed. Results come live from the database and dashboard filters are supported. Automatic drill-through does not work on public links. The app sleeps only if the owner picks hosting that sleeps."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 0
+    per_user_filters: 0
+    note: "Public links are created per dashboard, so other dashboards stay behind login. Groups get Curate, View or No access per collection in the open-source edition. Row and column security needs Pro or Enterprise."
+company_case:
+  edition: "Pro (cloud or self-hosted, same price)"
+  usd_per_month: 1115
+  price_note: "575 USD base including 10 users + 45 further users x 12 USD = 575 + 540 = 1,115 USD a month for 55 users, billed monthly. Yearly billing: 6,210 + 45 x 130 = 12,060 USD a year, about 1,005 a month. All signed-in people count as users; there is no cheaper viewer price on the pricing page."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 1, per_user_filters: 1, note: "Points 1 and 2 are in every edition. Row and column security needs Pro: rows are filtered by user attributes, and a custom policy gives different groups different columns, which is the field-level part of point 4. No built-in setting was found that shows or hides a filter widget or a card by user. Pro also adds SAML, JWT and other SSO."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "The MCP server is built in on every plan and can search, query and create content. Official skills are in github.com/metabase/agent-skills, including metabase-cli. The docs publish llms.txt and llms-embedding-full.txt, and pages have .md versions."
+facts_for_judged_criteria:
+  interactivity: "Hover tooltips list every visible series and, on time series, the change from the previous period. Dashboard filters can be connected to many cards, and there are linked filters, a time-grouping control and dashboard tabs. Public visitors get tooltips and filters. They do not get automatic drill-through; custom click links from one public dashboard to another can be set up."
+  text_in_git: "The application database is the source of truth unless Git integration is used. Pro and Enterprise only: Git integration and serialization store each question and dashboard as a YAML file; Metabase pushes to branches, and a read-only production instance pulls merged changes. The files hold entity IDs, grid positions and structured queries; a dashboard refers to its questions by 21-character ID. In the open-source edition there is no YAML export or Git integration; the owner can keep JSON payloads for the API or CLI in git."
+  dbt_integration: "The Metabase docs in the repository do not mention dbt; Metabase reads the warehouse tables. The community package dbt-metabase (MIT, not from the vendor) reads manifest.json, copies descriptions, relationships and semantic types into Metabase, and writes questions and dashboards back as dbt exposures, so they can appear in dbt lineage."
+  ci_checks: "`mb ci run` lints a Metabase instance for broken references and runs the tests of items a branch changed. `mb serialization lint` checks YAML files against the schema and exits 1 on errors. Both need a running Metabase that the CI job can reach, and an admin login. The lint features need version 66 and a paid plan. In the open-source edition, a self-made script can run each saved question with `mb card query` or the API."
+  agent_loop: "The official CLI (`mb`, Node.js 20.6 or later) logs in with an API key and can create and update questions and dashboards, run queries, and return JSON errors; `mb dashboard create` checks its cards first. It works against a running Metabase, version 58 or later, on any plan for these commands. No CLI command that renders a dashboard to an image was found, so looking at the result needs a browser or browser automation. The documented agent workflow includes opening the dashboard in a development instance to verify it."
+  default_look: "From docs images at tag v0.62.1. The example dashboard shows white cards with thin borders on a light grey page, a dark sans-serif font, section headings with a line of text, tabs and filter boxes at the top. Series colors are purple, lilac, pale teal, blue and green. The KPI tile has a large bold number with green and red change lines. In the combined bar and line chart, some value labels overlap bars and the line. The pivot table image shows pale red, green and blue cell tints with right-aligned grey numbers."
+  design_control: "Cards sit on a 24-column grid with headings, Markdown text, links, iframes and tabs, at fixed or full width. Series colors, axes, labels, legends and number formats are set per chart. Instance-wide color palette, fonts, logo and custom chart plug-ins need Pro or Enterprise. Public links accept a dark theme parameter on all plans; the font parameter is paid. Custom chart plug-ins do not render on public links."
+  recognition: "50.6k GitHub stars and 7.1k forks (page copy of 2026-11-27). A 2026 analysis of 6,877 data engineer postings lists Power BI 14%, Tableau 11% and Looker 9%, and does not mention Metabase."
+images_seen:
+  - v0.62.1-interactive-dashboard.png
+  - v0.62.1-pivot-conditional-formatting.png
+limits_and_drawbacks:
+  - "Git integration, YAML serialization and row and column security are not in the free edition (https://github.com/metabase/metabase/blob/master/docs/data-modeling/semantic-layer/git-integration.md, https://github.com/metabase/metabase/blob/master/docs/permissions/row-and-column-security.md)"
+  - "Self-hosting needs a server that is always on plus a production application database (https://github.com/metabase/metabase/blob/master/docs/installation-and-operation/configuring-application-database.md)"
+  - "Automatic drill-through and custom visualizations do not work on public links (https://github.com/metabase/metabase/blob/master/docs/embedding/public-links.md)"
+  - "Pivot tables cannot be built directly on SQL questions (https://github.com/metabase/metabase/blob/master/docs/questions/visualizations/pivot-table.md)"
+  - "View access to a collection also shows the query behind each item, including its SQL (https://github.com/metabase/metabase/blob/master/docs/permissions/collections.md)"
+  - "Viewers are billed like any other user on paid plans: 6 USD on Starter and 12 USD on Pro for each extra user a month (https://www.metabase.com/pricing/)"
+unverified:
+  - "The date of the latest release is the commit date of the git tag; the release page copy available was from November and did not list it."
+  - "Whether public links on the open-source edition show a Powered by Metabase badge. The docs state it for guest embeds only."
+  - "That exactly 28 ordered bars and a stacked column with one negative series render as wanted; read from docs, not tried."
+  - "The current default look in version 66; the images seen are from version 62 docs."
+  - "Star and fork counts are from a page copy a month old."
+sources:
+  - https://www.metabase.com/pricing/
+  - https://www.metabase.com/releases/metabase-66
+  - https://metabase.com/blog/unveiling-metabase
+  - https://github.com/metabase/metabase
+  - https://github.com/metabase/metabase/releases
+  - https://github.com/metabase/metabase/blob/master/LICENSE.txt
+  - https://github.com/metabase/metabase/blob/master/docs/databases/connections/bigquery.md
+  - https://github.com/metabase/metabase/blob/master/docs/embedding/public-links.md
+  - https://github.com/metabase/metabase/blob/master/docs/embedding/guest-embedding.md
+  - https://github.com/metabase/metabase/blob/master/docs/embedding/ai-agent-resources.md
+  - https://github.com/metabase/metabase/blob/master/docs/data-modeling/semantic-layer/git-integration.md
+  - https://github.com/metabase/metabase/blob/master/docs/installation-and-operation/representations.md
+  - https://github.com/metabase/metabase/blob/master/docs/installation-and-operation/serialization.md
+  - https://github.com/metabase/metabase/blob/master/docs/installation-and-operation/metabase-cli.md
+  - https://github.com/metabase/metabase/blob/master/docs/installation-and-operation/configuring-application-database.md
+  - https://github.com/metabase/metabase/blob/master/docs/cli/ci.md
+  - https://github.com/metabase/metabase/blob/master/docs/cli/lint.md
+  - https://github.com/metabase/metabase/blob/master/docs/cli/serialization.md
+  - https://github.com/metabase/metabase/blob/master/docs/cli/dashboard.md
+  - https://github.com/metabase/metabase/blob/master/docs/ai/agent-driven-development.md
+  - https://github.com/metabase/metabase/blob/master/docs/ai/mcp.md
+  - https://github.com/metabase/metabase/blob/master/docs/permissions/collections.md
+  - https://github.com/metabase/metabase/blob/master/docs/permissions/row-and-column-security.md
+  - https://github.com/metabase/metabase/blob/master/docs/dashboards/introduction.md
+  - https://github.com/metabase/metabase/blob/master/docs/questions/visualizations/trend.md
+  - https://github.com/metabase/metabase/blob/master/docs/questions/visualizations/pivot-table.md
+  - https://github.com/metabase/metabase/blob/master/docs/questions/visualizations/line-bar-and-area-charts.md
+  - https://github.com/metabase/metabase/blob/master/docs/questions/visualizations/visualization-settings/tooltips.md
+  - https://github.com/metabase/metabase/blob/master/docs/questions/visualizations/custom.md
+  - https://github.com/metabase/metabase/blob/master/docs/configuring-metabase/appearance.md
+  - https://github.com/gouline/dbt-metabase
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

@@ -1,0 +1,100 @@
+tool: Sigma (Sigma Computing)
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Official connector: service account JSON key with BigQuery Data Viewer and Job User; connection-level OAuth is also documented", source: "https://help.sigmacomputing.com/docs/connect-to-bigquery"}
+what_it_is: "A proprietary, vendor-hosted BI product with workbooks (tables, pivots, charts, controls) that query a connected cloud warehouse live. It also covers input tables, data apps and AI agents."
+license: "proprietary (the vendor's agent skills repository is Apache 2.0)"
+first_public_release: "not confirmed (see unverified)"
+latest_release: {version: "continuous SaaS, no version number", date: "2026-12-18", source: "https://help.sigmacomputing.com/changelog/2026-12-18"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "kpi-chart has a comparison value with a delta badge and good/bad colors. As code, comparisonColumn plus comparison display delta works, but the date-driven period comparison mode and the KPI sparkline are described by the vendor's skill as UI-bound."}
+  multi_line: {built_in: true, note: "line-chart element, date axis, color or several measures"}
+  stacked_with_negative: {built_in: true, note: "bar-chart has stacking none, stacked or normalized. Drawing of a below-zero series was not confirmed from a source (see unverified)."}
+  cohort_table_with_values: {built_in: true, note: "pivot-table with backgroundScale conditional formatting; there is no heatmap chart kind"}
+  ordered_histogram_28: {built_in: true, note: "A bar-chart over the 28 pre-aggregated buckets, with the x axis sorted by the bucket column; a dedicated histogram element was not confirmed"}
+portfolio_case:
+  edition: "Paid Sigma organization with one Build license (vendor-hosted SaaS). No free plan was found; the trial lasts 7 days."
+  usd_per_month: null
+  price_note: "Quote only. Sigma's license page gives no prices and refers to an account executive; a pricing tracker lists View, Act, Analyze and Build all as 'Contact' (checked 2026-11-30). Third-party estimate (Vendr, updated Feb 2026, using older plan names): Essential 1,200 to 2,000 USD per Creator a year, but minimum contracts of 15,000 to 40,000 USD a year, about 1,250 to 3,333 USD a month."
+  services_to_run: 0
+  services_note: "Hosted by the vendor. Warehouse queries run on, and are billed to, the owner's BigQuery."
+  public_link: yes_no_limits
+  public_link_note: "A public embed gives a URL that can be shared directly; anyone with it can view live data and change controls. An admin must have public embedding enabled for the organization. Visitors can export PNG and PDF only, not CSV or Excel. After a 7-day trial, login is blocked until the organization is upgraded; what happens to public links then is not stated."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "The same product features as the company case; the pages read name no plan restriction. Public visitors are not signed in, so per-user rules concern organization members or secure embeds."
+company_case:
+  edition: "Paid Sigma organization: 5 Build licenses and 50 View licenses"
+  usd_per_month: null
+  price_note: "Quote only: 5 x Build (price not published) + 50 x View (price not published). Third-party context, not a quote: Vendr reports a median contract of 61,520 USD a year (61,520 / 12 = about 5,127 a month), range 17,280 to 131,000, and 60,000 to 120,000 a year for 25 to 75 users on its 'Business' plan."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 1, per_user_filters: 1, note: "Public embeds sit beside workbooks shared by grant. Grants go to members or teams (view, explore, edit). Row-level security uses user attributes, team membership or email. Column-level security shows or hides fields by user, team or user attribute. No plan tier is named for these on the pages read; whether the quote changes with them is not known."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "Hosted MCP server that searches, queries, builds and edits workbooks and takes screenshots, plus a documentation MCP server. Official skills repository sigmacomputing/sigma-agent-skills, v1.0.0 of 2026-11-09, for Claude Code, Cursor, Codex and Cortex Code. Docs offer llms.txt and a .md version of every page."
+facts_for_judged_criteria:
+  interactivity: |
+    Public embed visitors can interact with the shown data and change any control in the embed; data is live from the warehouse.
+    Charts have hover tooltips. The vendor's skill files disagree on whether tooltip content can be set from code (one says config-dependent, another says UI only).
+    Controls can filter workbook elements. Visitors can export PNG and PDF only.
+  text_in_git: |
+    Workbooks can be read, created and replaced through the REST API as JSON or YAML covering pages, elements, formulas, controls, layout and themes.
+    The running workbook in Sigma is the live copy; no git sync is mentioned on the as-code page. Committing and deploying files is up to the user.
+    Updates replace the whole representation. The official skill's wb-rep.rb script splits a workbook into one small YAML file per element, and its docs describe committing that directory so pull requests show the changed element.
+    Not covered: sharing, comments and tagged versions. Custom themes, plugins and CSV tables must first be created in the UI.
+  dbt_integration: |
+    Docs include a dbt integration page and a dbt Semantic Layer integration page (titles seen, pages not read).
+    The dbt Core integration became generally available on 2026-12-18.
+    What metadata it shows, whether it creates exposures and whether workbooks appear in dbt lineage were not confirmed.
+  ci_checks: |
+    Creating a workbook with dryRun true validates the representation: invalid input returns 400 with an errors array. The CLI has 'spec verify', which runs the update checks without saving.
+    The vendor's skill says the API can accept formulas that do not resolve; its verify-workbook.sh script checks each element's compiled SQL on an already created workbook and exits 1 on failure.
+    These need API credentials and a live paid organization (API keys are unavailable in the trial). No ready-made CI action was found in what was read.
+  agent_loop: |
+    An agent can create and update workbooks by REST API or CLI, get structured errors, check compiled SQL, and export page PNGs (skill script) or take page and element screenshots (MCP).
+    Client-credentials authentication works headless. The scripts are bash and Ruby; the CLI is documented through Homebrew, and Linux use was not confirmed.
+    First-time setup (organization, credentials) and enabling public embedding are admin tasks. Some KPI features are UI-bound.
+    A September 2026 partner write-up reports that validation reveals errors in passes and that 29 KPI elements in its UI-built workbook were unsupported by the endpoint at that time.
+  default_look: "Not seen. The vendor's image hosts were blocked for download and the official public repository holds no screenshots, so no description is given."
+  design_control: |
+    Theme settings from code: colors, categorical palette, text and data font families, title font size, color and weight, layout style, and table presets, spacing, grid lines and banding. Custom font upload has a docs page.
+    Grid layout and containers; per-element backgrounds and padding; axis, label, legend, mark and reference-line options; text elements accept Markdown with styled spans.
+    Chart types are a fixed set; the skill refers to plugins for bespoke visuals. The skill lists donut slice colors per element as not settable from code.
+  recognition: |
+    A 2026 analysis of 6,877 data engineer postings lists Power BI 14%, Tableau 11% and Looker 9%, and does not mention Sigma.
+images_seen: []
+limits_and_drawbacks:
+  - "No published price and no free plan found; the trial is 7 days and login is then blocked until an upgrade or extension. https://help.sigmacomputing.com/docs/start-your-sigma-trial"
+  - "The trial has no API keys, so the as-code workflow cannot be tried in it. https://help.sigmacomputing.com/docs/start-your-sigma-trial"
+  - "Workbook updates by API are full replacements, and some objects must be created in the UI first. https://help.sigmacomputing.com/docs/manage-workbooks-as-code.md"
+  - "Public embeds need an admin and an organization setting, and allow only PNG and PDF export. https://help.sigmacomputing.com/docs/create-and-manage-a-public-embed"
+  - "With a service account, all queries run as that account, so individual BigQuery permissions do not apply; OAuth is needed for that. https://help.sigmacomputing.com/docs/connect-to-bigquery"
+  - "A successful API create does not prove that formulas resolve; a second check is needed. https://github.com/sigmacomputing/sigma-agent-skills"
+unverified:
+  - "First public release date: no source read states it. The age part of maturity cannot be derived from this file."
+  - "Actual Sigma prices; the Vendr figures are third-party estimates that use plan names differing from Sigma's current license names."
+  - "Whether public embedding costs extra, depends on the contract, carries Sigma branding, or has usage limits. The official page read lists none."
+  - "Rendering of a stacked bar series below zero."
+  - "Details of the dbt integration: supported dbt versions and warehouses, metadata shown, exposures and lineage."
+  - "Whether workbook pages can be shown or hidden per user or team; a page visibility doc exists but was not read. The per-user point rests on column-level security."
+  - "Default visual look: no official screenshot could be obtained."
+  - "Share of data engineer postings naming Sigma: the one analysis read does not list it, which does not prove a share of zero."
+  - "Several pages (dbt, KPI, page visibility, themes, sharing, public access quickstart, company history) could not be read: the shared web-fetch budget ran out and one later retry also failed."
+sources:
+  - https://help.sigmacomputing.com/docs/connect-to-bigquery
+  - https://help.sigmacomputing.com/docs/manage-workbooks-as-code.md
+  - https://help.sigmacomputing.com/docs/mcp-server-about.md
+  - https://help.sigmacomputing.com/docs/interact-with-ai-tools.md
+  - https://help.sigmacomputing.com/docs/account-type-and-license-overview.md
+  - https://help.sigmacomputing.com/docs/create-and-manage-a-public-embed
+  - https://help.sigmacomputing.com/changelog/2026-12-18
+  - https://help.sigmacomputing.com/docs/set-up-row-level-security
+  - https://help.sigmacomputing.com/docs/start-your-sigma-trial
+  - https://github.com/sigmacomputing/sigma-agent-skills
+  - https://interworks.com/blog/2026/09/21/bi-as-code-driving-sigma-from-the-command-line-with-claude/
+  - https://www.vendr.com/marketplace/sigma
+  - https://pricingsaas.com/companies/sigmacomputing
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

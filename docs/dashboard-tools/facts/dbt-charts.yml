@@ -1,0 +1,78 @@
+tool: dbt Charts
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Official extra dbt-charts[bigquery] through the dbt adapter; the hosted platform also has a BigQuery connection type", source: "https://raw.githubusercontent.com/dbt-labs/dbt-charts/main/README.md"}
+what_it_is: "A YAML syntax around SQL for dashboards ('boards'), compiled by an open source CLI (dct) to HTML, SVG, PNG or PDF. A separate hosted platform at dbtcharts.com syncs boards from git and serves them with access control."
+license: "Apache-2.0 for the language, CLI and renderer; the hosted platform is proprietary"
+first_public_release: "2026-08"
+latest_release: {version: "1.0.0", date: "2026-12-22", source: "https://pypi.org/pypi/dbt-charts/json"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "type kpi with a support block (value, label, glyph); a delta format colors by sign. The previous-period change is computed in SQL."}
+  multi_line: {built_in: true, note: "type line with a color column, or a list of y columns; direct end-of-line labels"}
+  stacked_with_negative: {built_in: true, note: "type bar with color; the render engine's zero stack piles positives up from 0 and negatives down from 0 (libs/chart-svg/bind/src/stack.rs). Seen in source code, not in a rendered example."}
+  cohort_table_with_values: {built_in: true, note: "type heatmap with style.marks.rect.labels prints the value in each colored cell (example heatmap-cell-labels.yml); a pivot table is also built in. No official cohort triangle example was viewed."}
+  ordered_histogram_28: {built_in: true, note: "type bar over pre-counted rows with a set sort; the skill reference says a bar x reads up to 50 values. type histogram bins raw values and picks about ten bins by default."}
+portfolio_case:
+  edition: "dbt Charts Platform, free tier (first 3 Create seats free), hosted by the vendor at dbtcharts.com"
+  usd_per_month: 0
+  price_note: "First 3 Create seats and unlimited viewers are free. The pricing page says its prices, plans, free seats and AI allowances 'are estimates and are not final'; changes come with at least 30 days' notice. BigQuery query costs are separate."
+  services_to_run: 0
+  services_note: "Vendor-hosted. The owner keeps a BigQuery service account key valid and a git repository connected. Without the platform, exported HTML can go on any static host, but exports draw filters as a read-out, not as live controls."
+  public_link: yes_no_limits
+  public_link_note: "'Anyone with the link' opens without sign-in, and visitors can use filters. Needs an organization switch and a project switch, both off by default. Heavy filter traffic from one anonymous address on one board is paused briefly; saved renders or a notice show meanwhile. Signed-out visitors cannot refresh."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 0
+    per_user_filters: 0
+    note: "General access is set per board (restricted, organization, signed-in, listed domains, public). Viewer, Editor, Admin and custom roles can be granted to people or teams per project, folder or board. The access page names no plan; the pricing page lists org roles and per-board access under the paid plans, so whether the free seats include them is not explicit. Row-level security and per-user content are absent from the pricing, access control, data connections, platform and public dashboards pages; see unverified."
+company_case:
+  edition: "dbt Charts Platform, Create plan (5 Create seats, 50 free viewers)"
+  usd_per_month: 50
+  price_note: "5 Create seats - 3 free = 2 x about $25 = about $50 a month, billed annually; 50 viewers x $0. Prices, plans and free seats are marked as estimates, not final. SSO/SAML, SCIM and the full audit log export need Enterprise, which is quote only."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 0, per_user_filters: 0, note: "Org roles and per-board access are listed for both paid plans (Ask and Create). SSO/SAML and SCIM are listed under Enterprise. Row-level security and per-user content were not found for any plan on the pricing, access control, data connections or platform pages; warehouse credentials are stored once per organization and shared across its projects; see unverified."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "Local MCP server (dct mcp serve, dct init mcp) and a hosted connector for Claude and ChatGPT; bundled skills (dct skills, dct init skills) and a Claude plugin; the README points to docs.dbtcharts.com/llms.txt and llms-full.txt (llms.txt was opened, llms-full.txt was not)."
+facts_for_judged_criteria:
+  interactivity: "Boards declare variables (dropdown, multiselect, slider, date range) that queries read, so one filter can drive several charts. Hover cards, table sort, filter and paging are built in. On public platform links, visitors can change filters, which may run a warehouse query. HTML exports keep table sort, filter and paging but draw board filters as a static one-line read-out."
+  text_in_git: "Each board is a YAML file with its SQL inside, stored under charts/ in the repository. The platform syncs from git; a platform project can be set to read-only so it never writes to the repository. The syntax changes between releases; older boards are migrated in memory and dct migrate rewrites the files."
+  dbt_integration: "Board SQL can use ref() and source() and reads the dbt profile. dct validate checks refs and column names against the dbt manifest after dbt parse. dct exposures writes one dbt exposure per board so boards appear in dbt lineage, and has a --check flag that exits 1 when the file is stale."
+  ci_checks: "dct init ci writes a GitHub Actions workflow that runs dct validate on pull requests without warehouse credentials. dct validate --strict fails on warnings; --warehouse checks BigQuery queries with an unbilled dry run. dct render exits 1 on chart errors by default."
+  agent_loop: "dct validate (with --json), dct query and dct render (PNG, SVG, HTML, text) run from the command line and report coded errors with file and line. dct cloud commands connect a project, sync, render and set access. A person must approve the first dct cloud login in a browser, and may have to install the GitHub App; service account tokens exist for CI."
+  default_look: "Seen in 3 README images. playground-dundersign-scorecard.png: white page, serif title, text and section headings, small sans-serif labels, blue series, light gray gridlines, line series labeled at the line end, KPI numbers without card borders, small axis and table text, a table with light row bands, a donut with a small-slice key, and a 'made with dbt Charts' footer. Its YAML has a collapsed style block, so it may not be pure defaults. example-documents-growth.png: one solid dark blue area chart with a serif title, value axis on the right and a status dropdown. serve-nav-dropdown.png: breadcrumb navigation with a board menu."
+  design_control: "Themes (clarity is the default; also inkwell, neon, paper, stark, vivid), palettes, fonts, and style keys for axes, marks, labels, tooltips and spacing. Layout uses rows, cols, grid and tabs. type custom draws other shapes from an SVG template. The delivered page is the tool's own renderer output, not free HTML."
+  recognition: "Made by dbt Labs. First PyPI release in August 2026, so it is about four months old. One web search for data engineer postings naming 'dbt Charts' returned dbt and dbt Labs postings by title; none was opened, and no count of postings was made."
+images_seen:
+  - playground-dundersign-scorecard.png
+  - serve-nav-dropdown.png
+  - example-documents-growth.png
+limits_and_drawbacks:
+  - "README labels the product beta, although package 1.0.0 was released on 2026-12-22 (README.md, PyPI)."
+  - "The repository is a read-only mirror of a private upstream; outside pull requests are closed unmerged (CONTRIBUTING.md)."
+  - "Breaking syntax changes ship often; 1.0.0 lists four breaking changes (CHANGELOG.md)."
+  - "Pricing page says prices, plans, free seats and AI allowances are estimates and not final (dbtcharts.com/pricing)."
+  - "SSO/SAML and SCIM only in the quote-priced Enterprise plan (dbtcharts.com/pricing)."
+  - "Static HTML exports do not have working board filters (CHANGELOG.md 1.0.0, src/dbt_charts/core/render/controls.py)."
+  - "Projects connected by plain repository URL wait for an hourly sync unless dct cloud project sync is run (cloud-setup SKILL.md)."
+  - "The dct CLI sends anonymous usage statistics by default; opt-out available (CHANGELOG.md)."
+unverified:
+  - "Row-level security and content that varies by signed-in user: no page read mentions either (pricing, access control, data connections, platform, public dashboards post), and the open source code has no signed-in-user value for queries. The data connections page says credentials are stored once per organization and does not mention viewer credentials. No source denies support outright, so the 0 points mean not documented. The Enterprise quote terms were not available."
+  - "That the free tier includes public links and per-board access: no page read says so. The pricing page lists board sharing, org roles and per-board access under Ask and Create, makes the first 3 Create seats free, and does not mention public links. The access control page and the public dashboards post name no plan. The free seats being Create seats suggests the Create features apply, but that is an inference."
+  - "Whether hover tooltips work for signed-out visitors: the public dashboards post says 'Hover over any mark for details' without naming anonymous visitors."
+  - "Whether the 'made with dbt Charts' footer can be removed on the free tier, and whether custom domains exist."
+  - "Any public release before PyPI 0.5.0 (2026-08-28)."
+sources:
+  - https://github.com/dbt-labs/dbt-charts
+  - https://raw.githubusercontent.com/dbt-labs/dbt-charts/main/README.md
+  - https://raw.githubusercontent.com/dbt-labs/dbt-charts/main/CHANGELOG.md
+  - https://raw.githubusercontent.com/dbt-labs/dbt-charts/main/CONTRIBUTING.md
+  - https://pypi.org/pypi/dbt-charts/json
+  - https://www.getdbt.com/product/dbtcharts
+  - https://dbtcharts.com/pricing/
+  - https://docs.dbtcharts.com/cloud/access-control/
+  - https://dbtcharts.com/blog/public-dashboards-in-dbt-charts/
+  - https://docs.dbtcharts.com/platform/connections/
+  - https://dbtcharts.com/platform/
+  - https://docs.dbtcharts.com/llms.txt

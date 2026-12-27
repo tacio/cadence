@@ -1,0 +1,87 @@
+tool: D3
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "D3 has no BigQuery connector. Google's official Node.js client runs a query and returns rows; a build script or server can write them to JSON or CSV, which d3.json or d3.csv loads."
+  source: https://raw.githubusercontent.com/googleapis/nodejs-bigquery/main/samples/query.js
+what_it_is: "A low-level JavaScript library for visualizing data with web standards (SVG, Canvas, HTML). Its docs say it is not a charting library in the traditional sense and has no concept of charts; the owner writes the dashboard page around it."
+license: "ISC"
+first_public_release: "2011"
+latest_release: {version: "7.9.2", date: "2026-11-03", source: https://registry.npmjs.org/d3}
+visuals:
+  kpi_with_delta: {built_in: false, note: "No KPI or tile module in the docs. Written by hand in HTML; d3-format can format the number and the change."}
+  multi_line: {built_in: false, note: "d3.line, scales and axes are supplied; the author composes them and appends the SVG paths."}
+  stacked_with_negative: {built_in: false, note: "d3.stack with stackOffsetDiverging computes positions above and below zero; the author draws the rectangles."}
+  cohort_table_with_values: {built_in: false, note: "Color scales are supplied; the author creates the cells or table and prints the values."}
+  ordered_histogram_28: {built_in: false, note: "Band scales and d3.bin are supplied; the author draws the bars. The docs say a histogram in D3 might require 50 lines of code."}
+portfolio_case:
+  edition: "D3 7.9.2 (open source) in a static page on GitHub Pages from a public repository"
+  usd_per_month: 0
+  price_note: "ISC license, no fee. GitHub Pages is available for public repositories on GitHub Free. BigQuery query costs are not included."
+  services_to_run: 0
+  services_note: "Static files on managed hosting. Fresh data needs a build job that queries BigQuery and republishes, for example a scheduled CI workflow; this is a job, not a running server."
+  public_link: yes_no_limits
+  public_link_note: "Static page with no login, sleep or visitor wall from the tool. Data is as fresh as the last build, which can be scheduled. GitHub Pages has a soft limit of 100 GB bandwidth a month and may answer 429 when rate limits apply."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "Scored as the static public page described here, which has no sign-in. Adding any of the four needs self-written server code or a host or proxy in front, as in the company case."
+company_case:
+  edition: "D3 7.9.2 (open source) in a self-built, self-hosted web app with sign-in and server-side checks written by the owner"
+  usd_per_month: 0
+  price_note: "5 authors x $0 + 50 viewers x $0 = $0 license; there is no paid edition. Not included: generic server or container hosting, an identity provider or auth proxy, BigQuery query costs, and the time to write and maintain the access code."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "D3 has no user, role or permission feature. Each point is possible only with owner-written code or a generic host or proxy, so each counts as half under the rubric. BigQuery row access policies filter by the principal running the query, so an app using one service account has to filter rows itself or query as the user."
+agent_support:
+  mcp_server: false
+  agent_skill: false
+  llm_docs: false
+  note: "None found in the d3/d3 repository (searched for llms.txt, MCP, SKILL.md and AGENTS.md) or in one web search. The search returned community MCP servers and skills for D3, which are not from the project. See unverified for d3js.org/llms.txt."
+facts_for_judged_criteria:
+  interactivity: "No ready-made tooltip, legend or filter component appears in the docs. The library supplies event handling, brush, zoom, drag, transitions and data joins; the author writes tooltips and the state that links filters to several charts. In a static page, filters work in the browser on the data shipped with it."
+  text_in_git: "The dashboard is JavaScript, HTML and CSS source that the author writes, with no UI-only state or export step. The docs say even a basic chart may require a few dozen lines of code, so diffs show drawing code as well as settings."
+  dbt_integration: "No dbt integration in D3. The page reads query results from warehouse tables. A hand-written dbt exposure (type dashboard, depends_on ref()) can place it in dbt lineage."
+  ci_checks: "No D3 command validates a dashboard or its queries. General JavaScript tests, linting, a build and a BigQuery dry run can be scripted in CI. D3's own repositories run vitest and eslint on pull requests, and d3-axis tests compare generated markup with HTML snapshots."
+  agent_loop: "Code, build and tests run from the command line on Linux; D3 installs from npm and needs no desktop app or account. Looking at the result needs a separately chosen headless browser. D3 supplies no preview or screenshot command. Errors are ordinary JavaScript errors; a wrong scale or shape can render without an error."
+  default_look: "The docs say D3 has no default presentation of data. Seen in three older images from the project's repositories (d3-shape v2.1.0 and the v4 change notes), not dashboards: stacked-bar.png has thin black axes, small sans-serif labels, no gridlines, an orange-to-blue-gray palette and a square-swatch legend at top right; area-stacked.png has ten saturated colors, with the legend and top of the last peak touching the image edge; axis-v4.png is a plain black axis line with ticks and small labels. In current d3-axis source the default label is 10px sans-serif."
+  design_control: "The author writes the SVG, Canvas, HTML and CSS, so layout, type, color and each mark are set in code. The docs state complete control over what happens, and that external stylesheets can alter charts, including for dark mode. There is no theme or layout system to start from."
+  recognition: "The docs cite the IEEE VIS 2021 and Information is Beautiful 2022 Test of Time awards, and use in newsrooms. An analysis of 6,877 data engineer postings (InterviewStack.io, May 2026) lists Power BI 14%, Tableau 11% and Looker 9%; D3 is not mentioned on that page. No measured share for D3 was found."
+images_seen:
+  - stacked-bar.png
+  - area-stacked.png
+  - axis-v4.png
+limits_and_drawbacks:
+  - "No chart abstraction: the docs say a basic chart may need a few dozen lines, and that simple things that should be easy often are not. https://raw.githubusercontent.com/d3/d3/main/docs/what-is-d3.md"
+  - "The project's own docs call D3 overkill for a private dashboard or a one-off analysis, and recommend Observable Plot unless low-level control is needed. https://raw.githubusercontent.com/d3/d3/main/docs/what-is-d3.md"
+  - "Modules that change the DOM (selection, transition, axis) compete with React's virtual DOM and need a ref and useEffect. https://raw.githubusercontent.com/d3/d3/main/docs/getting-started.md"
+  - "TypeScript declarations come from DefinitelyTyped, not from the D3 package. https://raw.githubusercontent.com/d3/d3/main/docs/getting-started.md"
+  - "npm shows no d3 release between 7.9.0 (2024-03-12) and 7.9.1 (2026-11-03). https://registry.npmjs.org/d3"
+  - "No sign-in, sharing, scheduling or permission feature is documented; the owner builds or hosts these separately. https://github.com/d3/d3"
+unverified:
+  - "Whether https://d3js.org/llms.txt exists: the host is blocked for curl. The repository contains no such file; llm_docs is set to false on that basis."
+  - "Exact month of the first public release. The docs say D3 was created in 2011, and the earliest npm version is from 2011-08-18; earlier GitHub releases were not checked."
+  - "Current gallery examples on observablehq.com (tooltips, line counts, present look) were not read: the shared page-fetch budget ran out."
+  - "Share of data engineer job postings that name D3."
+  - "Which identity BigQuery row access policies evaluate for a service account: the page read says the user running the query but does not spell out the service account case."
+sources:
+  - https://github.com/d3/d3
+  - https://raw.githubusercontent.com/d3/d3/main/docs/what-is-d3.md
+  - https://raw.githubusercontent.com/d3/d3/main/docs/getting-started.md
+  - https://raw.githubusercontent.com/d3/d3/main/docs/d3-shape/stack.md
+  - https://raw.githubusercontent.com/d3/d3/main/docs/d3-fetch.md
+  - https://github.com/d3/d3-axis
+  - https://github.com/d3/d3-shape/tree/v2.1.0
+  - https://registry.npmjs.org/d3
+  - https://raw.githubusercontent.com/googleapis/nodejs-bigquery/main/samples/query.js
+  - https://raw.githubusercontent.com/googleapis/google-cloud-node/main/handwritten/bigquery/README.md
+  - https://raw.githubusercontent.com/github/docs/main/content/pages/getting-started-with-github-pages/github-pages-limits.md
+  - https://raw.githubusercontent.com/github/docs/main/data/reusables/gated-features/pages.md
+  - https://raw.githubusercontent.com/dbt-labs/docs.getdbt.com/current/website/docs/docs/build/exposures.md
+  - https://docs.cloud.google.com/bigquery/docs/row-level-security-intro
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

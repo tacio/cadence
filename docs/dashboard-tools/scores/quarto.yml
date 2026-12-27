@@ -1,0 +1,13 @@
+tool: Quarto dashboards
+scores:
+  interactivity: {score: 3, confidence: high, reason: "Plotly and Altair charts are interactive without a server, but on a static site filters must be hand-written in Observable JS and do not drive Python Plotly charts."}
+  text_in_git: {score: 5, confidence: high, reason: "A plain-text .qmd file with a YAML header, markdown headings for layout and code cells is the source of truth, and rendered output can stay out of git."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No dbt integration was found and the dashboard only queries warehouse tables, though a hand-written exposure in the dbt project could put it in lineage."}
+  ci_checks: {score: 4, confidence: high, reason: "The official render action runs every cell and query and fails on an execution error, but there is no separate validation command and Observable JS runtime errors are not caught."}
+  agent_loop: {score: 4, confidence: high, reason: "An agent can write, render and get cell errors from the command line on Linux, but seeing the page needs a separate headless browser because no dashboard screenshot command was found."}
+  default_look: {score: 3, confidence: medium, reason: "The apparently unthemed Gapminder example has clean, evenly spaced cards but generic Plotly styling, raw column names as axis titles and overlapping tick labels."}
+  design_control: {score: 5, confidence: high, reason: "Themes, Sass variables, CSS, brand files, nested layouts and custom HTML and JavaScript leave the whole page open to change, with chart detail set in the chart library."}
+  recognition: {score: 2, confidence: low, reason: "It has a known maker and about 6,300 GitHub stars, but it is described as scientific and technical publishing and no evidence of data engineer postings naming it was found."}
+fact_problems:
+  - "first_public_release is recorded as 2022-07 (v1.0), but the file notes public tags from 2021-02; the rubric counts age from the first public release, so if those tags count, the age score is 4 instead of 3."
+  - "agent_skill is true, but the file says the quarto-authoring skill has no dashboard entry, so the measured agent support may overstate help for dashboards."

@@ -1,0 +1,13 @@
+tool: Voila
+scores:
+  interactivity: {score: 3, confidence: medium, reason: "Plotly gives hover labels by default and one callback can update several charts, but every filter is an ipywidgets control wired by hand in Python, there is no built-in cross-filter, and Plotly callbacks in the static Voici edition were not tested."}
+  text_in_git: {score: 3, confidence: medium, reason: "The normal source is a .ipynb JSON file that can hold outputs and metadata next to code, which makes diffs noisy, although plain scripts are possible with Jupytext installed."}
+  dbt_integration: {score: 2, confidence: medium, reason: "Notebooks query warehouse tables by name and the docs have no dbt integration, so the only link is a hand-written exposure on the dbt side that Voila itself does not use."}
+  ci_checks: {score: 3, confidence: medium, reason: "Voila has no validation command, but the general jupyter execute command runs every cell and fails on query errors, without testing widget callbacks or the rendered page."}
+  agent_loop: {score: 4, confidence: medium, reason: "Files can be written, run with jupyter execute and served from the Linux command line with errors raised, but seeing the page needs a separate headless browser and page tracebacks are hidden by default."}
+  default_look: {score: 3, confidence: medium, reason: "The default screenshots show a clean white page with readable headings, table and line chart, but it is plain notebook output in one left-aligned column with no navigation or dashboard layout."}
+  design_control: {score: 4, confidence: medium, reason: "Custom Jinja, HTML and CSS templates with own static files allow deep changes to the page, but the default layout is linear in notebook order and chart detail depends on the separate chart library."}
+  recognition: {score: 3, confidence: low, reason: "About 5,950 GitHub stars and its place in the Jupyter ecosystem suggest it is known in the field, but no share of data engineer postings was found."}
+fact_problems:
+  - "company_case.permissions gives full points for public_and_private and roles_or_groups, but the note says both come from the third-party jhub-apps launcher, not Voila; the rubric counts a point from a generic host or proxy in front of the page as half, and the file lists this setup as untested."
+  - "public_link is yes_with_limits partly because data is a build-time snapshot, but the note says a scheduled CI build can refresh it, and the rubric only counts data that can only be a manual snapshot; the remaining limit is the wait while the Python kernel loads, which the rubric does not list."

@@ -1,0 +1,96 @@
+tool: Omni (Omni Analytics)
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Official BigQuery connection using a service account key, workload identity federation or per-user OAuth; a max billing bytes setting caps each query (default 1 TB)", source: "https://docs.omni.co/connect-data/setup/bigquery.md"}
+what_it_is: "A closed-source, vendor-hosted BI platform with a YAML semantic model, workbooks, dashboards, embedding and an AI agent. Its documents are built in a web UI or through an API and CLI."
+license: "proprietary (the CLI, agent skills and OmniFlow repositories are public on GitHub)"
+first_public_release: "2022-08"
+latest_release: {version: "weekly updates, no version number (week of Dec 14, 2026)", date: "2026-12-14", source: "https://docs.omni.co/changelog"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Native KPI type with number, comparison, sparkline and progress sections. The comparison takes two values or rows (for example latest and prior row) and shows number, percent or both. The docs page does not describe an automatic previous-period option."}
+  multi_line: {built_in: true, note: "Line chart, split by a dimension or by several measures."}
+  stacked_with_negative: {built_in: true, note: "Stacked bars from several measures or a color dimension are documented. No source read shows a series below zero; see unverified."}
+  cohort_table_with_values: {built_in: true, note: "Official cohort guide uses a pivot table with a Color Scale conditional formatting rule. A heatmap chart type also exists."}
+  ordered_histogram_28: {built_in: true, note: "A bar chart over a pre-binned column. No dedicated histogram type appears in the list of 16 visualization types."}
+portfolio_case:
+  edition: "Omni, vendor-hosted, single quoted contract; no public edition list found"
+  usd_per_month: null
+  price_note: "Quote only. AWS Marketplace shows a 'Contact Us' dimension with a $0.001 placeholder, 12, 24 and 36 month contracts, and says pricing depends on the number of users. A free trial exists. No free tier was found."
+  services_to_run: 0
+  services_note: "Vendor-hosted. Showing a dashboard to visitors without accounts would add a page and server code that signs embed URLs (1 service)."
+  public_link: "no"
+  public_link_note: "The sharing page lists users and groups, the organization, invited external users who log in, deliveries and embedding; it describes no public link. External embedding uses iframe URLs signed with a secret on the customer's server."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "No public dashboard was found, so public and private cannot sit side by side in the anonymous sense. Private 'My documents' and organization-shared content do coexist. The other points are product features; it is not confirmed that every contract includes them."
+company_case:
+  edition: "Omni, vendor-hosted, quoted annual contract"
+  usd_per_month: null
+  price_note: "5 authors + 50 viewers cannot be calculated: no list price is published. AWS Marketplace says pricing is by number of users, through sales or a private offer."
+  permissions: {public_and_private: 0, roles_or_groups: 1, row_level: 1, per_user_filters: 1, note: "No tier list is published, so no tier could be matched to a point. Public and private: private and organization-wide documents coexist, but no anonymous public link was found. Roles: No access, Viewer, Restricted Querier, Querier, Modeler, Connection Admin, plus custom roles and groups; documents and folders take per-user and per-group permits. Rows: topic access_filters driven by user attributes. Per user: required_access_grants on dimensions, measures and topics, and filters that take a user attribute value."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "Omni MCP server (docs.omni.co/ai/mcp; the changelog lists new MCP tools). Official exploreomni/omni-agent-skills repository: 11 skills and 3 agents, version 1.32.1 on 2026-12-21. The docs publish llms.txt and Markdown versions of pages."
+facts_for_judged_criteria:
+  interactivity: |
+    Applies to signed-in users or embed users; no anonymous view was found.
+    Dashboards have filter and control tiles, configurable tooltips, optional cross-filtering (click a value to filter other tiles), drill, and saved filter presets.
+  text_in_git: |
+    Model: YAML files synced to git with pull requests. The official skill calls the repository a projection of Omni's model, not the source of truth, and says not to hand-edit model YAML in git because Omni regenerates it.
+    Dashboards: 'content in git' syncs documents by folder. The changelog calls it a beta, and git v2 is a beta for GitHub that support must enable. The file format was not read.
+    Through the CLI, documents are JSON envelopes of queries, controls, containers and settings.
+  dbt_integration: |
+    Schema refresh pulls the dbt manifest from git, and dbt descriptions and other metadata are inherited. Branches can use a dbt development environment. The docs recommend separate repositories for dbt and Omni code.
+    Relationships and measures defined in dbt can come through to the Omni model.
+    An Omni API endpoint returns dbt exposures for published shared dashboards. The sources read do not show them being added to dbt lineage automatically.
+  ci_checks: |
+    'omni models validate' checks the model on a branch, and a Content Validator finds documents with broken references. Omni posts an 'omni/content' commit status on pull requests that reports pending document changes.
+    OmniFlow, an open-source GitHub Action from the vendor, runs both and can fail a pull request. Its README calls it a controlled alpha, and its core validation runs no warehouse queries.
+    The official skill says broken tiles can fail silently with no API error, and advises running each query with 'omni query run'.
+  agent_loop: |
+    The official CLI runs on Linux, macOS and Windows. It can edit the model on a branch, validate, run queries, create a document draft, publish it, and download a dashboard or single tile as PNG or PDF.
+    Interactive sign-in needs a person to approve a code in a browser; an API key can be used instead.
+    Some bad chart settings are stored without an error and appear only at render. A failed export gives 'Job failed to render', and the skill advises isolating the bad tile.
+  default_look: "Not seen. The docs host was blocked for downloads and the cloned official repositories contain only a banner and a logo, so no dashboard screenshot was viewed."
+  design_control: |
+    Per-chart options for colors, axes, labels, legends, stacking and facets; 16 visualization types; raw Vega or Vega-Lite specs as an advanced option.
+    A layout tree with grids, stacks, groups, padding and multiple pages. Markdown tiles accept HTML and CSS. Embedded dashboards accept custom themes.
+    'Omni apps' hold custom code; external scripts and stylesheets are limited by an organization policy.
+  recognition: |
+    The company announced a Series C at a $1.5B valuation in April 2026.
+    No measured share of data engineer job postings naming Omni was found; adoption is 'not measured' under the rubric.
+images_seen: []
+limits_and_drawbacks:
+  - "No published price; contracts are quoted, with 12 months the shortest listed on AWS Marketplace (https://aws.amazon.com/marketplace/pp/prodview-6ohhb7zzk5brq)"
+  - "The sharing documentation lists no public, no-login link (https://docs.omni.co/share.md)"
+  - "Git v2 is a beta for GitHub repositories and must be enabled by support; content in git is also described as a beta (https://docs.omni.co/changelog)"
+  - "Model YAML must be authored through Omni; Omni's sync regenerates the files in git (https://github.com/exploreomni/omni-agent-skills, skills/omni-model-builder/references/git-connected-models.md)"
+  - "Viewers and Restricted Queriers do not see raw SQL tiles or tiles not built on a topic unless Access Boost is granted (https://github.com/exploreomni/omni-agent-skills, skills/omni-content-builder/SKILL.md)"
+  - "Broken tiles can fail with no API-level error (https://github.com/exploreomni/omni-agent-skills, skills/omni-content-builder/references/validation-and-testing.md)"
+unverified:
+  - "Whether any setting allows anonymous viewing. The sharing page lists none, but the embed limitations, content sharing and organization settings pages could not be read (the shared web-fetch budget ran out)."
+  - "How stacked bars draw a series below zero; stacking is documented, negative values are not mentioned in the sources read."
+  - "The file format and pull request flow of content in git, and whether its commit status can block a merge; those pages were found by search but not read."
+  - "Whether access filters, access grants, custom roles, SSO, git sync or embedding cost extra or need a particular contract."
+  - "First release: 2022-08 comes from the headline and URL of the launch press release (https://www.businesswire.com/news/home/20220816005202/en/Unified-Business-Intelligence-Platform-Omni-Announces-Launch-and-26.9M-in-funding), which was not opened. A separate headline announces commercial availability; its URL on businesswire.com is dated 2023-02-28."
+  - "The Series C valuation comes from the title of Omni's press release (https://omni.co/blog/press-release-omni-series-c-funding) and dated search results, not from reading the article."
+  - "The MCP server page itself was not read; its existence is taken from the changelog and the official skills repository."
+  - "Default dashboard appearance."
+sources:
+  - https://docs.omni.co/connect-data/setup/bigquery.md
+  - https://docs.omni.co/share.md
+  - https://docs.omni.co/administration/users/permissions.md
+  - https://docs.omni.co/changelog
+  - https://docs.omni.co/visualize-present/visualizations/types
+  - https://docs.omni.co/docs/visualization-and-dashboards/visualization-types/kpi
+  - https://docs.omni.co/guides/patterns/simple-cohort-analysis-pivot
+  - https://docs.omni.co/integrations/dbt/git-workflows
+  - https://aws.amazon.com/marketplace/pp/prodview-6ohhb7zzk5brq
+  - https://querio.ai/articles/omni-analytics-pricing-plans-ai-credits-hidden-costs
+  - https://github.com/exploreomni/omni-agent-skills
+  - https://github.com/exploreomni/OmniFlow
+  - https://github.com/exploreomni/cli

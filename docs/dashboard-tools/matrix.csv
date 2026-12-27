@@ -1,0 +1,69 @@
+case,rank,tool,branch,total,charts,interactivity,price,services,text_in_git,dbt_integration,ci_checks,permissions,agent_loop,agent_support,default_look,design_control,maturity,public_link,recognition
+portfolio,1,Plotly Dash,Data science,4.25,5,4,5,5,4,2,3,3.5,5,5,3,5,5,4,3
+portfolio,2,dbt Charts,BI as code,4.24,5,4,5,5,5,5,5,3,5,5,4,4,2.33,5,2
+portfolio,3,Power BI,Enterprise,4.17,5,5,3,5,3,3,4,5,3,5,3,4,5,5,5
+portfolio,4,Panel,Data science,4.16,5,4,5,5,5,2,4,1,5,5,3,5,4.67,4,3
+portfolio,5,marimo,Data science,4.12,5,5,5,5,5,2,4,1,5,5,3,4,4.33,4,3
+portfolio,6,Streamlit,Data science,4.10,5,4,5,5,4,2,4,3.5,4,5,3,4,4.67,4,3
+portfolio,7,Metabase,Self-service,4.07,5,5,5,3,3,3,3,3,4,5,4,3,5,5,3
+portfolio,8,Apache Superset,Self-service,4.06,5,5,5,3,3,3,3,4.5,3,5,3,4,5,5,3
+portfolio,9,Evidence,BI as code,4.06,5,5,5,4,5,2,5,1,4,5,4,4,4,5,2
+portfolio,10,Grafana,Self-service,4.05,5,3,5,5,4,2,4,4.5,4,5,3,3,5,4,3
+portfolio,11,Rill,BI as code,4.05,5,5,2,5,5,3,5,4,4,5,4,4,3.67,5,2
+portfolio,12,Vizro,Data science,4.04,5,5,5,4,5,2,3,3,5,5,4,4,3,4,2
+portfolio,13,Shiny for Python,Data science,4.03,5,5,5,5,5,2,4,1,5,4,3,5,3.33,4,3
+portfolio,14,Lightdash,BI as code,3.99,5,5,1,5,4,5,4,5,4,5,3,3,4.33,5,3
+portfolio,15,Visivo,BI as code,3.93,5,4,5,5,4,3,5,1,5,5,3,4,2.67,5,2
+portfolio,16,Quarto,Data science,3.87,5,3,5,5,5,2,4,1,4,4,3,5,4,5,2
+portfolio,17,Tableau,Enterprise,3.78,5,5,2,5,3,3,3,4,3,5,3,4,5,1,5
+portfolio,18,Apache ECharts,Build your own,3.77,4,3,5,5,4,2,3,1,4,4,3,5,4.67,5,2
+portfolio,19,Malloy Publisher,BI as code,3.77,4,5,5,4,5,2,4,3,4,5,2,4,2.67,5,2
+portfolio,20,Sigma,Enterprise,3.76,5,5,1,5,3,3,4,5,4,5,3,3,4,5,2
+portfolio,21,AG Charts,Build your own,3.66,3,3,5,5,5,2,3,1,5,4,3,4,3.67,5,2
+portfolio,22,Looker,Enterprise,3.63,5,2,1,5,4,3,5,4,4,5,3,3,5,1,5
+portfolio,23,Observable Framework,BI as code,3.61,4,4,5,5,5,2,4,1,4,1,4,5,2,5,3
+portfolio,24,Observable Plot,Build your own,3.54,4,3,5,5,5,2,3,1,4,1,3,5,3.67,5,2
+portfolio,25,Omni,Enterprise,3.53,5,4,1,5,3,4,4,4,4,5,3,4,3.33,1,3
+portfolio,26,Recharts,Build your own,3.52,3,3,5,5,4,3,3,1,5,1,1,5,5,5,2
+portfolio,27,Qlik Cloud Analytics,Enterprise,3.51,5,4,1,5,3,2,3,5,3,5,3,3,4,5,2
+portfolio,28,AnyChart,Build your own,3.46,4,3,3,5,4,2,3,1,4,3,3,5,4,5,2
+portfolio,29,Voila,Data science,3.45,5,3,5,5,3,2,3,1,4,1,3,4,3.67,4,3
+portfolio,30,Bruin DAC,BI as code,3.42,4,2,5,5,5,1,5,1,4,4,4,3,2.67,4,1
+portfolio,31,Hex,Data science,3.40,3,4,5,5,3,3,2,2,4,5,3,3,3.67,1,2
+portfolio,32,Data Studio (today),Self-service,3.37,4,4,5,5,1,2,1,4,1,3,3,4,4,5,3
+portfolio,33,Redash,Self-service,3.36,5,4,5,1,2,2,2,4,3,1,3,3,4.67,5,3
+portfolio,34,D3,Build your own,3.25,1,3,5,5,4,2,3,1,4,1,2,5,4,5,3
+company,1,Lightdash,BI as code,4.30,5,5,2,5,4,5,4,5,4,5,3,3,4.33,5,3
+company,2,Panel,Data science,4.27,5,4,5,5,5,2,4,3.5,5,5,3,5,4.67,4,3
+company,3,Rill,BI as code,4.27,5,5,2,5,5,3,5,5,4,5,4,4,3.67,5,2
+company,4,Power BI,Enterprise,4.19,5,5,3,5,3,3,4,5,3,5,3,4,5,5,5
+company,5,marimo,Data science,4.17,5,5,5,5,5,2,4,3,5,5,3,4,4.33,4,3
+company,6,dbt Charts,BI as code,4.15,5,4,5,5,5,5,5,3,5,5,4,4,2.33,5,2
+company,7,Metabase,Self-service,4.14,5,5,3,3,3,3,3,5,4,5,4,3,5,5,3
+company,8,Grafana,Self-service,4.13,5,3,5,5,4,2,4,4.5,4,5,3,3,5,4,3
+company,9,Apache Superset,Self-service,4.10,5,5,5,3,3,3,3,4.5,3,5,3,4,5,5,3
+company,10,Evidence,BI as code,4.07,5,5,1,4,5,2,5,4.5,4,5,4,4,4,5,2
+company,11,Plotly Dash,Data science,4.02,5,4,1,5,4,2,3,4,5,5,3,5,5,4,3
+company,12,Streamlit,Data science,4.01,5,4,3,5,4,2,4,4,4,5,3,4,4.67,4,3
+company,13,Tableau,Enterprise,3.99,5,5,3,5,3,3,3,4,3,5,3,4,5,1,5
+company,14,Sigma,Enterprise,3.96,5,5,1,5,3,3,4,5,4,5,3,3,4,5,2
+company,15,Vizro,Data science,3.92,5,5,5,4,5,2,3,3,5,5,4,4,3,4,2
+company,16,Shiny for Python,Data science,3.91,5,5,1,5,5,2,4,4,5,4,3,5,3.33,4,3
+company,17,Looker,Enterprise,3.89,5,2,1,5,4,3,5,4,4,5,3,3,5,1,5
+company,18,Visivo,BI as code,3.78,5,4,5,5,4,3,5,2,5,5,3,4,2.67,5,2
+company,19,Quarto,Data science,3.78,5,3,1,5,5,2,4,4,4,4,3,5,4,5,2
+company,20,Omni,Enterprise,3.78,5,4,1,5,3,4,4,4,4,5,3,4,3.33,1,3
+company,21,Apache ECharts,Build your own,3.77,4,3,5,5,4,2,3,3,4,4,3,5,4.67,5,2
+company,22,Qlik Cloud Analytics,Enterprise,3.72,5,4,2,5,3,2,3,5,3,5,3,3,4,5,2
+company,23,AG Charts,Build your own,3.65,3,3,5,5,5,2,3,3,5,4,3,4,3.67,5,2
+company,24,Recharts,Build your own,3.63,3,3,5,5,4,3,3,3,5,1,1,5,5,5,2
+company,25,AnyChart,Build your own,3.61,4,3,5,5,4,2,3,3,4,3,3,5,4,5,2
+company,26,Malloy Publisher,BI as code,3.56,4,5,1,4,5,2,4,4,4,5,2,4,2.67,5,2
+company,27,Observable Plot,Build your own,3.51,4,3,5,5,5,2,3,3,4,1,3,5,3.67,5,2
+company,28,Bruin DAC,BI as code,3.46,4,2,5,5,5,1,5,3,4,4,4,3,2.67,4,1
+company,29,Observable Framework,BI as code,3.44,4,4,5,5,5,2,4,3,4,1,4,5,2,5,3
+company,30,Hex,Data science,3.42,3,4,1,5,3,3,2,4,4,5,3,3,3.67,1,2
+company,31,Voila,Data science,3.40,5,3,5,5,3,2,3,3,4,1,3,4,3.67,4,3
+company,32,Redash,Self-service,3.33,5,4,5,1,2,2,2,4,3,1,3,3,4.67,5,3
+company,33,D3,Build your own,3.20,1,3,5,5,4,2,3,3,4,1,2,5,4,5,3
+company,34,Data Studio (today),Self-service,3.17,4,4,5,5,1,2,1,4,1,3,3,4,4,5,3

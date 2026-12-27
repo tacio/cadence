@@ -1,0 +1,74 @@
+tool: AG Charts
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "AG Charts takes plain JavaScript arrays (options.data). BigQuery rows are loaded with Google's official Node.js client (@google-cloud/bigquery) at build time or in a server; AG Charts has no BigQuery connector or guide of its own."
+  source: https://raw.githubusercontent.com/googleapis/google-cloud-node/main/handwritten/bigquery/README.md
+what_it_is: "A canvas-based JavaScript charting library with React, Angular and Vue wrappers. It draws charts only; page layout, KPI tiles, filters, data loading, hosting and sign-in are supplied by the page the owner builds."
+license: "MIT for ag-charts-community and the framework wrappers; commercial EULA for ag-charts-enterprise (source is in the same public repository)"
+first_public_release: "2020-03"
+latest_release: {version: "15.0.0", date: "2026-12-09", source: "https://registry.npmjs.org/ag-charts-community"}
+visuals:            # judged for the free Community edition, the edition used in both cases below
+  kpi_with_delta: {built_in: false, note: "No KPI tile component. AG Charts' own web-analytics demo hand-writes one as a React component with HTML/CSS and a sparkline. Same in both editions (Enterprise adds gauges, not a KPI tile)."}
+  multi_line: {built_in: true, note: "Line series with a time axis, Community."}
+  stacked_with_negative: {built_in: true, note: "Bar series with stacked: true; the project's own render tests cover stacks with negative values. Community."}
+  cohort_table_with_values: {built_in: false, note: "EDITION-DEPENDENT. Enterprise has it: heatmap series with label.enabled prints the value in each colored cell. Community has no heatmap series and no table component, so there it means a hand-built HTML table. Would be true if Enterprise were the edition scored."}
+  ordered_histogram_28: {built_in: true, note: "28 pre-aggregated buckets as a bar series on a category axis, Community. The separate histogram series (bins raw values) is listed as Enterprise on the pricing feature matrix and docs, although the 15.x source exports it from the Community package."}
+portfolio_case:
+  edition: "AG Charts Community (MIT), static page built in CI and put on any static host"
+  usd_per_month: 0
+  price_note: "Community is free, including production use. Generic static hosting and CI minutes are not included. Enterprise (needed for the heatmap) can be bought online only for internal applications; for applications used by external users the vendor says to contact sales, so it is quote only for a public dashboard."
+  services_to_run: 0
+  services_note: "Static files on a host; BigQuery results are baked in or written as JSON by a scheduled CI job. Nothing from AG Charts needs a server in Community."
+  public_link: yes_no_limits
+  public_link_note: "An ordinary web page: no login, sleep or vendor watermark with Community. Data is as fresh as the last build, which a schedule can automate. (Unlicensed Enterprise shows a watermark for 5 seconds and console warnings.)"
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0
+    per_user_filters: 0
+    note: "AG Charts has no users, roles or sharing. The two halves come only from a generic host or proxy (for example a second site behind a sign-in proxy). A static page sends every visitor the same data, so row-level and per-user content are not possible without adding a server (see company case)."
+company_case:
+  edition: "AG Charts Community (MIT) inside a self-built served web app with the owner's own sign-in and access code"
+  usd_per_month: 0
+  price_note: "5 authors x $0 + 50 viewers x $0 = $0 license. No edition adds permission points, so the free one is the cheapest that gives the most. Generic server and identity-provider costs, and the work of building sign-in, are not included. If Enterprise is wanted (heatmap, zoom, sync): perpetual license per front-end developer with 1 year of updates, 1-10 developers for internal applications bought in the online store; the pricing page shows no figure."
+  permissions: {public_and_private: 0.5, roles_or_groups: 0.5, row_level: 0.5, per_user_filters: 0.5, note: "All four need the owner's own server, sign-in and check code (or a generic proxy for the first two); none comes from AG Charts in any tier. Enterprise adds no permission feature."}
+agent_support:
+  mcp_server: false
+  agent_skill: true
+  llm_docs: true
+  note: "Skill: github.com/ag-grid/skills (ag-dev and ag-update, both covering AG Charts). LLM docs: the site build generates /charts/llms.txt and an AGENTS.md guide, and docs pages have .md copies. MCP: the vendor's ag-mcp server exists but its docs describe AG Grid (the data grid) only and never mention charts; npm version 1.0.0, last modified 2025-09. The vendor's ag-update skill tells agents to use the skill instead of ag-mcp."
+facts_for_judged_criteria:
+  interactivity: "Community has tooltips, legend click to hide series, series highlighting and touch. AG Charts has no dashboard filter controls; filters that update several charts are owner code that calls chart.update() with filtered data. Zoom, navigator, range buttons, crosshairs, animation, data selection and synchronized charts are Enterprise."
+  text_in_git: "Charts are JavaScript/TypeScript options objects in the owner's source files; a diff shows the changed option. Page, KPI tiles and filters are also ordinary code. There is no UI-stored state."
+  dbt_integration: "None found in the AG Charts docs. The page reads warehouse tables through the owner's query code; a dbt exposure would be hand-written."
+  ci_checks: "No command that validates a chart definition or its query. TypeScript types catch many wrong options at compile time. Since v14.2 validations.throwOn turns option errors, warnings and deprecations into uncaught errors, which the docs aim at end-to-end test runs and AI-assisted development; the owner writes the browser test (for example Playwright). Queries need a separate check, such as the build failing on a BigQuery error."
+  agent_loop: "Everything is code and runs on Linux with no UI step: edit, type-check, build, render in a headless browser, take a screenshot, read console errors. The official skill tells agents to turn on validations.throwOn and verify in a real browser. Rendering to PNG in Node.js without a browser (ag-charts-server-side) needs an Enterprise license."
+  default_look: "Seen in three official gallery render snapshots (light default theme with some example-level options such as titles, dashed grid lines and legend position; images captured with a tooltip open). White background, small sans-serif text, centered title with gray subtitle, light dashed grid, thin axis line. Series colors are blue, orange, green, cyan, yellow and purple; hovering fades other series. The line chart has six smoothed lines with the legend below; its tooltip covers part of the y axis. The stacked bar has white value labels, faint on the faded segments. The heatmap runs orange to yellow to green with black values in the cells and a gradient legend. These are single charts; no default dashboard page was seen because the library does not supply one."
+  design_control: "Twelve stock themes (six light and dark pairs), custom themes with palette, params and overrides, a visual Theme Builder, and per-chart options for axes, labels, fonts, fills, tooltips and per-item stylers. Charts are drawn on a canvas, so their inner parts are set through options, not CSS. Everything around the charts is the owner's own HTML and CSS."
+  recognition: "A front-end charting library from the maker of AG Grid. The npm registry lists ag-charts-community since 2020. Its share of data engineer job postings was not measured. A self-built page shows JavaScript or TypeScript work beside the data work."
+images_seen:
+  - gallery-heatmap-with-labels-chromium-linux.png
+  - gallery-multiple-line-series-chromium-linux.png
+  - gallery-stacked-bar-chromium-linux.png
+limits_and_drawbacks:
+  - "The heatmap needed for a cohort triangle with colored, labeled cells is Enterprise only (license feature matrix, https://github.com/ag-grid/ag-grid, external/ag-website-shared/src/content/license-features/chartsFeaturesMatrix.json)."
+  - "Enterprise for an application used by external users is contact-sales only, and the pricing page shows no figures (https://ag-grid.com/license-pricing/)."
+  - "Under Enterprise every front-end developer on the project needs a license, including those who do not work directly with AG Charts (https://ag-grid.com/license-pricing/)."
+  - "Synchronized charts, zoom, crosshairs, animation and data selection are Enterprise only (same feature matrix)."
+  - "Frequent breaking majors: 14.0.x in July 2026 and 15.0.0 in December 2026; the v15 guide lists removed and renamed options for axis labels, shadows, treemap and more (npm registry; upgrade-to-ag-charts-15 page in the repository)."
+  - "No dashboard layer: KPI tiles, filters, layout, data loading and permissions are all owner code (the official web-analytics demo builds them itself in React: https://github.com/ag-grid/ag-charts/tree/latest/packages/ag-charts-demos)."
+  - "Misconfigured options are logged and ignored by default, so a wrong option can look like a feature that does nothing (https://github.com/ag-grid/skills, ag-dev charts recommendations)."
+unverified:
+  - "The price of AG Charts Enterprise. The pricing page shows none; the online store that shows it was not opened."
+  - "Whether the histogram series is meant to be free: the feature matrix and docs say Enterprise, the source code and the vendor's own skill say Community."
+  - "That /charts/llms.txt is live today: its generator was read in the repository, the served file was not opened."
+  - "How often data engineer job postings name AG Charts."
+sources:
+  - https://ag-grid.com/license-pricing/
+  - https://github.com/ag-grid/ag-charts
+  - https://github.com/ag-grid/ag-grid
+  - https://github.com/ag-grid/skills
+  - https://registry.npmjs.org/ag-charts-community
+  - https://registry.npmjs.org/ag-mcp
+  - https://raw.githubusercontent.com/googleapis/google-cloud-node/main/handwritten/bigquery/README.md

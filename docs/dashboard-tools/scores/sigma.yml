@@ -1,0 +1,13 @@
+tool: Sigma (Sigma Computing)
+scores:
+  interactivity: {score: 5, confidence: medium, reason: "Public embed visitors get hover tooltips and can change any control, controls can filter workbook elements on live data, and the only visitor limit recorded is on export formats."}
+  text_in_git: {score: 3, confidence: high, reason: "Workbooks export to JSON or YAML and a vendor script splits them into reviewable per-element files, but the live copy stays in Sigma, no git sync is mentioned, and sharing, custom themes and plugins fall outside the files."}
+  dbt_integration: {score: 3, confidence: low, reason: "A dbt Core integration is generally available and a dbt Semantic Layer page exists, but the metadata shown, exposures and lineage were not confirmed, so only partial integration is supported."}
+  ci_checks: {score: 4, confidence: medium, reason: "The CLI's spec verify and the API dry run validate definitions, but unresolved formulas need a second vendor script on an already created workbook, and all of it needs credentials to a live paid organization."}
+  agent_loop: {score: 4, confidence: medium, reason: "An agent can create, validate and screenshot workbooks headlessly through the API, CLI or MCP with structured errors, but Linux use of the CLI is unconfirmed, setup needs an admin and some KPI features are UI-bound."}
+  default_look: {score: 3, confidence: low, reason: "No images were available, so this is the brief's neutral score and not a judgment of the look."}
+  design_control: {score: 3, confidence: medium, reason: "Themes, fonts, grid layout and per-element chart options are broad, but they sit within a fixed set of chart types, with plugins needed for bespoke visuals and some details not settable from code."}
+  recognition: {score: 2, confidence: low, reason: "The one postings analysis recorded does not mention Sigma and no other evidence of recognition is given, though that absence does not prove it is unknown."}
+fact_problems:
+  - "visuals.stacked_with_negative is built_in: true, but the note and the unverified list say drawing a series below zero was not confirmed, so a chart count of 5 rests on an unconfirmed visual."
+  - "public_link is yes_no_limits, but the unverified list says usage limits, branding and contract conditions of public embedding are unknown."

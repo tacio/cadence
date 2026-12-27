@@ -1,0 +1,14 @@
+tool: Plotly Dash
+scores:
+  interactivity: {score: 4, confidence: high, reason: "Hover labels, zoom and pan come by default and one filter can update several charts, but the author hand-writes every callback and a sleeping free app makes the first visitor wait 10 to 30 seconds."}
+  text_in_git: {score: 4, confidence: medium, reason: "Python source with one file per page is the only source of truth and diffs cleanly, but layout, queries and callbacks are application code rather than short definitions."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No dbt integration was found and the app only queries warehouse tables, so the sole link to dbt is a hand-written exposure for lineage."}
+  ci_checks: {score: 3, confidence: high, reason: "The dash_duo pytest fixture can fail a pull request through a headless browser, but the author writes the tests and no built-in command validates every chart and query."}
+  agent_loop: {score: 5, confidence: medium, reason: "Editing, running, headless testing with console errors, screenshots and publishing all work from the Linux command line, with API-key login and an official agent skill that describes the loop."}
+  default_look: {score: 3, confidence: low, reason: "No unstyled app was seen, and the three custom-styled samples range from clean but generic to cluttered, with overlapping labels and mismatched chart fonts."}
+  design_control: {score: 5, confidence: high, reason: "Layout is HTML components with any CSS, custom React components are possible, and charts expose per-element settings and custom templates."}
+  recognition: {score: 3, confidence: low, reason: "It is an established open source framework that shows Python and web-app code, but the facts contain no measure of how often data engineer postings name it."}
+fact_problems:
+  - "default_look: all three images are sample apps with custom CSS and older Dash styling, so they do not show the look before any styling that the rubric asks for."
+  - "agent_support: llm_docs is marked true, but the note says neither llms.txt file was opened and the evidence is search results only."
+  - "portfolio_case.permissions: the three half points assume dash-auth works on Plotly Cloud Free, which the file itself lists as unverified."

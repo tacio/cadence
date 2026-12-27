@@ -1,0 +1,13 @@
+tool: dbt Charts
+scores:
+  interactivity: {score: 4, confidence: medium, reason: "One filter can drive several charts, visitors can use filters on public links, and hover cards are built in, but heavy anonymous filter traffic is paused briefly and tooltips for signed-out visitors are unconfirmed."}
+  text_in_git: {score: 5, confidence: high, reason: "Each board is a readable YAML file with its SQL inside, stored in the repository, and the platform syncs from git with an optional read-only mode."}
+  dbt_integration: {score: 5, confidence: high, reason: "Board SQL uses ref() and source(), validation checks names against the dbt manifest, and dct exposures generates one exposure per board so boards appear in lineage."}
+  ci_checks: {score: 5, confidence: high, reason: "The documented dct validate command checks definitions, has a generated GitHub Actions workflow for pull requests, and can check BigQuery queries with an unbilled dry run."}
+  agent_loop: {score: 5, confidence: medium, reason: "An agent can validate, query and render to PNG from the command line with coded errors by file and line; the browser approval applies to the first cloud login, not to the write, check and look loop."}
+  default_look: {score: 4, confidence: medium, reason: "Serif headings, restrained blues, light gridlines and direct line labels work together, but the scorecard has very small text and a collapsed style block, so it may not be pure defaults."}
+  design_control: {score: 4, confidence: medium, reason: "Themes, palettes, fonts, detailed style keys, flexible layout and custom SVG templates go beyond per-chart options, but the page stays the tool's own renderer output and not free HTML."}
+  recognition: {score: 2, confidence: low, reason: "It is about four months old and no posting was confirmed to name it, though it comes from dbt Labs and its use of ref() and exposures gives some proof of dbt skill."}
+fact_problems:
+  - "public_link is yes_no_limits, but its note says heavy anonymous filter traffic is paused briefly, and the rubric counts filters that do not work as a limit; whether this rare pause counts needs a decision."
+  - "The portfolio case gives public_link and roles_or_groups full credit on the free tier, while the notes and unverified section say no page read confirms that the free seats include public links or per-board access."

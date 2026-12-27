@@ -1,0 +1,12 @@
+slug,field,best_case,question
+hex,visuals.stacked_with_negative.built_in,true,Do stacked columns draw a series below zero?
+hex,visuals.cohort_table_with_values.built_in,true,Does pivot formatting include a color scale?
+hex,portfolio_case.public_link,yes_with_limits,Does the free plan include web sharing?
+hex,portfolio_case.permissions.public_and_private,1,Same question
+hex,portfolio_case.permissions.roles_or_groups,1,Does the free plan include groups?
+hex,company_case.usd_per_month,375,Are 50 viewers free on the Team plan?
+shiny,company_case.usd_per_month,1000,What does Connect Cloud Advanced charge per seat above 5?
+data-studio,visuals.ordered_histogram_28.built_in,true,Does a column chart show 28 bars in order?
+dbt-charts,company_case.permissions.row_level,1,Is there row-level security? No page mentions it
+dbt-charts,company_case.permissions.per_user_filters,1,Is there per-user content? No page mentions it
+tableau,company_case.permissions.public_and_private,1,Can Tableau Cloud show a dashboard without login?

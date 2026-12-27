@@ -1,0 +1,88 @@
+tool: AnyChart JS
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Code library, no connector of its own. The page owner runs the query with the BigQuery client library (for example at build time) and passes the rows to the chart as arrays, JSON or CSV."
+  source: https://github.com/googleapis/nodejs-bigquery/blob/main/samples/query.js
+what_it_is: "A commercial JavaScript charting library that draws SVG charts, gauges, maps, stock and Gantt charts in a web page. The dashboard page, its layout, filters, hosting and sign-in are written by the owner."
+license: "proprietary; source is published on GitHub, but use is governed by AnyChart's commercial licenses"
+first_public_release: "2016-12"   # oldest npm package (7.0.0), see unverified
+latest_release: {version: "9.1.0", date: "2026-12-16", source: https://www.anychart.com/blog/2026/12/16/anychart-js-9-1-0/}
+visuals:
+  kpi_with_delta: {built_in: false, note: "No KPI or number card in the list of supported chart types, and no mention of KPI tiles in the docs repo. Would be the owner's own HTML, or chart titles, labels or gauges put together by hand."}
+  multi_line: {built_in: true, note: "anychart.line() with several series, date-time axis, legend."}
+  stacked_with_negative: {built_in: true, note: "yScale().stackMode('value'). The vendor gallery has a sample page titled 'Stacked Column Chart with Negative Values' (seen as a search result, page not opened)."}
+  cohort_table_with_values: {built_in: true, note: "Heat map chart takes x, y, heat; labels print the value in each cell and a color scale colors it. Rows that are not supplied leave the triangle open (inferred). By default a label that does not fit the cell is hidden; labelsDisplayMode changes that."}
+  ordered_histogram_28: {built_in: true, note: "Column chart over 28 pre-binned categories in data order. No separate histogram type is listed, so binning is done in SQL."}
+portfolio_case:
+  edition: "Website license, one product (AnyChart), static page on any static host"
+  usd_per_month: 11.58
+  price_note: "Listed as $139 per product, one payment, with 3 months of upgrades and 1 developer. Spread over 12 months: 139 / 12 = 11.58; no renewal charge is listed, so the monthly figure falls with longer use. A free license is offered for education and non-profit projects (the buy page link says 'non-commercial/education/NPO'), but by application, and the page does not say that a personal portfolio qualifies. If granted, the price is 0. A $49 edition is aimed at pre-revenue startups. The unlicensed trial is for evaluation only, not production. Static hosting is a generic cost, not included."
+  services_to_run: 0
+  services_note: "A static page needs no server. A scheduled build (for example a CI job) has to query BigQuery and write the data files."
+  public_link: yes_no_limits
+  public_link_note: "An ordinary web page: no login, no sleeping app. Data refreshes when the scheduled build runs. Charts carry a credits mark unless a license key is set."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "The library has no users or permissions. The Website license excludes user authentication: the buy page says so, and the EULA limits it to domains that need no login to view content."
+company_case:
+  edition: "SaaS Annual license, one product (AnyChart), self-hosted web app"
+  usd_per_month: 41.58
+  price_note: "$499 per product per year / 12 = 41.58. Covers 10 developers (5 needed) and internal and external user authentication. No per-viewer fee is listed on the buy page. The Internal license is $799 once but lists 1 developer. Enterprise and OEM are quote only. Server, sign-in service and hosting are generic costs, not included."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Nothing comes from the library. Each point needs the owner's own code for sign-in and checks, or a generic host or proxy. The license tier only decides whether authentication is allowed; the feature set is not split by tier for this."
+agent_support:
+  mcp_server: false
+  agent_skill: false
+  llm_docs: true
+  note: "docs.anychart.com/llms.txt exists: Context7 lists it as the source of its AnyChart library (the file itself was not opened). A vendor blog post from 2025-11-26 describes using the third-party Context7 MCP server with Claude; it does not present an AnyChart MCP server. No agent skill was found in searches or in the 9.0.0 npm package readme."
+facts_for_judged_criteria:
+  interactivity: "Tooltips are on by default; hover and select states, legend, zoom, scroller and event listeners are documented. Data views have a filter() method taking a function. No page-level filter control that updates several charts was found in the docs: the owner writes the control and the code that updates each chart. The Data Sheet table (new in version 9) has sorting, filtering and search. No filter limits come from a static page if the data is shipped with it."
+  text_in_git: "Charts are JavaScript or TypeScript code, or JSON/XML configuration that can be loaded and exported (toJson, toXml). The source of truth is whatever files the owner writes, so a diff shows code changes. An optional Chart Editor UI can output JSON, XML or a JavaScript string."
+  dbt_integration: "No dbt integration was found. The page sees only the query results the owner loads. A dbt exposure can be written by hand to put the page in the lineage."
+  ci_checks: "No command that validates a dashboard is documented. TypeScript definitions ship in the npm package (index.d.ts, about 34,900 lines), so a type check can catch wrong API calls. Query checks and page tests have to be self-made, for example with a headless browser."
+  agent_loop: "Plain code, npm install, and a normal web build on Linux. The docs name headless Chrome or Firefox as the way to capture a page. There is also a Java export server with a command-line mode that renders a chart script to PNG, SVG or PDF; its docs still describe PhantomJS. No UI step is required. Errors appear in the browser console or type checker."
+  default_look: "Three official screenshots from the AnyChart-Android repository (a wrapper of the same library; images from 2023 or earlier, version 8 era, single charts, not dashboards). Column chart: light blue bars with a darker blue outline, white background, no grid lines, gray centered title and gray axis labels, some category labels skipped. Line chart: three thin lines in light blue, dark blue and orange, square legend swatches centered on top, no grid lines. Heat map: white gaps between cells, text printed in each cell, blue, orange and red fills set in the sample code. All three show an 'AnyChart Trial Version' mark bottom right, which overlaps an axis label in the line chart and touches the lowest cell in the heat map. No official dashboard screenshot was obtained."
+  design_control: "Page layout and type are the owner's HTML and CSS. In the charts, colors, fonts, strokes, axes, labels, tooltips and markers are set by API; 17 themes and named palettes ship with the library, and custom themes are supported. Custom drawing uses the bundled graphics library. Version 9.1.0 adds CSS class names and access to chart DOM elements. Changing or removing the credits mark needs a license key."
+  recognition: "Job posting share was not measured. It is a commercial charting library for web developers; the page would show JavaScript, SQL and build skills rather than use of a named BI tool."
+images_seen:
+  - columnchart.png
+  - linechart.png
+  - heatmapchart.png
+limits_and_drawbacks:
+  - "Not free by default: the trial is for evaluation only, not production, and the watermark may not be removed. https://www.anychart.com/buy/eula/anychart_eula.pdf"
+  - "The Website license does not allow user authentication, covers 1 developer and includes 3 months of upgrades. https://anychart.com/de/buy"
+  - "The free education and non-profit license is given by application through a form or sales call, with no published conditions. https://www.anychart.com/buy/non-commercial-license/"
+  - "No KPI card in the list of chart types. https://github.com/AnyChart/docs.anychart.com/blob/staging/Quick_Start/Supported_Charts_Types.md"
+  - "The GitHub source lags the releases: the default branch and newest tag are 8.14.1 (January 2026), while 9.1.0 is announced. On the day of research the npm 'latest' tag was 9.0.0. https://github.com/AnyChart/AnyChart and https://registry.npmjs.org/anychart"
+  - "The linked EULA and the buy page do not match: the EULA bars SaaS use and names other editions, while the buy page sells SaaS licenses. https://www.anychart.com/buy/eula/anychart_eula.pdf"
+  - "The license key is set by a call in the page's JavaScript, or built into a custom binary. https://github.com/AnyChart/docs.anychart.com/blob/staging/Quick_Start/Credits.md"
+  - "Older companion packages are little maintained: last commit to the NodeJS export module 2018-02, to the React plugin 2021-12. https://github.com/AnyChart/AnyChart-NodeJS and https://github.com/AnyChart/AnyChart-React"
+unverified:
+  - "Whether a personal job-search portfolio qualifies for the free license, and whether the credits mark must stay under it."
+  - "Whether the SaaS Annual license ends the right to use the library if it is not renewed, and which EULA text applies to it."
+  - "The content of https://docs.anychart.com/llms.txt; its existence is known only through Context7."
+  - "First release before December 2016. The oldest npm package is already version 7.0.0, so earlier versions existed, but no page with a date was read."
+  - "What the default look is in version 9, and how an official dashboard looks."
+  - "Whether version 9.1.0 is on npm; the blog lists npm as a channel, the registry showed 9.0.0 as the newest."
+sources:
+  - https://anychart.com/de/buy
+  - https://www.anychart.com/buy/non-commercial-license/
+  - https://www.anychart.com/buy/eula/anychart_eula.pdf
+  - https://www.anychart.com/blog/2026/12/16/anychart-js-9-1-0/
+  - https://www.anychart.com/blog/2025/11/26/ai-js-charts-context7-mcp-claude/
+  - https://context7.com/llmstxt/anychart_llms_txt
+  - https://github.com/AnyChart/AnyChart
+  - https://github.com/AnyChart/docs.anychart.com
+  - https://github.com/AnyChart/AnyChart-Android
+  - https://github.com/AnyChart/AnyChart-NodeJS
+  - https://github.com/AnyChart/AnyChart-React
+  - https://registry.npmjs.org/anychart
+  - https://github.com/googleapis/nodejs-bigquery/blob/main/samples/query.js

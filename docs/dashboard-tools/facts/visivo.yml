@@ -1,0 +1,86 @@
+tool: Visivo
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Built-in source type `bigquery` (project, dataset, base64 service-account key or GOOGLE_APPLICATION_CREDENTIALS)", source: "https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/source-types.md"}
+what_it_is: "An open source BI-as-code tool: sources, SQL models, a semantic layer, Plotly charts and dashboards are defined in YAML and built with a Python CLI. Results are published as a static bundle or to the vendor's Visivo Cloud."
+license: "GPL-3.0 (CLI and viewer); Visivo Cloud is a proprietary hosted service"
+first_public_release: "2024-07"
+latest_release: {version: "2.3.6", date: "2026-12-18", source: "https://pypi.org/pypi/visivo/json"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Plotly `indicator` with `mode: number+delta`; the project's KPI guide documents the previous-period comparison, including relative delta."}
+  multi_line: {built_in: true, note: "`scatter` with `mode: lines`; a `split` interaction makes one line per value, or several insights go in one chart."}
+  stacked_with_negative: {built_in: true, note: "`bar` with chart `layout.barmode`, a Plotly layout property that accepts stack and relative (relative puts negative values below zero). No Visivo example with negative values was found."}
+  cohort_table_with_values: {built_in: true, note: "The heatmap guide names a cohort retention grid: `texttemplate` prints the value in each cell and `hoverongaps: false` handles the empty triangle. Pivot tables with cell color gradients also exist."}
+  ordered_histogram_28: {built_in: true, note: "`bar` with a `sort` interaction over pre-counted buckets, or `histogram`. The project's own guidance suggests 2 to 20 categories and up to 24 axis points for a bar chart; this is advice, not a stated technical limit."}
+portfolio_case:
+  edition: "Open source CLI; `visivo dist` static bundle on a static host such as GitHub Pages"
+  usd_per_month: 0
+  price_note: "No license fee. Static hosting and a scheduled CI job are generic costs, not included; BigQuery query costs apply at each `visivo run`."
+  services_to_run: 0
+  services_note: "No server or database runs. Data is a snapshot from the last `visivo run`; the docs suggest a scheduled CI job that runs `visivo run`, `visivo dist` and re-uploads the folder."
+  public_link: yes_no_limits
+  public_link_note: "The static bundle has no login, and filters work in the browser with DuckDB-WASM. Refresh can be scheduled in CI. Each visitor's browser must reach extensions.duckdb.org or charts show no data. Deep links need a rewrite rule on hosts that do not read `_redirects`. Visivo Cloud URLs are documented as shareable with people on your account."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0
+    per_user_filters: 0
+    note: "The bundle has no login or permissions; the docs leave protection to the host (VPN, proxy authentication, protected site). Both half points come from separate bundles behind generic host access control."
+company_case:
+  edition: "Open source CLI; separate static bundles behind the company's own access-controlled host or proxy"
+  usd_per_month: 0
+  price_note: "5 authors + 50 viewers x $0 license = $0; the host and sign-in proxy are generic costs, not included. Alternative: Visivo Cloud Free is $0 with unlimited members (a one-time $30 usage credit, then usage top-ups in $5 steps). Cloud Platform is $500 a month per workspace, or $5,000 a year ($416 a month), plus usage. Enterprise is quote only."
+  permissions: {public_and_private: 0.5, roles_or_groups: 0.5, row_level: 0, per_user_filters: 0, note: "Both half points come from generic host access control, one bundle per audience. Visivo Cloud adds sign-in and account-wide roles, but its docs describe Viewers as able to open the dashboards in the account. The pricing page lists access granted per dashboard as coming soon on Platform and Enterprise. No row-level security or per-user filters were found in the docs or on the pricing page."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "Local MCP server over HTTP (`visivo serve`) or stdio (`visivo mcp`), and a Cloud MCP endpoint; Claude Code plugin with four skills; llms.txt source file in the docs folder of the repository."
+facts_for_judged_criteria:
+  interactivity: "Charts are Plotly. Inputs (dropdowns, radios, tabs, sliders, date ranges, chips, checkboxes) drive filter, split and sort interactions, and one input can update several charts. In a static bundle they run in the browser with DuckDB-WASM, limited to rows that the last run materialized. Tables defined with `columns` or as pivots ignore inputs; an input-filtered table must read from an insight."
+  text_in_git: "YAML files are the source of truth, and can be split across files. The README example dashboard (4 KPIs, 6 other charts, 1 input) is one 303-line YAML file. Edits made in the local browser workspace are drafts that are committed back to the YAML."
+  dbt_integration: "A `dbt:` block reads the dbt manifest and profiles.yml and generates Visivo models and sources, which insights use with `${ref(model)}`. This is Visivo's own ref, not dbt's. Visivo draws its own lineage from sources to dashboards. No dbt exposure generation was found in the repository. In the code, the profile conversion keeps a fixed key list that does not include dbt's `keyfile` or `dataset`, so a BigQuery profile that uses those keys loses them."
+  ci_checks: "`visivo compile` validates the YAML and references without running queries. `visivo run` executes queries and exits 1 when a query fails. `visivo test` checks assertions on computed values and exits 1 on failure. The docs include a full GitHub Actions workflow, with a preview stage per branch on Visivo Cloud. `visivo dist` exits 0 even when there is no run output; the docs give a manual check."
+  agent_loop: "An agent can edit YAML and run compile, run, test and dist from the command line; Linux x86_64 is supported. MCP adds validate, preview and profiling tools. The agent toolset can capture dashboard screenshots with headless Chromium through the `visivo[screenshot]` extra. MCP writes are drafts that a person commits in the workspace, and MCP has no commit or deploy tool; direct YAML edits do not have that step."
+  default_look: "Seen in hero-dashboard.png and quickstart-ev-sales.png (both local `visivo serve` views): off-white page, white cards with thin borders and small rounded corners, large bold sans-serif title, small left-aligned card titles, large centered KPI numbers, light gridlines, and a teal, red-orange and purple series palette. Legends sit below the charts. Some cards have empty space under the plot. A dark navy app bar, a timestamp and a light/dark/system toggle are at the top. The two EV Sales KPI cards have no title."
+  design_control: "Theme tokens set background, surface, text, border, grid, accent, colorway and fonts for light and dark modes; `plotly_layout` and per-chart `layout` and trace props expose Plotly properties. Layout is rows of items with relative widths, named or pixel heights, and nested rows. Markdown items accept raw HTML. No custom CSS or custom component option was found in the pages read."
+  recognition: "No measurement of job postings was made. First PyPI release in July 2024. Web searches for Visivo returned few third-party pages, among them a vendor customer-style post on rwx.com and a Reddit thread in r/dataengineering (seen as search results, not read). The project uses YAML, SQL, git, CI and dbt models."
+images_seen:
+  - hero-dashboard.png
+  - quickstart-ev-sales.png
+limits_and_drawbacks:
+  - "A static bundle contains the full result set of each query as parquet files, including columns no chart shows, and has no access control. Source: https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/static-distribution.md"
+  - "Every static dashboard downloads the DuckDB parquet extension from extensions.duckdb.org; if it is blocked, charts draw without data. Source: https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/static-distribution.md"
+  - "`visivo dist` reports success and exits 0 when no run output exists, and can leave an older bundle in place (documented known bug). Source: https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/static-distribution.md"
+  - "Per-dashboard access in Visivo Cloud is listed as coming soon, and the vendor has no SOC 2 report yet. Source: https://www.visivo.io/pricing"
+  - "Embedding is in private beta, with no public embedding SDK. Source: https://github.com/visivo-io/visivo/blob/main/mkdocs/llms.txt"
+  - "Pivot tables have no ORDER BY, and color gradients are computed per page of rows. Source: https://github.com/visivo-io/visivo/blob/main/visivo/agent/skills/charts/table.md"
+unverified:
+  - "Whether Visivo Cloud can show a dashboard to people without an account; the pages read do not mention it. The vendor's home page could not be read (page budget used up)."
+  - "Role names differ: the pricing page lists Viewer, Editor, Maintainer and Admin; the docs list only Viewer and Admin."
+  - "Whether llms.txt is live at https://docs.visivo.io/llms.txt; only its source file in the repository was read."
+  - "Whether a public release existed before the first PyPI upload on 2024-07-03 (version 1.0.20)."
+  - "How the dbt import behaves with a real BigQuery profile; this was read from code, not run."
+  - "Usage rates in Visivo Cloud for hosting and builds."
+sources:
+  - https://www.visivo.io/pricing
+  - https://pypi.org/pypi/visivo/json
+  - https://github.com/visivo-io/visivo/blob/main/README.md
+  - https://github.com/visivo-io/visivo/blob/main/license.txt
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/source-types.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/static-distribution.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/ci-cd.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/testing.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/themes.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/interactivity.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/dashboards.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/cloud/hosting-and-sharing.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/cloud/teams-and-roles.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/ai/mcp.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/llms.txt
+  - https://github.com/visivo-io/visivo/blob/main/claude-plugin/README.md
+  - https://github.com/visivo-io/visivo/blob/main/visivo/agent/skills/charts/kpi.md
+  - https://github.com/visivo-io/visivo/blob/main/visivo/agent/skills/charts/heatmap.md
+  - https://github.com/visivo-io/visivo/blob/main/visivo/agent/skills/charts/bar.md
+  - https://github.com/visivo-io/visivo/blob/main/visivo/agent/skills/charts/table.md
+  - https://github.com/visivo-io/visivo/blob/main/visivo/commands/dbt_phase.py
+  - https://github.com/visivo-io/visivo/blob/main/visivo/jobs/dag_runner.py

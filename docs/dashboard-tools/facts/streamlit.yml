@@ -1,0 +1,95 @@
+tool: Streamlit
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Official tutorial loads query results with the google-cloud-bigquery client (or pandas-gbq), a service account in Streamlit secrets, and st.cache_data", source: "https://docs.streamlit.io/develop/tutorials/databases/bigquery"}
+what_it_is: "An open source Python library, owned by Snowflake, that turns Python scripts into interactive web apps served by a running Python process. It can be hosted on the free Community Cloud, in Snowflake (Streamlit in Snowflake), or on the owner's own server."
+license: "Apache-2.0 (library); Community Cloud and Streamlit in Snowflake are proprietary hosted services"
+first_public_release: "2019"
+latest_release: {version: "1.69.0", date: "2026-12-21", source: "https://docs.streamlit.io/develop/quick-reference/release-notes"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "st.metric has value, delta with arrow and color, delta description, and an optional sparkline (chart_data)"}
+  multi_line: {built_in: true, note: "st.line_chart, or st.echarts_chart / st.altair_chart / st.plotly_chart"}
+  stacked_with_negative: {built_in: true, note: "st.echarts_chart bar series with a shared stack name; an official demo (portfolio-terminal, sector_active) stacks a positive and a negative bar series this way, horizontally. st.bar_chart also has a stack parameter. Signs and series are set in the chart options."}
+  cohort_table_with_values: {built_in: true, note: "An ECharts heatmap with cell labels; the official product-analytics demo has a cohort triangle with the value in each cell (about 60 lines of option code). st.dataframe also renders pandas Styler color gradients with cell text."}
+  ordered_histogram_28: {built_in: true, note: "Bar chart on pre-aggregated bins; st.bar_chart keeps data order with sort=False and respects ordered categoricals"}
+portfolio_case:
+  edition: "Open source library hosted on Streamlit Community Cloud (free)"
+  usd_per_month: 0
+  price_note: "The docs read list no paid tier for Community Cloud; all users have the same resources and limits. BigQuery query cost is separate."
+  services_to_run: 0
+  services_note: "Community Cloud builds and runs the app from a GitHub repository. The owner manages a Google service account key in the app's secrets, but runs no server."
+  public_link: yes_with_limits
+  public_link_note: "Public apps open at <name>.streamlit.app by URL with no viewer account. An app with no traffic for 12 hours goes to sleep; the next visitor sees a sleeping page and must click 'Yes, get this app back up!' and wait. Filters work, and data is live from BigQuery (subject to the cache time the author sets)."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Public and private apps are a built-in setting, but each workspace can have only one private app at a time. Private apps use an invite list of email addresses, not groups. Roles, row filtering and per-user components need the author's code: st.login with an OpenID Connect provider, then checks on st.user and st.navigation. Since 1.42.0 st.user no longer returns the Community Cloud account email, so an identity provider must be set up."
+company_case:
+  edition: "Streamlit in Snowflake on Snowflake Enterprise Edition, container runtime"
+  usd_per_month: 528
+  price_note: "Usage-based, no seat fee found, so this is an estimate and the usage hours are the researcher's assumption. Enterprise is $3.00 per credit on demand in AWS US East and GCP US (credit table effective 2026-12-18). App node: 1 CPU_X64_S at 0.11 credits/h x 730 h x $3 = $240.90. Query warehouse: 1 X-Small at 1 credit/h x 4 h/day x 22 days x $3 = $264. Storage: 1 TB = $23. Total about $528. With 2 warehouse hours a day it is about $396, with 8 about $792. Cheaper alternatives with fewer points: Community Cloud at $0 (2.5 points, one private app), or self-hosting the library with st.login at $0 license plus a server (2 points, all from the author's code)."
+  permissions: {public_and_private: 0.5, roles_or_groups: 1, row_level: 1, per_user_filters: 0.5, note: "public_and_private: apps are shared with signed-in Snowflake roles or users; people without an account can only see an app through an iframe on a page whose backend mints a single-use URL, so it needs the owner's code. roles_or_groups: grants of USAGE to roles or individual users (Streamlit in Snowflake is in all editions). row_level: Snowflake row access policies, Enterprise Edition or higher; they apply to data stored in Snowflake, so BigQuery tables would first have to be copied there, and on the container runtime the app must use a restricted caller's rights connection. per_user_filters: written in the app's Python code from the viewer's identity."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP: since the agent API was added, a running Streamlit app can itself serve an MCP endpoint (/_stcore/agent/mcp) when server.enableAgentApi is on; it is experimental, off by default, and lets agents read and operate an app, not author one. Skill: `streamlit skills` installs the bundled developing-with-streamlit skill for Claude Code, Cursor, Codex and others. LLM docs: llms.txt, llms-full.txt and .md versions of docs pages."
+facts_for_judged_criteria:
+  interactivity: "Charts have tooltips and zoom in the browser. Widgets (select, multiselect, date, slider, segmented control) rerun the script, so one filter can update every chart, across pages through shared state. Chart and table selections can cross-filter other elements (on_select), and bind='query-params' puts filter state in the URL. Each filter is wired to queries in the author's Python code. A filter change makes a server round trip."
+  text_in_git: "The app is Python files plus a TOML theme file; these are the source of truth and Community Cloud deploys from the GitHub repository. There is no generated dashboard file. Size example: the official four-page product-analytics demo has about 2,500 lines of Python, of which 542 generate or load data and 831 define charts."
+  dbt_integration: "A search of the Streamlit docs repository found no mention of dbt. Streamlit reads warehouse tables by SQL and does not resolve ref() or read dbt metadata by itself. dbt's exposures feature lets the owner describe a downstream app by hand in YAML so that it shows in dbt lineage."
+  ci_checks: "AppTest, part of the library, runs an app headless under pytest, sets widget values and asserts on output and exceptions. The official Streamlit App Action for GitHub Actions runs a smoke test of the app and its pages/ files on pull requests and fails on an uncaught exception. AppTest does not natively support chart elements, so it does not check how a chart looks. Tests run the app's queries only if CI has BigQuery credentials; otherwise the data must be mocked."
+  agent_loop: "Everything runs from the command line on Linux: edit files, `streamlit run` headless, pytest with AppTest. The experimental agent API returns the finished page as JSON (metrics, table rows, chart data, exceptions) and accepts widget values. It returns data, not pixels; seeing the rendered page needs a separate browser tool such as Playwright. First deployment to Community Cloud is done in its web UI; later pushes to GitHub update the app."
+  default_look: "Unstyled, from the project's own test snapshots: hello_app.png (print rendering) shows a white page, a left sidebar with icon links, one narrow centered column, large bold black sans-serif headings, a bordered table, and an area chart in two blues with thin gray gridlines and a legend at the right. echarts_line_multi.png shows two lines in dark and light blue with hollow markers, light horizontal gridlines and a legend centered below. dataframe_styler_gradient.png shows a table with colored cells and text. The other two images are official demos with a custom theme, so they are not the default: product_analytics_preview.png and bi_dashboard_preview.png show top navigation, KPI cards with delta pills and sparklines, and bordered chart cards in custom fonts and a violet palette. The product-analytics demo pins a preview build of Streamlit."
+  design_control: "config.toml sets fonts, font sizes, colors, chart palettes, borders, radius and padding, separately for light, dark and sidebar. Layout uses columns, grid, cards, containers, tabs and top or side navigation within Streamlit's page frame. ECharts, Vega-Lite and Plotly expose their own per-chart options. st.html, injected CSS and custom components (v2, with JavaScript) go further; the bundled skill advises against custom CSS unless it is asked for."
+  recognition: "47,010 GitHub stars and 944 commits in 90 days (repo_metrics.csv, 2026-12-27). Owned by Snowflake and offered inside its platform. The app is Python code, so the repository shows Python, SQL and testing. Share of data engineer job postings that name it was not measured here."
+images_seen:
+  - hello_app.png
+  - echarts_line_multi.png
+  - dataframe_styler_gradient.png
+  - product_analytics_preview.png
+  - bi_dashboard_preview.png
+limits_and_drawbacks:
+  - "Community Cloud apps sleep after 12 hours without traffic, and a visitor has to click to wake them (https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)"
+  - "Community Cloud resources are capped at roughly 2 CPU cores and 2.7 GB memory (figures dated February 2024); an app over the limit shows an error page to visitors (https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)"
+  - "One private app at a time per Community Cloud workspace (https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app)"
+  - "All Community Cloud apps are hosted in the United States, and this can't be changed (https://docs.streamlit.io/deploy/streamlit-community-cloud/status)"
+  - "Needs a running Python process with a WebSocket per browser tab; scaling out needs sticky sessions and one process per replica (https://docs.streamlit.io/deploy/concepts/production-scaling)"
+  - "st.login handles sign-in only; what each user may see is the author's code (https://docs.streamlit.io/develop/concepts/connections/authentication)"
+  - "The project's own docs say a BI tool still fits drag-and-drop self-service and pixel-precise paginated reports better (https://docs.streamlit.io/develop/concepts/design/dashboards)"
+  - "In Streamlit in Snowflake, row access policies that use CURRENT_ROLE don't work, because apps run with owner's rights (https://docs.snowflake.com/en/developer-guide/streamlit/features/row-access)"
+unverified:
+  - "The company price rests on assumed usage: 4 warehouse hours a day, one always-on CPU_X64_S node, 1 TB storage. Which instance family Snowflake's SYSTEM_COMPUTE_POOL_CPU uses was not confirmed."
+  - "Whether a Streamlit in Snowflake app can query BigQuery directly through an external access integration; the page exists in search results but was not read."
+  - "Cost of copying the BigQuery summary tables into Snowflake; not included in the price."
+  - "How long a sleeping Community Cloud app takes to wake."
+  - "The month of first public release. Release notes go back to version 0.35.0 (April 26, 2019) and the GitHub repository was created 2019-08-24."
+  - "Whether Community Cloud terms restrict company use; the terms of use were not read."
+sources:
+  - https://github.com/streamlit/streamlit
+  - https://github.com/streamlit/docs
+  - https://github.com/streamlit/demos
+  - https://docs.streamlit.io/develop/tutorials/databases/bigquery
+  - https://docs.streamlit.io/develop/quick-reference/release-notes
+  - https://docs.streamlit.io/develop/concepts/design/charts
+  - https://docs.streamlit.io/develop/concepts/design/dashboards
+  - https://docs.streamlit.io/develop/concepts/ai-agents/coding-agents
+  - https://docs.streamlit.io/develop/concepts/ai-agents/agent-access
+  - https://docs.streamlit.io/develop/concepts/app-testing/automate-tests
+  - https://docs.streamlit.io/develop/concepts/app-testing/cheat-sheet
+  - https://docs.streamlit.io/develop/concepts/configuration/theming
+  - https://docs.streamlit.io/develop/concepts/connections/authentication
+  - https://docs.streamlit.io/develop/tutorials/multipage/dynamic-navigation
+  - https://docs.streamlit.io/deploy/concepts/production-scaling
+  - https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app
+  - https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app
+  - https://docs.streamlit.io/deploy/streamlit-community-cloud/status
+  - https://docs.getdbt.com/docs/build/exposures
+  - https://docs.snowflake.com/en/developer-guide/streamlit/object-management/billing
+  - https://docs.snowflake.com/en/developer-guide/streamlit/features/row-access
+  - https://docs.snowflake.com/en/developer-guide/streamlit/features/sharing-streamlit-apps
+  - https://docs.snowflake.com/en/developer-guide/streamlit/features/embedding/external-users
+  - https://docs.snowflake.com/user-guide/intro-editions
+  - https://www.snowflake.com/en/pricing-options/?lang=ko
+  - https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf?lang=es

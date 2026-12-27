@@ -1,0 +1,15 @@
+tool: Google Data Studio
+scores:
+  interactivity: {score: 4, confidence: medium, reason: "Cross-filtering, a date control that persists across pages and a filter bar update several charts, but tooltips and filter behavior for anonymous visitors are not confirmed."}
+  text_in_git: {score: 1, confidence: high, reason: "Reports live in a browser editor with no git sync found and no public API to export their configuration, so any text in git is a hand-kept description and not the source."}
+  dbt_integration: {score: 2, confidence: medium, reason: "It only reads warehouse tables or custom SQL and has no dbt feature, though a hand-written exposure, which works for any dashboard, can put it in lineage."}
+  ci_checks: {score: 1, confidence: high, reason: "No validation command was found, and the API does not return report content, so a self-made script has no report definition to check."}
+  agent_loop: {score: 1, confidence: medium, reason: "Charts and layout must be built in the browser editor, because the API does not describe editing report content and the Linking API only opens an existing template that still needs a click to save."}
+  default_look: {score: 3, confidence: low, reason: "The two sample reports are clean but generic, with plain gray scorecards, blue headings and some cut-off labels, and they date from 2018 to 2019 and may be styled."}
+  design_control: {score: 4, confidence: medium, reason: "Themes, per-component overrides, detailed axis and label options, freeform layout and custom-coded visualizations go beyond a fixed frame, but nothing shows that everything on the page can be changed."}
+  recognition: {score: 3, confidence: low, reason: "It is a Google product public since about 2016, but the job posting analysis gives no figure for it, so frequent naming in data engineer postings is not shown."}
+fact_problems:
+  - "agent_support.llm_docs is true on the basis of one release notes page served as markdown, with no llms.txt confirmed; this is thin evidence for docs for LLMs."
+  - "visuals.stacked_with_negative is marked built in, but it rests on one 2021 third-party tutorial for a combo chart that needs calculated fields, and is not confirmed on the current version."
+  - "public_link is yes_no_limits, but the file also lists a possible cookie notice and anonymous cross-filtering as unverified, and both count as limits under the rubric."
+  - "blog1.png shows Agent, Conversation and Data App items in the 2026 product, which the facts do not describe; they could matter for agent_loop."

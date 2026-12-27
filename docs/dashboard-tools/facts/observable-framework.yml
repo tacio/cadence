@@ -1,0 +1,98 @@
+tool: Observable Framework
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Build-time data loader: a documented official example queries BigQuery with the @google-cloud/bigquery Node client and writes CSV; loaders can also be Python or other languages."
+  source: https://github.com/observablehq/framework/blob/main/examples/loader-google-bigquery/src/index.md
+what_it_is: "An open-source static-site generator for data apps and dashboards. Pages are Markdown mixed with JavaScript, HTML and SQL; data loaders run at build time and save data snapshots that the static pages read."
+license: "ISC"
+first_public_release: "2024-02"
+latest_release: {version: "1.13.4", date: "2026-03-02", source: "https://registry.npmjs.org/@observablehq/framework"}
+visuals:
+  kpi_with_delta: {built_in: false, note: "No documented KPI component. Documented 'card' and 'grid' CSS classes and a 'big' text class cover the number; the author writes the delta. An official example has a 25-line Trend function (colored percent plus arrow) that can be copied, but it is not part of the package. No shapes need drawing."}
+  multi_line: {built_in: true, note: "Observable Plot line mark, available on every page by default."}
+  stacked_with_negative: {built_in: true, note: "Plot's stack transform stacks negative values below zero and positive values above (documented as diverging stacks)."}
+  cohort_table_with_values: {built_in: true, note: "Plot cell mark plus text mark; the Plot docs show a heatmap with the value printed in each cell. It is a chart specification of about 10 lines, not a pivot component."}
+  ordered_histogram_28: {built_in: true, note: "Plot bar or rect marks; ordinal domain order can be set explicitly, and a bin transform exists."}
+portfolio_case:
+  edition: "Open source, static build deployed to GitHub Pages by GitHub Actions (the documented path)"
+  usd_per_month: 0
+  price_note: "No license fee. Any static host works; hosting, CI minutes and BigQuery query costs are separate."
+  services_to_run: 0
+  services_note: "Output is a folder of static files. A scheduled CI job rebuilds the data; no server or database stays running."
+  public_link: yes_no_limits
+  public_link_note: "Static pages, with no server that sleeps. Inputs and tooltips run in the browser. Data is a snapshot from the last build, and the documented workflow rebuilds it daily on a schedule and on each push, so refresh is not manual."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "The tool has no sign-in or user model. The documented public GitHub Pages deployment serves the same files to everyone."
+company_case:
+  edition: "Open source, self-hosted static build behind the company's own sign-in proxy, plus a self-written API for per-user data"
+  usd_per_month: 0
+  price_note: "License: 5 authors x $0 + 50 viewers x $0 = $0. Not included: static hosting, the sign-in proxy (often billed per user), the server for a per-user API, and the work to build it. Observable's own pricing page lists notebook plans (Team $40 per editor and $10 per private viewer a month, billed annually) and does not mention Framework or data apps, so it is not used here."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Nothing is built in; all four are half points under the rubric's rule for owner-written code or a generic proxy. Public/private and groups: separate builds or paths behind a proxy. Row-level and per-user components: only if the owner writes an API that checks the user and the page fetches from it at runtime (the docs allow runtime fetch). With the standard build-time data loaders every viewer gets the same data files, so without that extra backend row_level and per_user_filters are 0."
+agent_support:
+  mcp_server: false
+  agent_skill: false
+  llm_docs: false
+  note: "None found. The repository has no llms.txt, AGENTS.md or CLAUDE.md at its root, its docs do not mention MCP or llms.txt, and a web search found no official item. The docs are plain Markdown files in the public repository. They say content can be generated or revised with AI but describe no agent tooling."
+facts_for_judged_criteria:
+  interactivity: "Observable Inputs (select, radio, range, date, search, table and others) feed reactive variables; code that references a variable re-runs, so one input can update several charts on a page. The author writes the filter logic in JavaScript. Plot marks have a tip option for tooltips. Filters work on data already shipped to the browser, including through DuckDB SQL; they do not query the warehouse."
+  text_in_git: "A project is local files: Markdown pages, JavaScript modules, data loader scripts and one config file. These are the source of truth. The build output (dist) and the loader cache are generated separately."
+  dbt_integration: "No dbt mention in the framework docs, templates or examples. Data loaders run SQL against warehouse tables; ref() is not available. Any lineage entry would need a hand-written dbt exposure."
+  ci_checks: "'observable build' runs on Linux in the documented GitHub Actions workflow. If a referenced data loader exits non-zero the entire build fails, so a failed query can fail a pull request. Limits seen in the source: JavaScript syntax errors in a page are caught and rendered as an error box, broken links are only a warning, and empty loader output is only a warning. Page code runs in the browser, so chart runtime errors are not covered by the build. Cached loader output is reused if present. The docs suggest unit tests and linters for modules."
+  agent_loop: "The CLI has create, preview and build commands, and preview is a local web server with live reload. Loader errors appear in the preview log and the build log. The tool itself has no screenshot or page-check command, so seeing the result or finding browser errors needs a separate headless browser. No desktop app or vendor account is needed to build."
+  default_look: "Seen in plot.png and hotel-bookings.png (official showcase examples with author-written layout, not an untouched template): light gray and white page, rounded cards in a grid, bold sans-serif numbers with small labels, thin axes with small tick text, few gridlines. plot.png shows KPI cards with small green deltas. hotel-bookings.png has a serif page title, donut charts and a muted olive, brown, blue and green palette. Seen in hello-weather.png (template site with one new, nearly empty page): left sidebar navigation, large serif heading, white page, blue active link, footer link to the previous page."
+  design_control: "13 built-in color themes plus alt and wide modifiers. A custom stylesheet can extend or replace the default CSS, and head, header and footer HTML are configurable. Pages accept any HTML, CSS and JavaScript. Charts can use Plot, D3, Vega-Lite, ECharts, Mermaid and other libraries."
+  recognition: "Made by Observable, the company behind Observable Plot; the docs also reference D3. A web search for data engineer postings naming Observable Framework returned none that visibly name it in the result titles; the share of postings was not measured. A project shows JavaScript, SQL and CI/CD work in public code."
+images_seen:
+  - plot.png
+  - hotel-bookings.png
+  - hello-weather.png
+limits_and_drawbacks:
+  - "No built-in sign-in, roles or row-level security; output is static files (https://github.com/observablehq/framework/blob/main/docs/deploying.md)"
+  - "Data is only as fresh as the last build unless the author adds runtime fetching (https://github.com/observablehq/framework/blob/main/docs/data-loaders.md)"
+  - "Release pace is slow: 1.13.0 in 2024-11, 1.13.3 in 2025-04, 1.13.4 in 2026-03; the latest commit in the clone read is dated 2026-05-15 (https://registry.npmjs.org/@observablehq/framework)"
+  - "A JavaScript syntax error in a page is rendered on the page instead of failing the build (https://github.com/observablehq/framework/blob/main/src/markdown.ts)"
+  - "Broken links produce a build warning, not a failure (https://github.com/observablehq/framework/blob/main/src/build.ts)"
+  - "Collects anonymous usage telemetry by default; an environment variable turns it off (https://github.com/observablehq/framework/blob/main/docs/telemetry.md.js)"
+  - "Observable's current pricing page does not mention Framework or data app hosting (https://observablehq.com/pricing)"
+unverified:
+  - "Status of Observable's own hosting for Framework apps. Search results list a release note with 'deprecating-observable-cloud' in its URL (2025-04-15), but the page returned 'Page not found', so its terms were not read. The CLI source still contains a deploy command."
+  - "Maintainers' plans for Framework after Observable Notebooks 2.0. GitHub discussion 2022 asks about this but could not be read."
+  - "What private hosting or a sign-in proxy would cost for 55 users, and GitHub Pages' current plan terms; no such pricing page was read."
+  - "Whether observablehq.com serves an llms.txt or offers an MCP server for Framework; only the repository and a web search were checked."
+  - "Share of data engineer job postings that name the tool."
+  - "How the untouched template dashboard looks; its source was read but no screenshot of the full page was viewed."
+  - "The shared WebFetch budget ran out after two calls (one page not found, one read). Planned vendor pages on data apps were not read."
+sources:
+  - https://observablehq.com/pricing
+  - https://registry.npmjs.org/@observablehq/framework
+  - https://github.com/observablehq/framework/blob/main/LICENSE
+  - https://github.com/observablehq/framework/blob/main/docs/what-is-framework.md
+  - https://github.com/observablehq/framework/blob/main/docs/getting-started.md
+  - https://github.com/observablehq/framework/blob/main/docs/deploying.md
+  - https://github.com/observablehq/framework/blob/main/docs/data-loaders.md
+  - https://github.com/observablehq/framework/blob/main/docs/project-structure.md
+  - https://github.com/observablehq/framework/blob/main/docs/themes.md.ts
+  - https://github.com/observablehq/framework/blob/main/docs/config.md
+  - https://github.com/observablehq/framework/blob/main/docs/markdown.md
+  - https://github.com/observablehq/framework/blob/main/docs/reactivity.md
+  - https://github.com/observablehq/framework/blob/main/docs/inputs/index.md
+  - https://github.com/observablehq/framework/blob/main/docs/telemetry.md.js
+  - https://github.com/observablehq/framework/blob/main/examples/README.md
+  - https://github.com/observablehq/framework/blob/main/examples/loader-google-bigquery/src/index.md
+  - https://github.com/observablehq/framework/blob/main/examples/plot/src/components/trend.js
+  - https://github.com/observablehq/framework/blob/main/templates/default/src/example-dashboard.md
+  - https://github.com/observablehq/framework/blob/main/src/build.ts
+  - https://github.com/observablehq/framework/blob/main/src/markdown.ts
+  - https://github.com/observablehq/framework/blob/main/src/bin/observable.ts
+  - https://github.com/observablehq/plot/blob/main/docs/marks/cell.md
+  - https://github.com/observablehq/plot/blob/main/docs/transforms/stack.md

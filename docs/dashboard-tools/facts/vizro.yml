@@ -1,0 +1,99 @@
+tool: Vizro
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "No connector of its own; any Python function that returns a pandas DataFrame is a data source (so BigQuery client or pandas-gbq results), and the documented Kedro Data Catalog integration supports all kedro_datasets.pandas datasets, which include GBQTableDataset. The Vizro docs do not mention BigQuery by name."
+  source: https://raw.githubusercontent.com/mckinsey/vizro/main/vizro-core/docs/pages/user-guides/kedro-data-catalog.md
+what_it_is: "An open source Python toolkit from McKinsey for multi-page dashboards, configured with Pydantic models, YAML, JSON or dictionaries. It is built on Plotly and Dash and runs as a Python web server."
+license: "Apache-2.0"
+first_public_release: "2023-09"
+latest_release: {version: "1.0.1", date: "2026-11-24", source: "https://github.com/mckinsey/vizro/blob/main/vizro-core/CHANGELOG.md"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "kpi_card_reference shows a value and its delta to a reference column; kpi_sparkline_card adds a trend line."}
+  multi_line: {built_in: true, note: "Plotly Express px.line with color, inside vm.Graph."}
+  stacked_with_negative: {built_in: true, note: "Plotly bar charts with barmode relative stack negative values below the axis (documented in Plotly)."}
+  cohort_table_with_values: {built_in: true, note: "Plotly heatmap with text_auto prints the value in each cell; Vizro's visual vocabulary example uses density_heatmap with text_auto. No dedicated cohort component; the triangle comes from missing cells."}
+  ordered_histogram_28: {built_in: true, note: "px.bar over pre-binned rows, or px.histogram; both are in the visual vocabulary."}
+portfolio_case:
+  edition: "Vizro open source, in a container on Google Cloud Run within its free tier"
+  usd_per_month: 0
+  price_note: "Vizro is free. Cloud Run request-based free tier per month: 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests (us-central1 rates). At 1 vCPU and 1 GiB that is about 50 hours of active request time. Keeping one such instance warm all month would add about 13 USD (2,628,000 s x 0.0000025 x 2)."
+  services_to_run: 1
+  services_note: "One Python (Gunicorn) web service. A cache backend such as FileSystemCache is only a setting; Redis is optional."
+  public_link: yes_with_limits
+  public_link_note: "The link needs no login and filters work. In the free setup idle instances stop, so the first visit after a quiet period waits for a cold start. A paid warm instance removes this."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Vizro has no permission features. The two full points come from the host, not Vizro: Cloud Run Identity-Aware Proxy is switched on per service and grants access to users or Google groups, so this holds only when each dashboard is its own service. Pages inside one app need owner code, for example Plotly's dash-auth (public routes, group checks). Row-level and per-user content always need owner code."
+company_case:
+  edition: "Vizro open source on Cloud Run, one service per access group, Identity-Aware Proxy for sign-in"
+  usd_per_month: 13
+  price_note: "License: 0 USD for 5 authors and 50 viewers (no seats). Hosting estimate for one always-warm 1 vCPU, 1 GiB instance: 730 h x 3,600 s x (0.0000025 + 0.0000025) = 13.14 USD; each further warm service adds about the same. Active use is assumed to stay in the free tier. For comparison, Plotly Cloud Pro is 7 USD per creator but has 1 creator seat and 25 private viewers, too few for this case; its Enterprise plan is quote only."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Same as the portfolio case; no Vizro tier exists. The first two come from Cloud Run Identity-Aware Proxy settings, the last two need owner code. Dash Enterprise (quote only) also offers sign-in for Vizro apps."
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "vizro-mcp (model schemas, config and chart validation); vizro-e2e-flow, a Claude Code plugin with 6 skills; docs have llms.txt, llms-full.txt, Markdown pages and a 'Vizro for LLMs' page. The older Vizro-AI package is deprecated."
+facts_for_judged_criteria:
+  interactivity: "Plotly hover tooltips. A Filter acts by default on every component on the page whose data has that column; there are also parameters, cross-filtering by clicking a chart or table, drill-through and CSV/XLSX export. All are configuration. Filters need the running Python server."
+  text_in_git: "The dashboard is a Python file, or YAML/JSON plus a small Python file that registers the data. Custom charts, components and actions can only be written in Python. There is no UI editor that holds a separate copy."
+  dbt_integration: "No dbt integration found in the Vizro docs or repository docs. It reads warehouse tables through Python. A dbt exposure for the dashboard can be written by hand in YAML, which puts it in dbt lineage."
+  ci_checks: "No documented validate command for a user's project. Building the dashboard in Python runs Pydantic validation and raises errors on bad configuration, and a JSON schema is published for each version. The MCP server has a validate_dashboard_config tool, and the build skill ships two check scripts (colors, aggregation). Checking queries and rendered charts in CI needs a self-made script."
+  agent_loop: "Runs from the command line with 'python app.py' and reloads on save in debug mode. Errors appear as Pydantic messages and terminal tracebacks. The official build skill documents starting the app, walking each page with Playwright, reading console errors and taking screenshots, including install steps for Linux and CI containers."
+  default_look: "Seen in three README images, all dark theme. Near-black background, light sans-serif type, large left-aligned titles, an icon sidebar or left filter panel, a light/dark switch. kpi_dashboard.png: five KPI cards with icon, value, colored left edge and colored delta line; blue bars with value labels, area chart, donut. basic_dashboard.png (the starter example): scatter and stacked histogram in light blue, orange and indigo, with raw column names as axis titles. bi_dashboard.png: denser card grid; the KPI delta lines are cut off at the card edge and several cards show scroll bars. kpi_dashboard and bi_dashboard are gallery examples and may hold custom code or CSS."
+  design_control: "Grid and flex layouts, light and dark themes, custom Bootstrap themes, CSS files, Plotly options for every chart, custom charts, Dash or React components. The docs say Vizro is opinionated and that some elements, such as the layout of navigation and controls, are fixed."
+  recognition: "3,831 GitHub stars and 48 commits in the last 90 days (project's repo measurement, 2026-12-27). Made by McKinsey. Built on Plotly and Dash. A search for data engineer postings naming Vizro returned McKinsey postings, whose text was not read."
+images_seen:
+  - kpi_dashboard.png
+  - basic_dashboard.png
+  - bi_dashboard.png
+limits_and_drawbacks:
+  - "Needs a running Python server; the WebAssembly route (PyCafe) makes saved code and dashboard public. Source: vizro-core/docs/pages/user-guides/run-deploy.md"
+  - "Only the Chrome browser is officially supported. Source: vizro-core/docs/pages/explanation/faq.md"
+  - "No built-in sign-in, roles or row-level security; the docs point to the host or Dash Enterprise for authentication. Source: vizro-core/docs/pages/user-guides/run-deploy.md"
+  - "The layout of navigation and controls is fixed. Source: vizro-core/docs/pages/user-guides/custom-css.md"
+  - "Version 1.0.0 (2026-10-20) removed several models and actions, so older examples can fail; 1.0.1 fixed a blank page on fresh installs. Source: vizro-core/CHANGELOG.md"
+  - "Not compatible with Dash Enterprise's Dashboard Engine, Design Kit or Snapshot Engine. Source: vizro-core/docs/pages/user-guides/run-deploy.md"
+unverified:
+  - "Whether Identity-Aware Proxy on Cloud Run has a charge; the pages read do not state a price."
+  - "Length of a Vizro cold start on Cloud Run, and whether 1 GiB of memory is enough."
+  - "Vizro docs recommend Hugging Face as a free host. Search result titles from 2026 suggest Docker Spaces may now need a paid plan; those pages were not read."
+  - "Plotly Cloud Free (0 USD, 10 apps, 7-credit trial): not confirmed what happens to an app when the trial credits end, or that Vizro is officially supported there."
+  - "Dash Enterprise price, and its group and row-level features."
+  - "Look of the light theme and of phone screens: no images viewed."
+  - "How often data engineer postings name Vizro."
+sources:
+  - https://github.com/mckinsey/vizro
+  - https://github.com/mckinsey/vizro/blob/main/README.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/CHANGELOG.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/for-llms.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/explanation/faq.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/explanation/schema.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/run-deploy.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/data.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/kedro-data-catalog.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/figure.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/filters.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/themes.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/custom-css.md
+  - https://github.com/mckinsey/vizro/tree/main/vizro-core/examples/visual-vocabulary
+  - https://github.com/mckinsey/vizro/tree/main/vizro-mcp
+  - https://github.com/mckinsey/vizro/tree/main/vizro-e2e-flow
+  - https://raw.githubusercontent.com/kedro-org/kedro-plugins/main/kedro-datasets/kedro_datasets/pandas/gbq_dataset.py
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/bar-charts.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/heatmaps.md
+  - https://raw.githubusercontent.com/plotly/dash-auth/main/README.md
+  - https://raw.githubusercontent.com/dbt-labs/docs.getdbt.com/current/website/docs/docs/build/exposures.md
+  - https://plotly.com/pricing/
+  - https://cloud.google.com/run/pricing?authuser=5
+  - https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run?authuser=2
+  - https://docs.cloud.google.com/iap/docs/enabling-cloud-run

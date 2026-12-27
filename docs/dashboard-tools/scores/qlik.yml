@@ -1,0 +1,15 @@
+tool: Qlik Cloud Analytics
+scores:
+  interactivity: {score: 4, confidence: medium, reason: "Selections and filter panes apply across all charts for anonymous visitors, but sessions time out after 15 minutes, use can be blocked at capacity, and default tooltips are only indirectly documented."}
+  text_in_git: {score: 3, confidence: high, reason: "The app lives in the Qlik tenant, and qlik-cli can export it to JSON and YAML and build it back, but each sheet is one large nested property tree rather than short readable source."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No dbt connector, package or metadata import was found and apps read warehouse tables, so the only link to dbt is an exposure written by hand."}
+  ci_checks: {score: 3, confidence: medium, reason: "No documented command validates chart definitions, but a Qlik automation template can reload the app on a pull request and check a measure value if the author builds and maintains it."}
+  agent_loop: {score: 3, confidence: medium, reason: "An agent can create apps, reload, read logs and read chart data back through MCP, but no listed tool renders a sheet image and published sheets must be duplicated before editing."}
+  default_look: {score: 3, confidence: low, reason: "No images were available, so this is the neutral score the brief requires."}
+  design_control: {score: 3, confidence: medium, reason: "Themes, per-chart styling and a sheet grid give solid options within a fixed frame, and the extensions that would go further are not visible to anonymous visitors."}
+  recognition: {score: 2, confidence: low, reason: "The one posting analysis cited names Power BI, Tableau and Looker but not Qlik, and the file holds no other evidence of its value to a data engineering recruiter."}
+fact_problems:
+  - "public_link is recorded as yes_no_limits, but the note lists a 15-minute session timeout, a cap of 50 apps open concurrently and blocking once capacity is reached, which a visitor could notice, so 'yes, with limits' may fit the rubric better."
+  - "The file calls Premium the cheapest edition with a published price for anonymous access, but Qlik's help ties anonymous access to a separate subscription with no price found, so the portfolio price and edition rest partly on a community answer and a third-party article."
+  - "stacked_with_negative is marked built_in true, but the file's unverified list says negative segments below zero are supported only by community posts."
+  - "The interactivity facts mention custom tooltips but never state that charts show tooltips by default."

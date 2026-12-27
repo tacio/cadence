@@ -1,0 +1,14 @@
+tool: Malloy Publisher
+scores:
+  interactivity: {score: 5, confidence: high, reason: "Charts have tooltips, and built-in select, slider and date controls re-run every tile that uses them, keep their state in the URL and work for visitors without a login."}
+  text_in_git: {score: 5, confidence: high, reason: "A report is a .malloy text file that the drag-and-drop builder also edits, so the file is the source of truth, although theme edits made in the web UI stay in the server's database."}
+  dbt_integration: {score: 2, confidence: high, reason: "It reads dbt-built tables by name and can copy persisted BigQuery descriptions, but it has no ref() support and its dbt importer and lineage are only proposals."}
+  ci_checks: {score: 4, confidence: medium, reason: "A documented check command compiles every package, validates report tiles and exits 1 with file and line, with a GitHub Actions example, but the docs do not say it runs the queries."}
+  agent_loop: {score: 4, confidence: medium, reason: "An agent can write files, compile with located errors, reload and fetch rows from the Linux command line, but no built-in report screenshot was found and only the data app skill describes headless browser checks."}
+  default_look: {score: 2, confidence: medium, reason: "The Console page is clean, but the default dashboard shows oversized full-width stacked KPI cards, raw field names as titles and cut-off month labels, and the image predates current reports."}
+  design_control: {score: 4, confidence: high, reason: "HTML data apps allow any HTML, CSS, JavaScript and chart library, but the native reports stay within themes, grid options and renderer tags with no code escape hatch."}
+  recognition: {score: 2, confidence: low, reason: "The facts describe an open source modeling language and a server first released in June 2025, with job posting mentions not measured and no evidence that recruiters know it."}
+fact_problems:
+  - "stacked_with_negative is marked built in, but the documented component belongs to the HTML data app kit; negative values in a native report are listed as unverified."
+  - "ordered_histogram_28 is marked built in, while whether 28 bars show without setting x.limit is listed as unverified; setting it is still configuration, so the mark probably stands."
+  - "services_to_run is 1, but the docs advise a gateway in front of a public deployment, so a safe self-run public setup could count as 2."

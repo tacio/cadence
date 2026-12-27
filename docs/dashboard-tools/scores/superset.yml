@@ -1,0 +1,13 @@
+tool: "Apache Superset"
+scores:
+  interactivity: {score: 5, confidence: high, reason: "Tooltips, a filter bar and cross-filtering between charts all work for anonymous visitors through the Public role; only drill actions need extra permissions."}
+  text_in_git: {score: 3, confidence: high, reason: "The metadata database is the source of truth, and the YAML export is importable but noisy, with UUIDs, layout ids, 205 to 760 lines per dashboard file and no role assignments."}
+  dbt_integration: {score: 3, confidence: medium, reason: "A separate open source Preset CLI imports dbt models, descriptions and metrics and writes exposures back, but Superset itself only reads warehouse tables and has no ref()."}
+  ci_checks: {score: 3, confidence: medium, reason: "No documented validation command was found, so a check would be a self-made script that imports the files into a temporary instance and requests chart data."}
+  agent_loop: {score: 3, confidence: medium, reason: "MCP tools, the REST API and CLI import let an agent build charts and preview them on Linux, but all need a running instance and 6.1.0 has no documented PNG preview."}
+  default_look: {score: 3, confidence: medium, reason: "The white cards, even grid and consistent type look clean but generic, with paged legends, truncated donut labels, touching axis labels and a clipped text card."}
+  design_control: {score: 4, confidence: medium, reason: "Theme tokens, per-dashboard CSS, ECharts overrides and custom chart plugins go beyond per-chart options, but the page stays within Superset's row and column grid."}
+  recognition: {score: 3, confidence: medium, reason: "With 75.4k GitHub stars it is known in the field, but the one 2026 analysis of data engineer postings that was read does not name it."}
+fact_problems:
+  - "agent_support.agent_skill is true, but the skills come from Preset, not the Apache project, are written mainly for Preset workspaces, and their use with self-hosted Superset is listed as unverified; whether this counts as official support for the scored edition is doubtful."
+  - "dbt_integration names an open source CLI but also says Preset lists dbt integration under Enterprise; the file does not say whether the CLI's dbt sync works against the self-hosted edition being scored."

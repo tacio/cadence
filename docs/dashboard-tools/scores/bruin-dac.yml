@@ -1,0 +1,13 @@
+tool: Bruin DAC
+scores:
+  interactivity: {score: 2, confidence: high, reason: "The static build a visitor opens has tooltips, tabs and exports, but its filters do not change the data and cross-filtering is off."}
+  text_in_git: {score: 5, confidence: high, reason: "YAML or TSX files with inline or separate SQL are the source of truth in the repository, and published JSON schemas define their structure."}
+  dbt_integration: {score: 1, confidence: medium, reason: "It queries the warehouse tables dbt builds by name, with no ref(), manifest, dbt metadata or exposure generation found in the docs."}
+  ci_checks: {score: 5, confidence: high, reason: "The documented dac validate command exits 1 on definition errors and can dry-run widget SQL, dac check executes every widget query, and the docs name CI as a use."}
+  agent_loop: {score: 4, confidence: medium, reason: "Writing, validating, querying and building all run from a Linux command line with per-widget errors, but no screenshot command is documented, so looking at the result needs a separate headless browser."}
+  default_look: {score: 4, confidence: medium, reason: "Type, spacing, KPI rows and restrained colors work together in the template screenshots, but raw column names in legends and a cohort heatmap without values keep it from looking fully designed."}
+  design_control: {score: 3, confidence: medium, reason: "Theme color tokens, a 12-column grid, per-series options and Vega-Lite specs give good chart control, but no custom CSS or HTML widget is documented, so the page frame stays fixed."}
+  recognition: {score: 1, confidence: medium, reason: "It has been public only since April 2026, is still at version 0.x, and the facts show no evidence that data engineer postings name it."}
+fact_problems:
+  - "stacked_with_negative is marked built_in through a Vega-Lite spec, while the native stacked bar is not confirmed to draw a negative series below zero; whether a hand-written spec counts as configuration under the rubric is borderline."
+  - "The company case records 0 USD a month, but this is only the fixed fee: usage credits are extra (the file's own example is 100 to 300 USD), and whether viewing or refreshing dashboards uses credits is unverified."

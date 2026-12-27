@@ -1,0 +1,14 @@
+tool: AnyChart JS
+scores:
+  interactivity: {score: 3, confidence: high, reason: "Tooltips, hover and zoom are built in, but no page-level filter that updates several charts was found, so the owner writes the control and the update code."}
+  text_in_git: {score: 4, confidence: medium, reason: "The owner's own JavaScript, TypeScript or JSON files are the source of truth and diff cleanly, but the layout, filters and data loading must also be hand-written, so the files are more code than a short dashboard definition."}
+  dbt_integration: {score: 2, confidence: high, reason: "No dbt integration was found and the page sees only query results the owner loads, with a hand-written dbt exposure as the only way into the lineage."}
+  ci_checks: {score: 3, confidence: high, reason: "No validation command is documented, but shipped TypeScript definitions allow a type check, and query checks and headless browser tests can be self-made."}
+  agent_loop: {score: 4, confidence: medium, reason: "Writing, building and capturing the page all work from the command line on Linux with type checker and console errors and no UI step, but the owner must assemble the screenshot and checking steps, and the vendor's export server docs still describe PhantomJS."}
+  default_look: {score: 3, confidence: low, reason: "The three single-chart screenshots are clean but generic, with gray text, plain blue and orange colors and some skipped labels, and they are older version 8 era images with no dashboard shown."}
+  design_control: {score: 5, confidence: high, reason: "Page layout and type are the owner's HTML and CSS, and chart colors, fonts, axes, labels, tooltips and custom drawing are all set by API, with the credits mark removable under a license key."}
+  recognition: {score: 2, confidence: low, reason: "Job posting share was not measured, and the page would show general JavaScript, SQL and build skills rather than a tool the facts tie to data engineer postings."}
+fact_problems:
+  - "agent_support.llm_docs is true, but the llms.txt file was never opened and is known only through Context7, so the point rests on indirect evidence."
+  - "portfolio_case.usd_per_month of 11.58 spreads a one-time $139 payment over 12 months, a convention the rubric does not define; over 14 months or more it would fall under $10 and move the price score up one step."
+  - "first_public_release of 2016-12 is only the oldest npm package (already 7.0.0), so the true date is earlier; the maturity age score is 5 either way."

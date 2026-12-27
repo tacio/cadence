@@ -1,0 +1,13 @@
+tool: marimo
+scores:
+  interactivity: {score: 5, confidence: medium, reason: "Changing one built-in control reruns every dependent cell, so a filter updates several charts, and Plotly and Altair tooltips and the controls keep working in the WebAssembly export, though only after a runtime download of unmeasured length."}
+  text_in_git: {score: 5, confidence: high, reason: "The notebook is a pure Python file with one function per cell and no stored outputs, so diffs show what changed; only the optional grid layout adds a separate JSON file."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No dbt integration was found and notebooks query warehouse tables directly, so the only link to dbt is a hand-written exposure on the dbt side."}
+  ci_checks: {score: 4, confidence: high, reason: "`marimo check` fails on structural errors and `marimo export html` runs the notebook and returns non-zero if a cell errors, but the lint runs no queries, so covering both takes two commands plus warehouse credentials."}
+  agent_loop: {score: 5, confidence: high, reason: "An agent can edit the .py file, get JSON errors from `marimo check`, run or export the notebook and render a PNG with `marimo export thumbnail --execute`, all from the command line."}
+  default_look: {score: 3, confidence: medium, reason: "The images show a clean white column with pleasant serif headings, but KPIs float far apart without framing, the table is narrow, and the chart uses a different font from the page."}
+  design_control: {score: 4, confidence: medium, reason: "Layout components, custom CSS, custom HTML head, mo.Html and anywidget allow wide changes, but only four CSS variables are documented as stable and other class names may change between versions."}
+  recognition: {score: 3, confidence: medium, reason: "About 23,500 GitHub stars and a reported acquisition by CoreWeave show it is known in the field, but the only postings found naming it were for jobs on the marimo team."}
+fact_problems:
+  - "default_look calls the table left-aligned; in running-app.png the table sits at the left of the page, but the text in its cells and headers is right-aligned."
+  - "public_link is yes_no_limits, yet the note says controls do not work until the Python runtime and packages have downloaded, and the load time is listed as unverified; a visitor may notice this wait."

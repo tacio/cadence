@@ -1,0 +1,91 @@
+tool: Voila
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "No connector of its own; notebook code uses Google's google-cloud-bigquery Python client, whose documented to_dataframe() returns query results as a pandas DataFrame", source: "https://raw.githubusercontent.com/googleapis/python-bigquery/main/docs/usage/pandas.rst"}
+what_it_is: "A Python server that renders a Jupyter notebook as a web app, with a dedicated kernel per visitor. Charts come from separate Python or widget libraries. The same project publishes Voici, a drop-in variant that builds a static site and runs the notebook in the browser with WebAssembly."
+license: "BSD-3-Clause"
+first_public_release: "2018-08"
+latest_release: {version: "0.5.14", date: "2026-12-16", source: "https://pypi.org/pypi/voila/json"}
+visuals:            # Voila has no charts of its own. Entries refer to Plotly, a separate library, displayed in the notebook
+  kpi_with_delta: {built_in: true, note: "Plotly go.Indicator, mode number+delta with a reference value; not part of Voila"}
+  multi_line: {built_in: true, note: "Plotly px.line with color; bqplot, in Voila's own examples, also draws lines"}
+  stacked_with_negative: {built_in: true, note: "Plotly barmode='relative' stacks negative values below the axis"}
+  cohort_table_with_values: {built_in: true, note: "Plotly px.imshow with text_auto=True prints values in heatmap cells"}
+  ordered_histogram_28: {built_in: true, note: "Plotly bar chart on pre-counted ordered categories, or px.histogram with a chosen number of bins"}
+portfolio_case:
+  edition: "Voici static export (same project, separate package) on a free static host: GitHub Pages or a Hugging Face Static Space"
+  usd_per_month: 0
+  price_note: "Software is free. Hugging Face docs say Static Spaces are free for everyone. The Voila server itself needs a running host. Voila's documented Hugging Face route uses a Docker Space, and creating one now requires a paid plan (PRO for personal accounts); the PRO price could not be read."
+  services_to_run: 0
+  services_note: "Static files only, plus a scheduled build job if data should refresh. With the Voila server instead: 1 service (the app container)."
+  public_link: yes_with_limits
+  public_link_note: "No login. Data is a snapshot from build time, because the notebook runs in the visitor's browser and cannot safely hold a BigQuery credential; a scheduled CI build can refresh it. The Python kernel must load in the browser first. The alternative Voila server on free Hugging Face CPU sleeps after 48 hours without use and restarts on a visit."
+  permissions:      # each 0, 0.5 or 1
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "A static site has no sign-in, and everyone receives the same files."
+company_case:       # 5 authors, 50 signed-in viewers
+  edition: "Voila server, self-hosted behind JupyterHub (for example The Littlest JupyterHub) with the third-party open source jhub-apps launcher"
+  usd_per_month: 0
+  price_note: "License price only: 0 x 55 users = 0 USD, all parts are open source. The company also pays for a virtual machine, not included here and not priced. TLJH guidance: memory = maximum concurrent users x memory per user + 128 MB."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 0.5, per_user_filters: 0.5, note: "The first two come from jhub-apps, not Voila: an app has a public flag (open to unauthenticated users) and share_with users and groups. Row-level and per-user content need the owner's notebook code, using a user header passed to the kernel (http_header_envs) or a prelaunch_hook. Voila alone offers one shared token, off by default, and pluggable identity-provider and authorizer classes."}
+agent_support:      # official, from the vendor or project only
+  mcp_server: false
+  agent_skill: false
+  llm_docs: false
+  note: "None found in the voila, voici, voila-gridstack, voila-material and voila-vuetify repositories or in a web search. MCP servers and llms.txt files that turned up belong to other projects."
+facts_for_judged_criteria:   # neutral facts, no scores, no adjectives of praise; 1 to 4 lines each
+  interactivity: "Plotly charts show hover labels by default. Filters are ipywidgets controls (dropdowns, sliders) wired by hand in Python callbacks; one callback can update several charts, and Voila's dashboard example links a brush on a line chart to a histogram. With the server each callback makes a roundtrip to the kernel; with Voici it runs in the browser. There is no built-in cross-filter."
+  text_in_git: "The source is a .ipynb notebook, a JSON file that can hold outputs and metadata next to code. Docs say Voila can also serve plain scripts, and that with Jupytext installed script files are treated as notebooks. Gridstack layout is stored in cell metadata."
+  dbt_integration: "No dbt integration in the docs. Notebooks query warehouse tables by name. A dbt exposure of type dashboard can be written by hand in YAML so the dashboard appears in dbt lineage."
+  ci_checks: "Voila documents no validation command. Jupyter's separate documented command, jupyter execute notebook.ipynb, runs every cell and raises errors by default, so failed queries can fail a CI job; it does not test widget callbacks or the rendered page. Voila's own test for a notebook with a syntax error expects HTTP 200 with an error message in the page."
+  agent_loop: "Notebooks or scripts are written as files, run with jupyter execute, and served with the voila command on Linux without a UI. Seeing the page needs a separate headless browser; the project uses Playwright-based screenshot tests for itself. Tracebacks are not sent to the browser by default (show_tracebacks option)."
+  default_look: "basics-linux.png: white page, left-aligned sans-serif headings and text, a grey slider and text box, a striped pandas table, no header or navigation. bqplot-linux.png: the same page with one full-width blue line chart, light grid, centered title and three grey toolbar buttons. voila-tree-light-linux.png: the start page is a file list of .ipynb names in a white card on grey. material_light.png (optional template, not default): teal header with the Voila logo, one line chart with inputs and green buttons on the right."
+  design_control: "Light and dark themes, JupyterLab themes, installable templates (gridstack, material, vuetify), and custom nbconvert templates in Jinja, HTML and CSS with own static files. The default layout is linear, in notebook order. Chart detail depends on the chart library. Several notebooks are listed on a file-tree page."
+  recognition: "About 5,950 GitHub stars on 2026-12-27 (repo_metrics.csv). Part of the Jupyter ecosystem. No measured share of data engineer job postings was found."
+images_seen:
+  - basics-linux.png
+  - bqplot-linux.png
+  - voila-tree-light-linux.png
+  - material_light.png
+limits_and_drawbacks:
+  - "Each visitor starts a new kernel and runs the notebook; docs warn of higher memory use and long waits before widgets show. Preheated kernels reduce the wait but do not work with prelaunch_hook. Source: voila docs/customize.md"
+  - "The server needs websockets; docs say Google App Engine standard cannot run it, and the flexible environment that can is always on and costs more. Source: voila docs/deploy.md"
+  - "Creating a Docker Space on Hugging Face, the host in the project's own template, now requires a paid plan. Source: huggingface hub-docs spaces-overview.md"
+  - "No built-in user, role or row-level permission model; the default authorizer allows everyone. Source: voila/app.py and docs/customize.md"
+  - "Voici needs packages that work in a WebAssembly kernel, and its docs say some configuration options might not be supported yet. Source: voici README.md and docs/configuration.md"
+  - "ContainDS Dashboards, an older JupyterHub add-on for sharing Voila apps, warns that it generally does not work with the latest JupyterHub versions. Source: cdsdashboards README.md"
+unverified:
+  - "Hugging Face PRO price and Google Cloud Run prices and free tier: the shared WebFetch budget was exhausted on each attempt, so no vendor pricing page was read."
+  - "Monthly cost of a virtual machine for the company case."
+  - "Whether Voila on Cloud Run would fit in a free tier, which would give a live-data portfolio edition."
+  - "GitHub Pages being free for a public repository: not read today; the free static host confirmed is Hugging Face Static Spaces."
+  - "Whether Plotly FigureWidget with ipywidgets callbacks works the same in Voici, and its load time in a browser: not tested."
+  - "That the jhub-apps public flag and group sharing work with current Voila: read in its code, not tested. Its Voila launch command does not set http_header_envs, so forwarding the user's identity may need a custom command."
+  - "Voila docs describe progressive rendering as introduced in 0.6, while the latest release is 0.5.14."
+sources:
+  - https://github.com/voila-dashboards/voila
+  - https://github.com/voila-dashboards/voici
+  - https://github.com/voila-dashboards/voila-huggingface
+  - https://github.com/voila-dashboards/voila-gridstack
+  - https://github.com/voila-dashboards/voila-material
+  - https://pypi.org/pypi/voila/json
+  - https://raw.githubusercontent.com/huggingface/hub-docs/main/docs/hub/spaces-overview.md
+  - https://raw.githubusercontent.com/huggingface/hub-docs/main/docs/hub/spaces-gpus.md
+  - https://raw.githubusercontent.com/huggingface/hub-docs/main/docs/hub/pro.md
+  - https://raw.githubusercontent.com/googleapis/python-bigquery/main/docs/usage/pandas.rst
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/indicator.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/bar-charts.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/line-charts.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/heatmaps.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/histograms.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/figurewidget.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/hover-text-and-formatting.md
+  - https://raw.githubusercontent.com/jupyter/nbclient/main/docs/client.rst
+  - https://raw.githubusercontent.com/dbt-labs/docs.getdbt.com/current/website/docs/docs/build/exposures.md
+  - https://github.com/nebari-dev/jhub-apps
+  - https://raw.githubusercontent.com/ideonate/cdsdashboards/master/README.md
+  - https://raw.githubusercontent.com/ideonate/jhsingle-native-proxy/master/README.md
+  - https://raw.githubusercontent.com/jupyterhub/jupyterhub/main/docs/source/reference/sharing.md
+  - https://raw.githubusercontent.com/jupyterhub/the-littlest-jupyterhub/main/docs/howto/admin/resource-estimation.md
