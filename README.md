@@ -6,7 +6,7 @@ how many users are new, retained, resurrected or churned each month.
 
 **Live dashboard:** [Data Studio report](https://datastudio.google.com/reporting/58b14bde-d917-4609-bb66-40aceed57d6e) (Google Data Studio, formerly Looker Studio)
 **Data model docs:** [dbt docs site](https://tacio.github.io/cadence/dbt/) (every model, column, test and the lineage graph)  
-**Dashboard tool study:** [34 tools scored on 15 criteria](docs/dashboard-tools/README.md) (decision matrix, permissions, sensitivity)
+**Dashboard tool study:** [34 tools scored on 18 criteria](docs/dashboard-tools/README.md) (decision matrix, permissions, speed test)
 
 ![Dashboard, page 1](docs/dashboard.png)
 

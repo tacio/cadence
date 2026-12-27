@@ -1,0 +1,14 @@
+title: Bench
+source: warehouse
+variables:
+  month: {options: {static: ["2026-06", "2026-05", "2026-03", "2025-09"]}, default: "2026-06"}
+queries:
+  average: "select round(avg(dau)) as dau from daily where {{ filter('month', month) }}"
+  lines: |
+    select event_date, metric, users
+    from daily cross join lateral (values ('dau', dau), ('wau', wau), ('mau', mau)) as v(metric, users)
+    where {{ filter('month', month) }} order by event_date
+charts:
+  kpi: {type: kpi, query: average, value: dau, label: Average DAU, style: {value: {format: ",.0f"}}}
+  trend: {type: line, query: lines, x: event_date, y: users, color: metric}
+rows: [kpi, trend]

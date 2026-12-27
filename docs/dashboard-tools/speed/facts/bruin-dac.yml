@@ -1,0 +1,63 @@
+tool: Bruin DAC
+portfolio_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Static `dac build` output. Sizes read from the frontend files embedded in the v0.35.3 Linux release binary: main script 1,131 KB raw, 330 KB gzipped; preloaded chunks about 27 KB and CSS 10 KB gzipped; up to about 150 KB of fonts. Vega-Lite charts load about 270 KB more (gzipped) on demand. Total is roughly 0.5 to 0.8 MB with a compressing host, plus the page's query results, which are baked into index.html. No warehouse query or server on a visit."
+  filter_response:
+    class: 1
+    shows_progress: false
+    note: "Filters do not work in a static build: the page always returns the results baked in at build time, whatever the filter value. A different month needs a rebuild with `--filters`. The filter bar can still be shown, with no message in the source that it has no effect. (With `dac serve`, not the scored edition, each affected widget re-queries behind a 5-minute result cache, class 3; the old chart stays on screen without a loading sign, because the skeleton only shows when there is no earlier data.)"
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 0.5
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "Native BigQuery connection used at build time. Charts are configured in YAML or TSX (4 of 5 needed visuals; the KPI change needs a second tile). Grid layout and tabs are supplied, but filters do not work in the static build, so half. Refresh is a CI schedule the owner adds; hosting is a separate static host."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Bruin Cloud Team, vendor-hosted app; page size is not published, so counted as heavy. The vendor says data stays in the warehouse and is queried in place, and no result cache is documented for Cloud dashboards. No sleep or cold start is documented for the hosted app."
+  filter_response:
+    class: 2
+    shows_progress: false
+    note: "Applying a filter re-runs only the widgets that reference the changed filter. The vendor says filters query live data; no result cache is documented for Cloud dashboards, so class 2 and not 3. No loading sign is documented."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "All supplied by the vendor and configured. Data is fresh through live queries. Permissions are Private or Team visibility, Viewer and Editor roles and group sharing; row-level filtering must be written into each query with `bruin.user_email`. SSO/SAML needs the quote-only Scale plan."
+drawbacks:
+  - "Static builds ignore filter changes; data and filter values are fixed at build time (https://github.com/bruin-data/dac/blob/main/docs/commands/build.md, https://github.com/bruin-data/dac/blob/main/frontend/src/api/client.ts)."
+  - "In the open source viewer, a widget keeps showing the old result during a re-query with no visible loading sign (https://github.com/bruin-data/dac/blob/main/frontend/src/hooks/useWidgetQuery.ts, https://github.com/bruin-data/dac/blob/main/frontend/src/themes/bruin/WidgetFrame.tsx)."
+unverified:
+  - "Portfolio transfer size is a sum of gzipped file sizes, not a measured page load; it assumes the static host compresses files. Uncompressed, a page with Vega-Lite charts would be around 2 MB."
+  - "heavy_page is false in the portfolio case because the known size is well under 2 MB, although the build does ship DAC's whole React app."
+  - "Bruin Cloud: page size, result caching and loading sign are not documented; the less favorable values are used."
+  - "Bruin Cloud cold start is set to false because it is an always-available hosted app by inference; no statement either way was found."
+  - "The vendor page mentions both live queries and refresh on the pipelines' schedule; which one applies to the first view of a dashboard is not stated."
+  - "GitHub issues could not be searched (access refused), so user-reported slowness is not covered."
+sources:
+  - https://github.com/bruin-data/dac/releases/download/v0.35.3/dac_Linux_x86_64.tar.gz
+  - https://github.com/bruin-data/dac/blob/main/docs/commands/build.md
+  - https://github.com/bruin-data/dac/blob/main/docs/commands/serve.md
+  - https://github.com/bruin-data/dac/blob/main/docs/dashboards/filters.md
+  - https://github.com/bruin-data/dac/blob/main/pkg/render/render.go
+  - https://github.com/bruin-data/dac/blob/main/pkg/server/server.go
+  - https://github.com/bruin-data/dac/blob/main/frontend/src/api/client.ts
+  - https://github.com/bruin-data/dac/blob/main/frontend/src/themes/bruin/WidgetFrame.tsx
+  - https://github.com/bruin-data/bruin/blob/main/docs/cloud/dashboards.md
+  - https://getbruin.com/dashboards/
+  - https://getbruin.com/changelog/

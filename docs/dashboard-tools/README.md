@@ -1,36 +1,38 @@
 # Which dashboard tool?
 
-A comparison of 34 dashboard tools for this project, scored on 15 criteria. Measured and scored on 2026-12-27.
+A comparison of 34 dashboard tools for this project, scored on 18 criteria. Measured and scored on 2026-12-27.
 
 **Status: proposal.** The live dashboard is still Data Studio.
 
 ## Result
 
-- **Data Studio, used today, ranks 32nd of 34 for this project and last for a company.** It is free and easy to
+- **Data Studio, used today, ranks 31st of 34 for this project and 32nd for a company.** It is free and easy to
   share, but nothing about it lives in git, CI can't check it, and an agent can't build it.
-- **For this project the matrix ends in a tie: Plotly Dash 4.25, dbt Charts 4.24, Power BI 4.17.** Gaps this
-  small are noise. The recommendation is **dbt Charts**, because it is the only one of the three that reads this repo's dbt
-  models with `ref()` and puts each dashboard in dbt lineage. It also checks dashboards and their queries in a pull request.
-- **For a company, Lightdash, Panel and Rill lead (4.30, 4.27, 4.27).** Lightdash and Rill have all four
-  permission features built in. Panel leaves most of them to your own code. The cheapest published price for all four is Power BI at $770
-  a month for 55 people.
-
-**Main risk of dbt Charts:** it is four months old, still called beta, and its prices are marked as
-estimates. No page confirms that the free plan includes public links, so that is the first thing to test with a free account. If it
-fails, Dash is the fallback: more mature, but every filter is hand-written code, and free apps sleep after 15 minutes.
+- **For this project the matrix ends in a tie: Plotly Dash 4.21, dbt Charts 4.20, Power BI 4.14.** Gaps this small are noise,
+  so the choice comes down to what matters most:
+  - **dbt Charts** fits the repo best. It reads the dbt models with `ref()`, puts each dashboard in dbt lineage, and checks dashboards and their queries in a pull request.
+  - **Plotly Dash** is faster. In the [speed test](#speed-test) a filter change took 0.3 seconds, against 1.2 to 3 seconds in dbt Charts. But every filter is hand-written code, and free apps sleep after 15 minutes.
+- **Recommendation: try dbt Charts first, on one page, and keep it only if it passes two tests.** Its free plan must allow a public link, and a filter
+  change on the hosted page must take about a second or less. If either fails, use Dash. dbt Charts is also four months old, and its prices are still marked as estimates.
+- **For a company, Rill leads (4.31), then Power BI and Panel (both 4.20).** Rill and Power BI have all four permission features built in.
+  Panel leaves most of them to your own code. The cheapest published price for all four is Power BI at $770 a month for 55 people.
+- **Building your own is the fastest to use and the most work.** The best stack, with Apache ECharts, ranks 16th here and 22nd for a company.
 
 ## The five branches
 
 | Branch | What it is | Best for this project | Best for a company |
 | --- | --- | --- | --- |
-| Enterprise | Bought platforms, built mostly in a UI | Power BI (4.17) | Power BI (4.19) |
-| Self-service | A server where people query and build charts | Metabase (4.07) | Metabase (4.14) |
-| Data science | Python apps and notebooks | Plotly Dash (4.25) | Panel (4.27) |
-| Build your own | JavaScript chart libraries in a hand-made page | Apache ECharts (3.77) | Apache ECharts (3.77) |
-| BI as code | Dashboards as short text files next to the SQL | dbt Charts (4.24) | Lightdash (4.30) |
+| Enterprise | Bought platforms, built mostly in a UI | Power BI (4.14) | Power BI (4.20) |
+| Self-service | A server where people query and build charts | Metabase (3.98) | Metabase (4.13) |
+| Data science | Python apps and notebooks | Plotly Dash (4.21) | Panel (4.20) |
+| Build your own | A whole home-made stack around a JavaScript chart library | Apache ECharts (3.85) | Apache ECharts (3.61) |
+| BI as code | Dashboards as short text files next to the SQL | dbt Charts (4.20) | Rill (4.31) |
 
 "BI as code" is a branch of its own because its tools are configured, not programmed, yet the files in git
 are the source of truth. Evidence and dbt Charts belong here.
+
+**Build your own** is scored as a complete stack, because a chart library is only one part of a dashboard. The same BigQuery connection,
+filters, refresh, sign-in, permissions and hosting are assumed around each library. See [build-your-own-stack.md](build-your-own-stack.md).
 
 BloodQL was also considered. It has no BigQuery connector, so it fails the one hard requirement and is not ranked.
 
@@ -39,42 +41,42 @@ BloodQL was also considered. It has no BigQuery connector, so it fails the one h
 One author, public link, cheapest edition that does the job. Scores run from 1 to 5. Every single criterion is in [matrix.csv](matrix.csv).
 
 <!-- matrix_portfolio:start -->
-| # | Tool | Branch | Total | Features | Cost | Governance | AI-readiness | Visual appeal | Maturity and liveness | Portfolio fit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Plotly Dash | Data science | **4.25** | 4.5 | 5.0 | 3.1 | 5.0 | 3.9 | 5.0 | 3.5 |
-| 2 | dbt Charts | BI as code | **4.24** | 4.5 | 5.0 | 4.4 | 5.0 | 4.0 | 2.3 | 3.5 |
-| 3 | Power BI | Enterprise | **4.17** | 5.0 | 3.8 | 3.8 | 3.8 | 3.5 | 5.0 | 5.0 |
-| 4 | Panel | Data science | **4.16** | 4.5 | 5.0 | 2.9 | 5.0 | 3.9 | 4.7 | 3.5 |
-| 5 | marimo | Data science | **4.12** | 5.0 | 5.0 | 2.9 | 5.0 | 3.5 | 4.3 | 3.5 |
-| 6 | Streamlit | Data science | **4.10** | 4.5 | 5.0 | 3.4 | 4.4 | 3.5 | 4.7 | 3.5 |
-| 7 | Metabase | Self-service | **4.07** | 5.0 | 4.2 | 3.0 | 4.4 | 3.5 | 5.0 | 4.0 |
-| 8 | Apache Superset | Self-service | **4.06** | 5.0 | 4.2 | 3.5 | 3.8 | 3.5 | 5.0 | 4.0 |
-| 9 | Evidence | BI as code | **4.06** | 5.0 | 4.6 | 3.0 | 4.4 | 4.0 | 4.0 | 3.5 |
-| 10 | Grafana | Self-service | **4.05** | 4.1 | 5.0 | 3.6 | 4.4 | 3.0 | 5.0 | 3.5 |
-| 11 | Rill | BI as code | **4.05** | 5.0 | 3.2 | 4.2 | 4.4 | 4.0 | 3.7 | 3.5 |
-| 12 | Vizro | Data science | **4.04** | 5.0 | 4.6 | 3.2 | 5.0 | 4.0 | 3.0 | 3.0 |
-| 13 | Shiny for Python | Data science | **4.03** | 5.0 | 5.0 | 2.9 | 4.6 | 3.9 | 3.3 | 3.5 |
-| 14 | Lightdash | BI as code | **3.99** | 5.0 | 2.6 | 4.5 | 4.4 | 3.0 | 4.3 | 4.0 |
-| 15 | Visivo | BI as code | **3.93** | 4.5 | 5.0 | 3.0 | 5.0 | 3.5 | 2.7 | 3.5 |
-| 16 | Quarto | Data science | **3.87** | 4.1 | 5.0 | 2.9 | 4.0 | 3.9 | 4.0 | 3.5 |
-| 17 | Tableau | Enterprise | **3.78** | 5.0 | 3.2 | 3.3 | 3.8 | 3.5 | 5.0 | 3.0 |
-| 18 | Apache ECharts | Build your own | **3.77** | 3.5 | 5.0 | 2.4 | 4.0 | 3.9 | 4.7 | 3.5 |
-| 19 | Malloy Publisher | BI as code | **3.77** | 4.5 | 4.6 | 3.5 | 4.4 | 2.9 | 2.7 | 3.5 |
-| 20 | Sigma | Enterprise | **3.76** | 5.0 | 2.6 | 3.8 | 4.4 | 3.0 | 4.0 | 3.5 |
-| 21 | AG Charts | Build your own | **3.66** | 3.0 | 5.0 | 2.6 | 4.6 | 3.5 | 3.7 | 3.5 |
-| 22 | Looker | Enterprise | **3.63** | 3.6 | 2.6 | 4.0 | 4.4 | 3.0 | 5.0 | 3.0 |
-| 23 | Observable Framework | BI as code | **3.61** | 4.0 | 5.0 | 2.9 | 2.8 | 4.5 | 2.0 | 4.0 |
-| 24 | Observable Plot | Build your own | **3.54** | 3.5 | 5.0 | 2.6 | 2.8 | 3.9 | 3.7 | 3.5 |
-| 25 | Omni | Enterprise | **3.53** | 4.5 | 2.6 | 3.8 | 4.4 | 3.5 | 3.3 | 2.0 |
-| 26 | Recharts | Build your own | **3.52** | 3.0 | 5.0 | 2.6 | 3.4 | 2.9 | 5.0 | 3.5 |
-| 27 | Qlik Cloud Analytics | Enterprise | **3.51** | 4.5 | 2.6 | 3.4 | 3.8 | 3.0 | 4.0 | 3.5 |
-| 28 | AnyChart | Build your own | **3.46** | 3.5 | 3.8 | 2.4 | 3.6 | 3.9 | 4.0 | 3.5 |
-| 29 | Voila | Data science | **3.45** | 4.1 | 5.0 | 2.1 | 2.8 | 3.5 | 3.7 | 3.5 |
-| 30 | Bruin DAC | BI as code | **3.42** | 3.1 | 5.0 | 2.8 | 4.0 | 3.5 | 2.7 | 2.5 |
-| 31 | Hex | Data science | **3.40** | 3.5 | 5.0 | 2.5 | 4.4 | 3.0 | 3.7 | 1.5 |
-| 32 | Data Studio (today) | Self-service | **3.37** | 4.0 | 5.0 | 2.1 | 1.8 | 3.5 | 4.0 | 4.0 |
-| 33 | Redash | Self-service | **3.36** | 4.5 | 3.4 | 2.6 | 2.2 | 3.0 | 4.7 | 4.0 |
-| 34 | D3 | Build your own | **3.25** | 1.9 | 5.0 | 2.4 | 2.8 | 3.4 | 4.0 | 4.0 |
+| # | Tool | Branch | Total | Features | Speed | Cost and effort | Governance | AI-readiness | Visual appeal | Maturity and liveness | Portfolio fit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Plotly Dash | Data science | **4.21** | 4.5 | 4.0 | 4.7 | 3.2 | 5.0 | 3.9 | 5.0 | 3.5 |
+| 2 | dbt Charts | BI as code | **4.20** | 4.5 | 3.5 | 5.0 | 4.4 | 5.0 | 4.0 | 2.3 | 3.5 |
+| 3 | Power BI | Enterprise | **4.14** | 5.0 | 3.5 | 4.2 | 3.8 | 3.8 | 3.5 | 5.0 | 5.0 |
+| 4 | Rill | BI as code | **4.11** | 5.0 | 4.0 | 3.9 | 4.2 | 4.4 | 4.0 | 3.7 | 3.5 |
+| 5 | Streamlit | Data science | **4.09** | 4.5 | 4.0 | 4.7 | 3.4 | 4.4 | 3.5 | 4.7 | 3.5 |
+| 6 | Panel | Data science | **4.03** | 4.5 | 3.4 | 4.6 | 2.9 | 5.0 | 3.9 | 4.7 | 3.5 |
+| 7 | Metabase | Self-service | **3.98** | 5.0 | 3.1 | 4.3 | 3.0 | 4.4 | 3.5 | 5.0 | 4.0 |
+| 8 | marimo | Data science | **3.98** | 5.0 | 3.4 | 4.4 | 2.9 | 5.0 | 3.5 | 4.3 | 3.5 |
+| 9 | Vizro | Data science | **3.98** | 5.0 | 3.5 | 4.5 | 3.2 | 5.0 | 4.0 | 3.0 | 3.0 |
+| 10 | Apache Superset | Self-service | **3.90** | 5.0 | 2.5 | 4.3 | 3.5 | 3.8 | 3.5 | 5.0 | 4.0 |
+| 11 | Evidence | BI as code | **3.90** | 5.0 | 2.5 | 4.6 | 3.0 | 4.4 | 4.0 | 4.0 | 3.5 |
+| 12 | Quarto | Data science | **3.89** | 4.1 | 4.5 | 4.3 | 2.9 | 4.0 | 3.9 | 4.0 | 3.5 |
+| 13 | Shiny for Python | Data science | **3.88** | 5.0 | 3.4 | 4.3 | 2.9 | 4.6 | 3.9 | 3.3 | 3.5 |
+| 14 | Visivo | BI as code | **3.88** | 4.5 | 3.4 | 4.7 | 3.0 | 5.0 | 3.5 | 2.7 | 3.5 |
+| 15 | Lightdash | BI as code | **3.87** | 5.0 | 2.5 | 3.5 | 4.5 | 4.4 | 3.0 | 4.3 | 4.0 |
+| 16 | Apache ECharts | Build your own | **3.85** | 3.5 | 5.0 | 4.1 | 2.4 | 4.0 | 3.9 | 4.7 | 3.5 |
+| 17 | Tableau | Enterprise | **3.83** | 5.0 | 3.5 | 3.9 | 3.3 | 3.8 | 3.5 | 5.0 | 3.0 |
+| 18 | Observable Framework | BI as code | **3.78** | 4.0 | 5.0 | 4.4 | 2.9 | 2.8 | 4.5 | 2.0 | 4.0 |
+| 19 | Grafana | Self-service | **3.76** | 4.1 | 1.5 | 4.9 | 3.6 | 4.4 | 3.0 | 5.0 | 3.5 |
+| 20 | Sigma | Enterprise | **3.76** | 5.0 | 3.1 | 3.5 | 3.8 | 4.4 | 3.0 | 4.0 | 3.5 |
+| 21 | AG Charts | Build your own | **3.76** | 3.0 | 5.0 | 4.1 | 2.6 | 4.6 | 3.5 | 3.7 | 3.5 |
+| 22 | Malloy Publisher | BI as code | **3.71** | 4.5 | 3.1 | 4.5 | 3.5 | 4.4 | 2.9 | 2.7 | 3.5 |
+| 23 | Observable Plot | Build your own | **3.66** | 3.5 | 5.0 | 4.1 | 2.6 | 2.8 | 3.9 | 3.7 | 3.5 |
+| 24 | Looker | Enterprise | **3.65** | 3.6 | 3.1 | 3.5 | 4.0 | 4.4 | 3.0 | 5.0 | 3.0 |
+| 25 | Recharts | Build your own | **3.65** | 3.0 | 5.0 | 4.1 | 2.6 | 3.4 | 2.9 | 5.0 | 3.5 |
+| 26 | Omni | Enterprise | **3.64** | 4.5 | 3.5 | 3.5 | 3.8 | 4.4 | 3.5 | 3.3 | 2.0 |
+| 27 | Qlik Cloud Analytics | Enterprise | **3.61** | 4.5 | 3.5 | 3.5 | 3.4 | 3.8 | 3.0 | 4.0 | 3.5 |
+| 28 | AnyChart | Build your own | **3.60** | 3.5 | 5.0 | 3.4 | 2.4 | 3.6 | 3.9 | 4.0 | 3.5 |
+| 29 | Redash | Self-service | **3.59** | 4.5 | 4.5 | 3.8 | 2.6 | 2.2 | 3.0 | 4.7 | 4.0 |
+| 30 | Hex | Data science | **3.47** | 3.5 | 3.1 | 5.0 | 2.5 | 4.4 | 3.0 | 3.7 | 1.5 |
+| 31 | Data Studio (today) | Self-service | **3.45** | 4.0 | 3.1 | 5.0 | 2.1 | 1.8 | 3.5 | 4.0 | 4.0 |
+| 32 | Bruin DAC | BI as code | **3.41** | 3.1 | 3.2 | 4.6 | 2.8 | 4.0 | 3.5 | 2.7 | 2.5 |
+| 33 | Voila | Data science | **3.41** | 4.1 | 3.4 | 4.3 | 2.1 | 2.8 | 3.5 | 3.7 | 3.5 |
+| 34 | D3 | Build your own | **3.40** | 1.9 | 5.0 | 4.0 | 2.4 | 2.8 | 3.4 | 4.0 | 4.0 |
 <!-- matrix_portfolio:end -->
 
 ## Matrix: a company
@@ -82,46 +84,46 @@ One author, public link, cheapest edition that does the job. Scores run from 1 t
 Five authors and 50 signed-in viewers. Permissions and maturity weigh more; public link and recruiter value weigh nothing.
 
 <!-- matrix_company:start -->
-| # | Tool | Branch | Total | Features | Cost | Governance | AI-readiness | Visual appeal | Maturity and liveness |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Lightdash | BI as code | **4.30** | 5.0 | 3.2 | 4.6 | 4.4 | 3.0 | 4.3 |
-| 2 | Panel | Data science | **4.27** | 4.5 | 5.0 | 3.5 | 5.0 | 4.0 | 4.7 |
-| 3 | Rill | BI as code | **4.27** | 5.0 | 3.2 | 4.5 | 4.4 | 4.0 | 3.7 |
-| 4 | Power BI | Enterprise | **4.19** | 5.0 | 3.8 | 4.0 | 3.8 | 3.5 | 5.0 |
-| 5 | marimo | Data science | **4.17** | 5.0 | 5.0 | 3.3 | 5.0 | 3.5 | 4.3 |
-| 6 | dbt Charts | BI as code | **4.15** | 4.5 | 5.0 | 4.2 | 5.0 | 4.0 | 2.3 |
-| 7 | Metabase | Self-service | **4.14** | 5.0 | 3.0 | 3.8 | 4.4 | 3.5 | 5.0 |
-| 8 | Grafana | Self-service | **4.13** | 4.1 | 5.0 | 3.7 | 4.4 | 3.0 | 5.0 |
-| 9 | Apache Superset | Self-service | **4.10** | 5.0 | 4.2 | 3.6 | 3.8 | 3.5 | 5.0 |
-| 10 | Evidence | BI as code | **4.07** | 5.0 | 2.2 | 4.1 | 4.4 | 4.0 | 4.0 |
-| 11 | Plotly Dash | Data science | **4.02** | 4.5 | 2.6 | 3.4 | 5.0 | 4.0 | 5.0 |
-| 12 | Streamlit | Data science | **4.01** | 4.5 | 3.8 | 3.5 | 4.4 | 3.5 | 4.7 |
-| 13 | Tableau | Enterprise | **3.99** | 5.0 | 3.8 | 3.4 | 3.8 | 3.5 | 5.0 |
-| 14 | Sigma | Enterprise | **3.96** | 5.0 | 2.6 | 4.0 | 4.4 | 3.0 | 4.0 |
-| 15 | Vizro | Data science | **3.92** | 5.0 | 4.6 | 3.2 | 5.0 | 4.0 | 3.0 |
-| 16 | Shiny for Python | Data science | **3.91** | 5.0 | 2.6 | 3.7 | 4.6 | 4.0 | 3.3 |
-| 17 | Looker | Enterprise | **3.89** | 3.6 | 2.6 | 3.9 | 4.4 | 3.0 | 5.0 |
-| 18 | Visivo | BI as code | **3.78** | 4.5 | 5.0 | 3.1 | 5.0 | 3.5 | 2.7 |
-| 19 | Quarto | Data science | **3.78** | 4.1 | 2.6 | 3.7 | 4.0 | 4.0 | 4.0 |
-| 20 | Omni | Enterprise | **3.78** | 4.5 | 2.6 | 3.8 | 4.4 | 3.5 | 3.3 |
-| 21 | Apache ECharts | Build your own | **3.77** | 3.5 | 5.0 | 3.0 | 4.0 | 4.0 | 4.7 |
-| 22 | Qlik Cloud Analytics | Enterprise | **3.72** | 4.5 | 3.2 | 3.6 | 3.8 | 3.0 | 4.0 |
-| 23 | AG Charts | Build your own | **3.65** | 3.0 | 5.0 | 3.2 | 4.6 | 3.5 | 3.7 |
-| 24 | Recharts | Build your own | **3.63** | 3.0 | 5.0 | 3.2 | 3.4 | 3.0 | 5.0 |
-| 25 | AnyChart | Build your own | **3.61** | 3.5 | 5.0 | 3.0 | 3.6 | 4.0 | 4.0 |
-| 26 | Malloy Publisher | BI as code | **3.56** | 4.5 | 2.2 | 3.7 | 4.4 | 3.0 | 2.7 |
-| 27 | Observable Plot | Build your own | **3.51** | 3.5 | 5.0 | 3.2 | 2.8 | 4.0 | 3.7 |
-| 28 | Bruin DAC | BI as code | **3.46** | 3.1 | 5.0 | 3.3 | 4.0 | 3.5 | 2.7 |
-| 29 | Observable Framework | BI as code | **3.44** | 4.0 | 5.0 | 3.3 | 2.8 | 4.5 | 2.0 |
-| 30 | Hex | Data science | **3.42** | 3.5 | 2.6 | 3.2 | 4.4 | 3.0 | 3.7 |
-| 31 | Voila | Data science | **3.40** | 4.1 | 5.0 | 2.8 | 2.8 | 3.5 | 3.7 |
-| 32 | Redash | Self-service | **3.33** | 4.5 | 3.4 | 2.8 | 2.2 | 3.0 | 4.7 |
-| 33 | D3 | Build your own | **3.20** | 1.9 | 5.0 | 3.0 | 2.8 | 3.5 | 4.0 |
-| 34 | Data Studio (today) | Self-service | **3.17** | 4.0 | 5.0 | 2.4 | 1.8 | 3.5 | 4.0 |
+| # | Tool | Branch | Total | Features | Speed | Cost and effort | Governance | AI-readiness | Visual appeal | Maturity and liveness |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Rill | BI as code | **4.31** | 5.0 | 4.0 | 4.2 | 4.5 | 4.4 | 4.0 | 3.7 |
+| 2 | Power BI | Enterprise | **4.20** | 5.0 | 3.6 | 4.4 | 4.0 | 3.8 | 3.5 | 5.0 |
+| 3 | Panel | Data science | **4.20** | 4.5 | 4.0 | 4.4 | 3.5 | 5.0 | 4.0 | 4.7 |
+| 4 | Lightdash | BI as code | **4.15** | 5.0 | 2.4 | 4.2 | 4.6 | 4.4 | 3.0 | 4.3 |
+| 5 | dbt Charts | BI as code | **4.14** | 4.5 | 3.4 | 5.0 | 4.2 | 5.0 | 4.0 | 2.3 |
+| 6 | Metabase | Self-service | **4.13** | 5.0 | 2.7 | 4.4 | 3.8 | 4.4 | 3.5 | 5.0 |
+| 7 | marimo | Data science | **4.04** | 5.0 | 4.0 | 3.9 | 3.3 | 5.0 | 3.5 | 4.3 |
+| 8 | Tableau | Enterprise | **4.01** | 5.0 | 3.4 | 4.4 | 3.4 | 3.8 | 3.5 | 5.0 |
+| 9 | Streamlit | Data science | **4.01** | 4.5 | 3.6 | 4.1 | 3.5 | 4.4 | 3.5 | 4.7 |
+| 10 | Evidence | BI as code | **4.00** | 5.0 | 2.4 | 3.9 | 4.1 | 4.4 | 4.0 | 4.0 |
+| 11 | Plotly Dash | Data science | **3.98** | 4.5 | 4.4 | 2.9 | 3.4 | 5.0 | 4.0 | 5.0 |
+| 12 | Apache Superset | Self-service | **3.96** | 5.0 | 2.4 | 4.5 | 3.6 | 3.8 | 3.5 | 5.0 |
+| 13 | Grafana | Self-service | **3.96** | 4.1 | 2.4 | 4.7 | 3.7 | 4.4 | 3.0 | 5.0 |
+| 14 | Sigma | Enterprise | **3.92** | 5.0 | 2.7 | 3.9 | 4.0 | 4.4 | 3.0 | 4.0 |
+| 15 | Vizro | Data science | **3.89** | 5.0 | 4.0 | 4.0 | 3.2 | 5.0 | 4.0 | 3.0 |
+| 16 | Shiny for Python | Data science | **3.88** | 5.0 | 3.6 | 3.3 | 3.7 | 4.6 | 4.0 | 3.3 |
+| 17 | Looker | Enterprise | **3.86** | 3.6 | 2.7 | 3.9 | 3.9 | 4.4 | 3.0 | 5.0 |
+| 18 | Omni | Enterprise | **3.84** | 4.5 | 3.4 | 3.9 | 3.8 | 4.4 | 3.5 | 3.3 |
+| 19 | Qlik Cloud Analytics | Enterprise | **3.83** | 4.5 | 3.6 | 4.2 | 3.6 | 3.8 | 3.0 | 4.0 |
+| 20 | Visivo | BI as code | **3.77** | 4.5 | 3.9 | 4.2 | 3.1 | 5.0 | 3.5 | 2.7 |
+| 21 | Quarto | Data science | **3.71** | 4.1 | 3.6 | 2.9 | 3.7 | 4.0 | 4.0 | 4.0 |
+| 22 | Apache ECharts | Build your own | **3.61** | 3.5 | 3.7 | 3.5 | 3.0 | 4.0 | 4.0 | 4.7 |
+| 23 | Redash | Self-service | **3.60** | 4.5 | 4.6 | 4.1 | 2.8 | 2.2 | 3.0 | 4.7 |
+| 24 | Malloy Publisher | BI as code | **3.56** | 4.5 | 2.4 | 3.7 | 3.7 | 4.4 | 3.0 | 2.7 |
+| 25 | Observable Framework | BI as code | **3.54** | 4.0 | 5.0 | 3.8 | 3.3 | 2.8 | 4.5 | 2.0 |
+| 26 | AG Charts | Build your own | **3.52** | 3.0 | 3.7 | 3.5 | 3.2 | 4.6 | 3.5 | 3.7 |
+| 27 | Recharts | Build your own | **3.50** | 3.0 | 3.7 | 3.5 | 3.2 | 3.4 | 3.0 | 5.0 |
+| 28 | AnyChart | Build your own | **3.48** | 3.5 | 3.7 | 3.5 | 3.0 | 3.6 | 4.0 | 4.0 |
+| 29 | Hex | Data science | **3.46** | 3.5 | 2.7 | 3.7 | 3.2 | 4.4 | 3.0 | 3.7 |
+| 30 | Bruin DAC | BI as code | **3.41** | 3.1 | 1.7 | 5.0 | 3.3 | 4.0 | 3.5 | 2.7 |
+| 31 | Observable Plot | Build your own | **3.41** | 3.5 | 3.7 | 3.5 | 3.2 | 2.8 | 4.0 | 3.7 |
+| 32 | Data Studio (today) | Self-service | **3.29** | 4.0 | 2.7 | 5.0 | 2.4 | 1.8 | 3.5 | 4.0 |
+| 33 | Voila | Data science | **3.27** | 4.1 | 2.6 | 3.9 | 2.8 | 2.8 | 3.5 | 3.7 |
+| 34 | D3 | Build your own | **3.13** | 1.9 | 3.7 | 3.3 | 3.0 | 2.8 | 3.5 | 4.0 |
 <!-- matrix_company:end -->
 
 Prices are for licenses or the vendor's hosting plan. Servers and the staff time to run or build things are not
-included, which flatters Panel, marimo, Grafana, Superset and the chart libraries here.
+included, which flatters the self-hosted tools here. "Cost and effort" does count services to run and parts you must write.
 
 ## Permission model
 
@@ -182,10 +184,33 @@ check yourself, or put a generic proxy in front. "Public" means a dashboard open
 Superset and Grafana have public dashboards, roles and row-level security in the free edition. In Grafana,
 the row rules come from BigQuery itself.
 
+## Speed test
+
+Speed counts twice in the matrix: how fast the first chart shows, and how fast a filter change answers. Those scores follow from how each
+tool works, because the hosted tools can't be timed without an account. To check them, the same small page was built in six
+tools and timed in Chrome, with a stand-in warehouse that takes one second per query ([setup](speed/bench/README.md)).
+
+<!-- bench:start -->
+| Page | Size | First chart | After a filter change | First load score | Filter score |
+| --- | --- | --- | --- | --- | --- |
+| Apache ECharts, static page | 0.38 MB | 0.46 s | **0.03 s** | 5 | 5 |
+| Streamlit | 1.55 MB | 1.08 s | **0.14 s** | 4 | 4 |
+| Plotly Dash | 1.77 MB | 0.47 s | **0.3 s** | 4 | 4 |
+| dbt Charts, month seen before | 0.75 MB | 1.31 s | **1.22 s** | 4 | 3 |
+| Metabase | 1.81 MB | 2.72 s | **1.33 s** | 4 | 2 |
+| Evidence | 1.56 MB | 2.68 s | **2.17 s** | 3 | 2 |
+| dbt Charts, month not seen before | 0.75 MB | 2.22 s | **3.05 s** | 4 | 3 |
+<!-- bench:end -->
+
+- **Where the filter runs decides the speed.** In the browser or from server memory it takes 0.3 seconds or less. If the warehouse is asked again, it takes 1.3 to 3 seconds.
+- **dbt Charts takes over a second even when it has the answer stored,** because its server redraws the page. Its hosted version may differ.
+- **The test corrected the rules.** Streamlit reruns its whole script on every change, and the first rules marked it down for that. It turned out to be
+  faster than Dash, so that penalty was removed. Four tools were also marked as heavy but measured under 2 MB.
+
 ## How firm is the ranking?
 
-Weights are opinions, so the ranking was rerun with other weights ([sensitivity.csv](sensitivity.csv)). For this project, across 19 variants,
-Dash came first in 10, dbt Charts in 5, Power BI in 2, Lightdash and Grafana in 1 each. The result depends on two opinions:
+Weights are opinions, so the ranking was rerun with other weights ([sensitivity.csv](sensitivity.csv)). For this project, across 21 variants,
+Dash came first in 11, dbt Charts in 7, Power BI in 2 and Rill in 1. For a company, Rill came first in 12 of 19. Two opinions matter most:
 
 - If **maturity** counts double, dbt Charts drops out of the top five.
 - If **governance** (git, dbt, CI, permissions) counts double, dbt Charts is first.
@@ -197,16 +222,16 @@ This project:
 <!-- random_portfolio:start -->
 | Tool | First | In the top five |
 | --- | --- | --- |
-| Plotly Dash | 26% | 77% |
-| dbt Charts | 23% | 67% |
-| Power BI | 14% | 56% |
-| Panel | 6% | 44% |
-| Streamlit | 7% | 43% |
-| marimo | 3% | 33% |
-| Grafana | 5% | 32% |
-| Metabase | 5% | 30% |
-| Apache Superset | 4% | 29% |
-| Rill | 2% | 21% |
+| Plotly Dash | 34% | 91% |
+| dbt Charts | 28% | 86% |
+| Power BI | 16% | 72% |
+| Streamlit | 10% | 66% |
+| Rill | 9% | 61% |
+| Panel | 1% | 29% |
+| Metabase | 1% | 24% |
+| marimo | 0% | 15% |
+| Vizro | 0% | 13% |
+| Apache Superset | 0% | 8% |
 <!-- random_portfolio:end -->
 
 A company:
@@ -214,23 +239,24 @@ A company:
 <!-- random_company:start -->
 | Tool | First | In the top five |
 | --- | --- | --- |
-| Lightdash | 29% | 78% |
-| Panel | 18% | 69% |
-| Rill | 16% | 67% |
-| Power BI | 10% | 53% |
-| Grafana | 8% | 43% |
-| Metabase | 6% | 39% |
-| marimo | 3% | 36% |
-| dbt Charts | 4% | 30% |
-| Apache Superset | 3% | 29% |
-| Evidence | 1% | 13% |
+| Rill | 48% | 94% |
+| Power BI | 19% | 78% |
+| Panel | 12% | 71% |
+| Lightdash | 6% | 58% |
+| Metabase | 7% | 56% |
+| dbt Charts | 6% | 45% |
+| Streamlit | 1% | 19% |
+| marimo | 0% | 17% |
+| Tableau | 0% | 16% |
+| Grafana | 0% | 11% |
 <!-- random_company:end -->
 
 ## Method
 
-1. **Rules first.** The [rubric](rubric.md) and [weights](weights.csv) were written before any tool was scored.
-2. **BigQuery is pass or fail.** The other 15 criteria are 7 measured (a rule turns a fact into a score) and 8 judged (scored 1 to 5 against written anchors).
-3. **Separate agents per tool.** One AI agent collected [facts](facts/) with sources. A different one gave the judged
+1. **Rules first.** The [rubric](rubric.md) and [weights](weights.csv) were written before any tool was scored. Speed and ready-made parts were
+   added in a second round, again with rules first; one speed rule was then corrected by the [speed test](#speed-test). That is when home-built dashboards became whole stacks. The older weights kept their proportions.
+2. **BigQuery is pass or fail.** The other 18 criteria are 10 measured (a rule turns a fact into a score) and 8 judged (scored 1 to 5 against written anchors).
+3. **Separate agents per tool.** One AI agent collected [facts](facts/) with sources, and another the [speed and effort facts](speed/facts/). A different one gave the judged
    [scores](scores/), each with a reason, seeing only the rubric, that facts file and its screenshots ([briefs](agent-briefs.md)).
 4. **Repository activity by script.** [measure_repos.py](measure_repos.py) read stars and commits from GitHub.
 5. **One consistency pass.** Researchers sometimes counted the same thing differently. Each correction to a fact is listed with its reason in
@@ -239,11 +265,12 @@ A company:
 
 ## Limits
 
-- **Nothing was installed for the scores.** They rest on documentation, source code and screenshots. Test before you commit to a tool.
+- **Most tools were not installed.** Six were run for the speed test. Everything else rests on documentation, source code and screenshots.
+- **Hosted tools were not timed.** That includes Data Studio, Power BI and Rill. When page size or a loading sign could not be confirmed, the lower score was used.
 - **Each judged score is one AI opinion.** The random test above shows how much that matters.
-- **Unconfirmed facts count against a tool.** They are listed in [open_points.csv](open_points.csv). If all went the tools' way, the first three places for this
-  project stay the same, and dbt Charts moves to first for a company, but only if it has row-level security, which no page mentions.
+- **Unconfirmed facts count against a tool.** They are listed in [open_points.csv](open_points.csv). If all went the tools' way, dbt Charts would come
+  first in both cases. For a company that needs row-level security, which no page mentions.
 - **Default look is the weakest score.** Where no official screenshot could be downloaded, it is a neutral 3.
-- **Judged scores are the same in both cases.** Interactivity and services to run were scored on the public edition.
+- **Judged scores are the same in both cases.** Interactivity was scored on the public edition.
 - **Recruiter value is thin.** Only Power BI, Tableau and Looker appear in the job-posting count that was found (6,877 postings, May 2026).
 - Prices and features change monthly. Facts files carry the date and the links.

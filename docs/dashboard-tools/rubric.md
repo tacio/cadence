@@ -31,10 +31,13 @@ Scores follow from recorded facts by these rules. No judgment is applied.
 | `charts` | Chart coverage | How many of the 5 needed visuals are built in (list below) | 5 | 4 | 3 | 2 | 0 to 1 |
 | `price` | License or hosting-plan price, USD a month | Portfolio case | 0 | up to 10 | up to 50 | up to 300 | over 300, or quote only |
 | | | Company case | up to 100 | up to 500 | up to 1,200 | up to 3,000 | over 3,000, or quote only |
-| `services` | Services the owner must keep running | Count, portfolio case | 0 | 1 | 2 | 3 | 4 or more |
+| `services` | Services the owner must keep running | Count, per case | 0 | 1 | 2 | 3 | 4 or more |
 | `permissions` | Permission model | Points out of 4 (list below), per case | 4 | 3 | 2 | 1 | 0 |
 | `agent_support` | Official agent support | How many of: MCP server, agent skill, docs for LLMs | 3 | 2 | 1 | - | 0 |
 | `maturity` | Maturity and liveness | Mean of age, activity and adoption, each 1 to 5 (below) | | | | | |
+| `first_load` | Time to first chart | Deductions, per case (below) | | | | | |
+| `filter_response` | Response to a filter change | Class, per case (below) | | | | | |
+| `build_effort` | How much comes ready-made | Share of the needed parts, per case (below) | | | | | |
 | `public_link` | Opens from a public link, no login | Portfolio case | yes, no limits | yes, with limits | - | - | no |
 
 **The 5 needed visuals:** (1) KPI tile with change against a previous period; (2) multi-series time line;
@@ -56,6 +59,43 @@ Activity: for open source, commits in the last 90 days: 200+ 5, 50+ 4, 10+ 3, 1+
 a release in the last 90 days 5, last 180 days 3, otherwise 1.
 Adoption: for open source, GitHub stars: 20,000+ 5, 5,000+ 4, 1,000+ 3, 200+ 2, fewer 1; for closed products, share of
 data engineer job postings naming it: 5%+ 5, 1%+ 4, named but lower 3, not measured 2.
+
+### Speed and effort (added 2026-12-27, second round)
+
+The first round left out speed, and it scored chart libraries as if the rest of a dashboard came for free. These rules were
+written before any of the new facts were collected. The older weights were all scaled down by a fifth to make room, so their
+proportions to each other did not change.
+
+**First load** starts at 5 and loses points, down to 1. It describes a normal visit to the edition being scored:
+
+- 1 point: a full application or framework loads, more than about 2 MB transferred, or the size is unknown for a vendor app.
+- 1 point: the warehouse is queried before the first chart shows, with no cache or extract in front by default.
+- 1 point: the server wakes from sleep or a cold start after a quiet period.
+- 2 points: a language runtime (such as Python) downloads into the browser before the page is usable.
+
+**Filter response** is the class that fits what happens when a visitor changes a month filter:
+
+- 5: the browser filters data it already has.
+- 4: a server answers from memory, an extract or a local engine.
+- 3: each affected chart queries the warehouse, with a result cache on by default.
+- 2: each change queries the warehouse with no cache by default.
+- 1: filters do not work in this edition, or the page must be rebuilt.
+
+One point less (not below 1) if the page gives no sign that it is working while it updates. Class 5 is exempt, because there is no wait.
+
+*Changed after the speed test:* the first version put tools that rerun a whole script in class 2. Streamlit does that and still answered
+in 0.14 s from memory, faster than Dash, so the rule was wrong and rerunning no longer counts against a tool.
+
+Where the owner writes the data code, the score assumes the pattern the tool's docs show for small tables: load them into
+server memory. Servers that a company runs are assumed to be always on.
+
+**Ready-made parts.** A dashboard needs more than charts. Portfolio case, 5 parts: BigQuery connection, charts, filters and
+layout, scheduled refresh, hosting. Company case, 7 parts: the same plus sign-in and permissions. Each part counts 1 if the tool or its
+vendor supplies it and you only configure it, half if you connect a separate ready-made product or write some glue
+code, and 0 if you write it yourself. The score is 1 plus 4 times the share supplied.
+
+**Build your own is scored as a whole stack, not as a chart library.** All six libraries get the same other parts, described in
+[build-your-own-stack.md](build-your-own-stack.md), so they differ only in the chart part.
 
 ## Judged criteria
 

@@ -1,0 +1,26 @@
+tool: D3
+portfolio_case:
+  first_load: {heavy_page: false, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Whole library, d3.min.js 7.9.2: 280,622 bytes, 92,088 bytes with gzip -9, measured from the npm package. Single modules can be imported for less. The page also loads small JSON files built in CI, so BigQuery is not queried on a visit. Static host, so no server to wake."}
+  filter_response: {class: 5, shows_progress: false, note: "Hand-written code filters rows already in the browser, and D3 updates the page elements in the same step (its docs describe a synchronous model). There is no request to wait for. D3 supplies no loading indicator."}
+  services: 0
+  parts: {bigquery_connection: 0.5, charts: 0, filters_and_layout: 0, scheduled_refresh: 0.5, hosting: 0.5, note: "Charts 0: none of the 5 needed visuals is built in. D3 supplies scales, axes, stacking and line shapes, but the author draws and labels every chart, tooltip and legend; the docs say even a basic chart may need a few dozen lines. Other parts follow build-your-own-stack.md."}
+company_case:
+  first_load: {heavy_page: false, queries_warehouse: false, cold_start: true, browser_runtime: false, note: "Same library, about 92 KB compressed. The server answers from results kept in memory, so there is a cache in front of BigQuery; the first request after a restart or cache expiry still has to query it. One container on a cloud host can stop when idle: Cloud Run, for example, defaults to 0 minimum instances. Keeping one instance running avoids the cold start."}
+  filter_response: {class: 4, shows_progress: false, note: "One request to the server per filter change, answered from memory; hand-written code then redraws the affected charts. D3 supplies no loading indicator, so one appears only if the author writes it."}
+  services: 1
+  parts: {bigquery_connection: 0.5, charts: 0, filters_and_layout: 0, scheduled_refresh: 0.5, hosting: 0.5, sign_in: 0.5, permissions: 0, note: "Charts 0 for the same reason as the portfolio case. Other parts follow build-your-own-stack.md."}
+drawbacks:
+  - "SVG charts slow down with many elements: a user on the D3 mailing list reported a significant slowdown after about 5,000 plotted points (September 2012, an old report). https://groups.google.com/g/d3-js/c/tFU2-twAP8I"
+  - "The D3 docs point to Canvas for performance and SVG for convenience; the author has to choose and write the Canvas version. https://raw.githubusercontent.com/d3/d3/main/docs/d3-path.md"
+unverified:
+  - "shows_progress is false in both cases because D3 supplies no indicator and the stack leaves it to the author. In the portfolio case the redraw needs no request, so there may be no visible wait to signal; whether the one-point deduction fits there is a rubric reading that should be the same for all six libraries."
+  - "charts is 0, the less favorable reading. A reader who counts D3's scales, axes and shapes as a ready-made product joined with glue code would give 0.5."
+  - "cold_start in the company case assumes a container host that stops idle instances by default; the stack file names no host."
+  - "Page weight covers the library only. The page's own code and data files do not exist yet and were not measured. No load or filter times were measured."
+sources:
+  - https://registry.npmjs.org/d3/-/d3-7.9.2.tgz
+  - https://raw.githubusercontent.com/d3/d3/main/docs/what-is-d3.md
+  - https://raw.githubusercontent.com/d3/d3/main/docs/getting-started.md
+  - https://raw.githubusercontent.com/d3/d3/main/docs/d3-path.md
+  - https://groups.google.com/g/d3-js/c/tFU2-twAP8I
+  - https://docs.cloud.google.com/run/docs/configuring/min-instances

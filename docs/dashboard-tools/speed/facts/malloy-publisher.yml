@@ -1,0 +1,65 @@
+tool: Malloy Publisher
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "A report opens in the full Publisher web app. In @malloy-publisher/server 0.30.2 the two main scripts a report with charts needs are index-HvING4f8.js (1.84 MB raw, 557 KB gzipped) and the Malloy renderer with Vega, index-dn7xgEeX.js (3.59 MB raw, 1.04 MB gzipped): about 5.4 MB raw, 1.6 MB gzipped. The server source has no response compression, so about 5.4 MB is sent unless a proxy in front compresses it. Every tile then queries BigQuery live; stored tables and extracts are opt-in. The server is a process that stays running, so there is no sleep by default. A hand-written HTML data app can be lighter."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "Only the tiles that read the changed control run again, each as its own live query. Publisher has no query result cache on the server (feature request #3245 is open); the page only reuses results it already fetched during the visit. BigQuery's own 24-hour result cache can answer an identical query, and the connector does not turn it off, but that is the warehouse's cache and still a round trip; counting it would make this class 3. While a tile updates, the old result stays, dimmed, with a thin progress bar. An optional Apply button batches changes (autorun=@false)."
+  services: 1
+  parts:
+    bigquery_connection: 1
+    charts: 0.5
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    note: "BigQuery is a built-in connection type. KPI, line and bar charts are tags, but the colored cohort triangle with printed values needs custom HTML, and the documented gains-and-losses column chart comes from the data app kit, so charts count half. Filter controls and the tile grid are built in. Refresh is 1 because tiles query live when viewed. The owner supplies the server or container host, so hosting is half."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Credible, hosted by the vendor. Page weight is unknown (vendor app, sign-in needed), so it counts as heavy. The architecture page says queries run live unless a source is marked for materialization, so stored tables are opt-in. No page read mentions sleeping or cold starts."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "Queries run live against the warehouse by default. The pricing page says data is 'materialized, pre-aggregated, and cached', but no page read documents a result cache that is on by default. Sources the author marks for materialization are answered from stored tables, which could be faster (class 4 if served from Credible's own storage). Progress display is taken from the open source report page."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 0.5
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "Same Malloy reports as the open source server, so charts count half for the same reason. The vendor hosts it and supplies sign-in (Google, Microsoft, GitHub; Entra ID, Okta or SAML in Enterprise). Roles, groups and row and column rules are configured, not built, in Enterprise."
+drawbacks:
+  - "No server-side query result cache; open request 'Cache query results: answer a repeated query from a stored result' (https://github.com/malloydata/publisher/issues/3245)."
+  - "Open issue: the first queries after stored tables are attached can still run live because a BigQuery catalog read is slow, with no message (https://github.com/malloydata/publisher/issues/3223)."
+  - "Open issue on where package load time goes and how to make loads fast; this affects server start and publishing (https://github.com/malloydata/publisher/issues/2753)."
+  - "Model compilation adds memory and load cost on large packages (https://github.com/malloydata/publisher/issues/2454)."
+unverified:
+  - "Issues were read by title in search results, not in full."
+  - "Page weight was added up from the package files and the import code, not measured in a browser; missing compression is inferred from the server source, where no compression step was found."
+  - "Class 2 rather than 3: the tool has no result cache of its own on by default. The less favorable reading was used."
+  - "Portfolio cold_start is false for an always-on server. On a container host that scales to zero, a quiet period would add a server start and model compile."
+  - "Charts at 0.5 is a reading of the glue-code rule: 4 of 5 visuals are recorded as built in, one of them only through the data app kit."
+  - "Credible: page weight, default result caching, cold starts and progress display are not documented on the pages read. BigQuery support is documented for Publisher and assumed for Credible."
+sources:
+  - https://registry.npmjs.org/@malloy-publisher/server/-/server-0.30.2.tgz
+  - https://github.com/malloydata/publisher/blob/main/docs/reports.md
+  - https://github.com/malloydata/publisher/blob/main/docs/materialization.md
+  - https://github.com/malloydata/publisher/blob/main/docs/extracts.md
+  - https://github.com/malloydata/publisher/blob/main/docs/query-metadata.md
+  - https://github.com/malloydata/publisher/blob/main/packages/sdk/src/hooks/useQueryResult.ts
+  - https://github.com/malloydata/publisher/blob/main/packages/sdk/src/components/RenderedResult/ResultPanel.tsx
+  - https://github.com/malloydata/malloy/blob/main/packages/malloy-db-bigquery/src/bigquery_connection.ts
+  - https://www.credibledata.com/pricing
+  - https://www.credibledata.com/docs/introduction
+  - https://www.credibledata.com/docs/concepts/architecture

@@ -35,3 +35,36 @@ hex,portfolio_case.permissions.public_and_private,1,0,Depends on the same open p
 hex,portfolio_case.permissions.roles_or_groups,null,0,Not confirmed; see open_points.csv
 hex,first_public_release,null,2021-10,Series A announcement of 2021-10-20 describes a product in use (businesswire.com/news/home/20211020005706)
 sigma,first_public_release,not confirmed,2018-11,Launch reported 2018-11-13 (bigdatawire.com/2018/11/13/cloud-data-warehouse-gets-new-analytics-interface)
+dash,speed.portfolio_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.portfolio_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.company_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.portfolio_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.portfolio_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.company_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.portfolio_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.portfolio_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.company_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+panel,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+marimo,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+shiny,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+quarto,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.77 MB measured in the speed test
+dash,speed.company_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.77 MB measured in the speed test
+metabase,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.81 MB measured in the speed test
+metabase,speed.company_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.81 MB measured in the speed test
+evidence,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.56 MB measured in the speed test
+streamlit,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.55 MB measured in the speed test
+malloy-publisher,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: about 1.6 MB compressed in its facts file
+d3,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+echarts,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+ag-charts,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+anychart,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+observable-plot,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+recharts,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+observable-framework,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+observable-framework,speed.company_case.first_load.queries_warehouse,true,false,Same in-memory server as the build-your-own stack
+visivo,speed.portfolio_case.first_load.browser_runtime,false,true,"Charts wait for an 8 MB database engine to download, the same wait as a language runtime"
+visivo,speed.company_case.first_load.browser_runtime,false,true,"Charts wait for an 8 MB database engine to download, the same wait as a language runtime"

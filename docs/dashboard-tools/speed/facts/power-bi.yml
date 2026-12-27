@@ -1,0 +1,27 @@
+tool: Microsoft Power BI
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: true, browser_runtime: false, note: "Vendor web app; no transferred size found, so counted as heavy by rule. Import mode: report queries are answered from the copy held in the semantic model, not BigQuery (publish to web does not support DirectQuery). Forum replies describe idle models being paged out after about 20 to 60 minutes, with several seconds for the first visual; see unverified. Published data may also be cached for up to one hour."}
+  filter_response: {class: 4, shows_progress: true, note: "A slicer change sends queries for the visuals it affects to the Microsoft-hosted in-memory model (an extract of BigQuery). Visuals have a small loading indicator, which users on the Fabric Ideas forum call easy to miss."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, note: "Official BigQuery connector, built-in visuals, slicers and page canvas; up to 8 scheduled refreshes a day on shared capacity; hosted by Microsoft. Cloud sources need no gateway when Power BI can connect directly."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: true, browser_runtime: false, note: "Same Pro service on shared capacity and same Import mode, with sign-in in front. Size unknown, counted as heavy. Idle-model reload as in the portfolio case. If the author picks DirectQuery instead, visuals query BigQuery on every interaction."}
+  filter_response: {class: 4, shows_progress: true, note: "Import mode: the in-memory model answers and only affected visuals update. DirectQuery would query the source with every interaction."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 1, note: "Microsoft sign-in, workspace roles, app audiences and row-level security roles are supplied by the service and configured (RLS rules are short DAX expressions)."}
+drawbacks:
+  - "Users report the first visual taking several seconds after 30 to 60 minutes without use (live connection to a Power BI model). https://community.fabric.microsoft.com/t5/Service/How-to-Reproduce-First-Time-Loading-Slowness-in-Power-BI-Live/td-p/4784570"
+  - "Users say the loading indicator is very small and that they cannot tell whether a visual is loading, frozen or failed. https://community.fabric.microsoft.com/t5/Fabric-Ideas/Provide-a-More-Visible-Loader-or-Load-Time-Indicator-to-Ensure/idi-p/4808789"
+  - "Microsoft documents a noticeable delay when an evicted model is reloaded (page covers Premium capacities). https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/enterprise/powerbi/service-premium-large-models.md"
+unverified:
+  - "Page weight: no measured transfer size found and app.powerbi.com was not reachable from the research environment; heavy_page is set by the rule for vendor apps of unknown size."
+  - "Cold start on Pro shared capacity: Microsoft's eviction text covers Premium capacities and the idle times come from a forum reply that names no license. The less favorable value (true) is used. For a very small model the delay may be short, and whether the publish-to-web cache hides it is unknown."
+  - "That only affected visuals re-query, and that the loading indicator also shows on slicer changes and in publish-to-web reports, is inferred from general product behavior; no source read states it."
+  - "The scores assume Import mode in the company case; Power BI also offers DirectQuery for BigQuery."
+sources:
+  - https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data
+  - https://learn.microsoft.com/en-us/power-query/connectors/google-bigquery
+  - https://learn.microsoft.com/en-ie/power-bi/collaborate-share/service-publish-to-web
+  - https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/enterprise/powerbi/service-premium-large-models.md
+  - https://community.fabric.microsoft.com/t5/Service/How-to-Reproduce-First-Time-Loading-Slowness-in-Power-BI-Live/td-p/4784570
+  - https://community.fabric.microsoft.com/t5/Fabric-Ideas/Provide-a-More-Visible-Loader-or-Load-Time-Indicator-to-Ensure/idi-p/4808789

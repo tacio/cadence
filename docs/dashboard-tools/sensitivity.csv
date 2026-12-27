@@ -1,37 +1,41 @@
 case,scenario,first,second,third,fourth,fifth
-portfolio,Base weights,Plotly Dash,dbt Charts,Power BI,Panel,marimo
-portfolio,All criteria equal,dbt Charts,Power BI,Rill,Plotly Dash,Lightdash
-portfolio,Features x2,Plotly Dash,dbt Charts,Power BI,marimo,Panel
-portfolio,Features removed,Plotly Dash,dbt Charts,Panel,Grafana,Power BI
-portfolio,Cost x2,Plotly Dash,dbt Charts,Panel,marimo,Streamlit
-portfolio,Cost removed,Lightdash,Power BI,Rill,Plotly Dash,dbt Charts
-portfolio,Governance x2,dbt Charts,Power BI,Lightdash,Rill,Plotly Dash
-portfolio,Governance removed,Plotly Dash,Panel,marimo,Metabase,Shiny for Python
-portfolio,AI-readiness x2,Plotly Dash,dbt Charts,Panel,marimo,Vizro
-portfolio,AI-readiness removed,Power BI,Plotly Dash,dbt Charts,Apache Superset,Streamlit
-portfolio,Visual appeal x2,dbt Charts,Plotly Dash,Panel,Power BI,Evidence
-portfolio,Visual appeal removed,Plotly Dash,Power BI,dbt Charts,marimo,Grafana
-portfolio,Maturity and liveness x2,Plotly Dash,Power BI,Panel,Metabase,Streamlit
-portfolio,Maturity and liveness removed,dbt Charts,Plotly Dash,Vizro,Shiny for Python,marimo
-portfolio,Portfolio fit x2,Power BI,Plotly Dash,dbt Charts,Panel,marimo
-portfolio,Portfolio fit removed,Plotly Dash,dbt Charts,Panel,marimo,Streamlit
-portfolio,Measured criteria only,Grafana,Plotly Dash,Apache Superset,Streamlit,Power BI
+portfolio,Base weights,Plotly Dash,dbt Charts,Power BI,Rill,Streamlit
+portfolio,All criteria equal,dbt Charts,Power BI,Rill,Plotly Dash,Streamlit
+portfolio,Features x2,Plotly Dash,dbt Charts,Power BI,Rill,Streamlit
+portfolio,Features removed,Plotly Dash,dbt Charts,Streamlit,Power BI,Rill
+portfolio,Speed x2,Plotly Dash,dbt Charts,Rill,Streamlit,Power BI
+portfolio,Speed removed,dbt Charts,Plotly Dash,Power BI,Panel,Rill
+portfolio,Cost and effort x2,dbt Charts,Plotly Dash,Streamlit,Power BI,Panel
+portfolio,Cost and effort removed,Rill,Power BI,Plotly Dash,dbt Charts,Lightdash
+portfolio,Governance x2,dbt Charts,Rill,Power BI,Plotly Dash,Streamlit
+portfolio,Governance removed,Plotly Dash,Panel,Streamlit,Power BI,marimo
+portfolio,AI-readiness x2,Plotly Dash,dbt Charts,Rill,Panel,Streamlit
+portfolio,AI-readiness removed,Power BI,Plotly Dash,dbt Charts,Rill,Streamlit
+portfolio,Visual appeal x2,Plotly Dash,dbt Charts,Rill,Power BI,Streamlit
+portfolio,Visual appeal removed,Plotly Dash,dbt Charts,Power BI,Streamlit,Rill
+portfolio,Maturity and liveness x2,Plotly Dash,Power BI,Streamlit,Panel,Rill
+portfolio,Maturity and liveness removed,dbt Charts,Plotly Dash,Rill,Power BI,Vizro
+portfolio,Portfolio fit x2,Power BI,Plotly Dash,dbt Charts,Rill,Streamlit
+portfolio,Portfolio fit removed,Plotly Dash,dbt Charts,Rill,Streamlit,Panel
+portfolio,Measured criteria only,Plotly Dash,Streamlit,Power BI,Apache Superset,Metabase
 portfolio,Judged criteria only,dbt Charts,Shiny for Python,Rill,marimo,Panel
-portfolio,Open points go the tool's way,Plotly Dash,dbt Charts,Power BI,Panel,marimo
-company,Base weights,Lightdash,Panel,Rill,Power BI,marimo
-company,All criteria equal,dbt Charts,Panel,Rill,marimo,Lightdash
-company,Features x2,Lightdash,Rill,Panel,Power BI,marimo
-company,Features removed,Panel,Lightdash,Rill,Grafana,dbt Charts
-company,Cost x2,Panel,marimo,dbt Charts,Grafana,Lightdash
-company,Cost removed,Lightdash,Rill,Evidence,Metabase,Power BI
-company,Governance x2,Lightdash,Rill,dbt Charts,Power BI,Panel
-company,Governance removed,Panel,marimo,Apache Superset,Plotly Dash,Grafana
-company,AI-readiness x2,Panel,Lightdash,Rill,marimo,dbt Charts
-company,AI-readiness removed,Lightdash,Power BI,Rill,Apache Superset,Panel
-company,Visual appeal x2,Panel,Rill,Lightdash,dbt Charts,Power BI
-company,Visual appeal removed,Lightdash,Panel,Rill,Power BI,Grafana
-company,Maturity and liveness x2,Panel,Lightdash,Power BI,Metabase,Grafana
-company,Maturity and liveness removed,dbt Charts,Rill,Lightdash,Panel,marimo
-company,Measured criteria only,Grafana,Power BI,Apache Superset,Metabase,Panel
+portfolio,Open points go the tool's way,dbt Charts,Plotly Dash,Power BI,Rill,Streamlit
+company,Base weights,Rill,Power BI,Panel,Lightdash,dbt Charts
+company,All criteria equal,dbt Charts,Rill,Panel,marimo,Power BI
+company,Features x2,Rill,Power BI,Lightdash,Panel,Metabase
+company,Features removed,Rill,Panel,Power BI,dbt Charts,Lightdash
+company,Speed x2,Rill,Panel,Power BI,dbt Charts,marimo
+company,Speed removed,Lightdash,Rill,Metabase,Power BI,dbt Charts
+company,Cost and effort x2,Rill,dbt Charts,Power BI,Panel,Metabase
+company,Cost and effort removed,Rill,Plotly Dash,Panel,Power BI,Lightdash
+company,Governance x2,Rill,Lightdash,dbt Charts,Power BI,Metabase
+company,Governance removed,Panel,marimo,Power BI,Metabase,Tableau
+company,AI-readiness x2,Rill,Panel,dbt Charts,Lightdash,Power BI
+company,AI-readiness removed,Rill,Power BI,Lightdash,Metabase,Panel
+company,Visual appeal x2,Rill,Panel,Power BI,dbt Charts,Metabase
+company,Visual appeal removed,Rill,Power BI,Lightdash,Panel,Metabase
+company,Maturity and liveness x2,Power BI,Panel,Rill,Metabase,Lightdash
+company,Maturity and liveness removed,Rill,dbt Charts,Panel,Lightdash,Power BI
+company,Measured criteria only,Power BI,Metabase,Tableau,Grafana,Rill
 company,Judged criteria only,dbt Charts,Rill,Shiny for Python,Lightdash,Evidence
-company,Open points go the tool's way,dbt Charts,Lightdash,Panel,Rill,Power BI
+company,Open points go the tool's way,dbt Charts,Rill,Power BI,Panel,Lightdash

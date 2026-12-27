@@ -1,0 +1,35 @@
+tool: Omni (Omni Analytics)
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Page weight is not published, so heavy_page follows the vendor-app rule. Query results are cached for 6 hours by default and shared between users with the relevant permissions; the first visit after the cache expires does query BigQuery. Only the visible page's queries run on load by default. Vendor-hosted; no sleep or cold start was found in the pages read."}
+  filter_response: {class: 3, shows_progress: true, note: "A new month value is a different query and misses the exact-match cache, so the affected tiles query BigQuery. Repeated values come from the 6-hour cache. A second cache can answer in the browser when recent results already hold the needed rows (last 30 results of a session; not for distinct counts or results that hit the row limit), so some changes are faster. A tile that is re-running keeps its old result and shows a small loading indicator in its corner."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, note: "Official BigQuery connection, built-in charts, filter tiles and page layout, vendor hosting. Data refreshes when viewed after the cache expires, and dashboards have an auto-refresh interval."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Page weight is not published, so heavy_page follows the vendor-app rule. Query results are cached for 6 hours by default and shared between users with the relevant permissions; the first visit after the cache expires does query BigQuery. Only the visible page's queries run on load by default. Vendor-hosted; no sleep or cold start was found in the pages read."}
+  filter_response: {class: 3, shows_progress: true, note: "A new month value is a different query and misses the exact-match cache, so the affected tiles query BigQuery. Repeated values come from the 6-hour cache. A second cache can answer in the browser when recent results already hold the needed rows (last 30 results of a session; not for distinct counts or results that hit the row limit), so some changes are faster. A tile that is re-running keeps its old result and shows a small loading indicator in its corner."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 1, note: "Official BigQuery connection, built-in charts, filter tiles and page layout, vendor hosting. Data refreshes when viewed after the cache expires, and dashboards have an auto-refresh interval. User accounts, roles, groups and row-level access filters are product features that you configure."}
+drawbacks:
+  - "A tile that is re-running its query keeps showing its previous result with only a small loading indicator in its corner, so values read too early are stale (https://github.com/exploreomni/omni-agent-skills, skills/omni-content-builder/references/validation-and-testing.md)"
+  - "Changing a filter misses the exact-match cache unless that combination was already run or the browser cache can answer it (https://docs.omni.co/analyze-explore/performance/caching)"
+  - "Auto-refreshed queries skip the cache and always reach the warehouse (https://docs.omni.co/visualize-present/dashboards/settings)"
+  - "A third-party status tracker lists past incidents titled 'Slower page loading in US East', 'Partial dashboard loading issues' and 'Slow UI navigation'; only the titles were seen (https://isdown.app/status/omni-analytics/incidents/677560-slower-page-loading-in-us-east, https://isdown.app/status/omni-analytics/incidents/502950-partial-dashboard-loading-issues, https://isdown.app/status/omni-analytics/incidents/639945-slow-ui-navigation)"
+unverified:
+  - "Page weight: no size found; heavy_page is true under the rule for vendor apps of unknown size."
+  - "cold_start is false by inference: the app is vendor-hosted and no page read mentions sleeping instances. No page states that it never happens."
+  - "queries_warehouse is false because the 6-hour result cache is on by default. A site with rare visitors would often miss it, and the first chart would then wait for BigQuery."
+  - "browser_runtime is false by inference: the docs say cached data can be re-queried in the browser but name no engine or download size, and nothing says a language runtime must load before the page is usable."
+  - "That only the tiles a filter applies to re-run is inferred from filters being applied tile by tile and cached by exact query."
+  - "How often a month filter is answered in the browser depends on whether the cached result holds the month column and all rows. The less favorable class 3 is used instead of 5."
+  - "The portfolio edition has no public link that was found. Showing the dashboard to visitors without accounts would add 1 service (a page that signs embed URLs) and lower hosting to 0.5; services and hosting here describe the signed-in edition in facts/omni.yml."
+  - "Whether sign-in through a company identity provider, and access filters, are in every contract; no tier list is published."
+sources:
+  - https://docs.omni.co/analyze-explore/performance/caching
+  - https://docs.omni.co/visualize-present/dashboards/settings
+  - https://omni.co/blog/under-the-hood-of-omnis-intelligent-cache
+  - https://github.com/exploreomni/omni-agent-skills
+  - https://docs.omni.co/connect-data/setup/bigquery.md
+  - https://docs.omni.co/administration/users/permissions.md
+  - https://isdown.app/status/omni-analytics/incidents/677560-slower-page-loading-in-us-east
+  - https://isdown.app/status/omni-analytics/incidents/502950-partial-dashboard-loading-issues
+  - https://isdown.app/status/omni-analytics/incidents/639945-slow-ui-navigation

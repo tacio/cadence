@@ -1,0 +1,34 @@
+tool: Lightdash
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: false, browser_runtime: false, note: "Cloud Pro embed link. A full React application loads (React, Mantine, ECharts). Its transferred size could not be measured, which the rubric counts as heavy. The npm package @lightdash/sdk 3.563.0, a different build for embedding in React apps, is 50.1 MB in one ES module, 10.1 MB gzipped; it is an indication, not the size of the embed page. Every tile runs its own query on load. Results caching is off by default and pre-aggregates must be defined, so by default the warehouse is queried first. No sleep or cold start is documented for the hosted service."}
+  filter_response: {class: 2, shows_progress: true, note: "A changed month filter gives new SQL, so each affected tile queries BigQuery through the Lightdash server. Results caching exists but is off by default (docs, and the project column defaults to false). With it turned on, this would be class 3; a matching pre-aggregate is answered by DuckDB without the warehouse. Tiles show loading skeletons while they wait. Filters in an embed work only if the token enables them."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, note: "Cloud Pro with the embedding add-on. Refresh counts 1 because dashboards query live when viewed; the cache duration is a project setting when caching is on. The dbt build that fills the tables is outside this count."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: false, browser_runtime: false, note: "Same edition and application as the portfolio case; signed-in viewers load the main web app. Transferred size not measured. Results caching is off until a project admin turns it on."}
+  filter_response: {class: 2, shows_progress: true, note: "Same as the portfolio case: each affected tile queries the warehouse, with no results cache by default; loading skeletons are shown."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 1, note: "Sign-in is built in, with Google as the only SSO provider on Cloud Pro. Groups, restricted spaces and user attributes are configured, not coded. SAML, SCIM and custom roles need Enterprise."}
+drawbacks:
+  - "Every dashboard tile runs its own query and they fire together on load, so a large dashboard can queue behind the warehouse's concurrency limit (https://github.com/lightdash/mintlify-docs/blob/main/semantic-layer/modeling-strategies.mdx)"
+  - "Even with every query cached, a dashboard takes a moment to open, longer with many tiles or heavy custom visualizations (https://github.com/lightdash/mintlify-docs/blob/main/semantic-layer/caching.mdx)"
+  - "Open issue, 2026-11-28: cached dashboard tiles wait behind the query concurrency limit (https://github.com/lightdash/lightdash/issues/33629)"
+  - "Open request, 2026-04-22: a single Apply action for dashboard filters, to avoid re-running queries on every change (https://github.com/lightdash/lightdash/issues/22201)"
+  - "Closed issue, 2026-06-12: all dashboard tile queries execute concurrently on load, overloading the warehouse (https://github.com/lightdash/lightdash/issues/24233)"
+unverified:
+  - "Transferred size of the hosted app and embed page: app.lightdash.cloud could not be reached. heavy_page is true under the unknown-size rule; the SDK size is only an indication"
+  - "cold_start false is inferred: the docs mention no sleep for Cloud, but no explicit always-on statement was found. This is the more favorable value"
+  - "Whether Cloud Pro includes results caching: the docs badge it Enterprise and also say it is available on Lightdash Cloud; the pricing page text did not settle it. The class is 2 either way because it is off by default"
+  - "Issue titles, states and dates were read in GitHub search results; the issue bodies were not read"
+  - "Loading behavior was read from source code, not observed in a running app"
+sources:
+  - https://github.com/lightdash/mintlify-docs/blob/main/semantic-layer/caching.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/semantic-layer/pre-aggregates.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/semantic-layer/modeling-strategies.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/embed/embed-dashboards.mdx
+  - https://github.com/lightdash/lightdash/blob/main/packages/backend/src/database/migrations/20261105170000_add_results_cache_enabled_to_projects.ts
+  - https://github.com/lightdash/lightdash/blob/main/packages/frontend/src/components/DashboardTiles/DashboardChartTile.tsx
+  - https://github.com/lightdash/lightdash/blob/main/packages/frontend/src/components/DashboardTiles/TileBase/LoadingSkeletonOverlay.tsx
+  - https://github.com/lightdash/lightdash/blob/main/packages/frontend/vite.config.ts
+  - https://registry.npmjs.org/@lightdash/sdk/-/sdk-3.563.0.tgz
+  - https://lightdash.com/pricing

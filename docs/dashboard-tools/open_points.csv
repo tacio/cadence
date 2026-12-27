@@ -10,3 +10,13 @@ data-studio,visuals.ordered_histogram_28.built_in,true,Does a column chart show 
 dbt-charts,company_case.permissions.row_level,1,Is there row-level security? No page mentions it
 dbt-charts,company_case.permissions.per_user_filters,1,Is there per-user content? No page mentions it
 tableau,company_case.permissions.public_and_private,1,Can Tableau Cloud show a dashboard without login?
+data-studio,speed.portfolio_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+data-studio,speed.company_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+looker,speed.portfolio_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+looker,speed.company_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+sigma,speed.portfolio_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+sigma,speed.company_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+hex,speed.portfolio_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+hex,speed.company_case.filter_response.shows_progress,true,Does the page show that it is loading after a filter change?
+dbt-charts,speed.portfolio_case.first_load.heavy_page,false,How heavy is the hosted page? The open source server sent 0.75 MB
+dbt-charts,speed.company_case.first_load.heavy_page,false,How heavy is the hosted page? The open source server sent 0.75 MB

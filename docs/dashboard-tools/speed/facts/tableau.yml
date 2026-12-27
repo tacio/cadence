@@ -1,0 +1,62 @@
+tool: Tableau
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Tableau's web viewer is a full vendor application; no transfer size was found, so it counts as heavy under the unknown-size rule. Default live connection: Tableau Cloud keeps cached data for 12 hours by default, so a cache sits in front of BigQuery. A view with nothing in the cache, or older than that, still queries BigQuery before it shows. An extract avoids this. No sleep or cold start was found for the hosted service."
+  filter_response:
+    class: 3
+    shows_progress: true
+    note: "Scored for a live BigQuery connection: a new month value makes the affected sheets query BigQuery, with cached results reused for up to 12 hours by default. If the author chooses a scheduled extract instead, the server answers from the extract and class 4 would fit. A vendor KB article title describes a spinning circle cursor after a filter is selected."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    note: "Official BigQuery connector; built-in charts, filters and dashboard layout; Tableau Cloud has refresh schedules for extracts and a timed cache for live connections; Tableau hosts it. Edition is Tableau Cloud Standard, not Tableau Public, which cannot connect to BigQuery. Anonymous viewing on Cloud is not confirmed."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Tableau's web viewer is a full vendor application; no transfer size was found, so it counts as heavy under the unknown-size rule. Default live connection: Tableau Cloud keeps cached data for 12 hours by default, so a cache sits in front of BigQuery. A view with nothing in the cache, or older than that, still queries BigQuery before it shows. An extract avoids this. No sleep or cold start was found for the hosted service."
+  filter_response:
+    class: 3
+    shows_progress: true
+    note: "Scored for a live BigQuery connection: a new month value makes the affected sheets query BigQuery, with cached results reused for up to 12 hours by default. If the author chooses a scheduled extract instead, the server answers from the extract and class 4 would fit. A vendor KB article title describes a spinning circle cursor after a filter is selected."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "Official BigQuery connector; built-in charts, filters and dashboard layout; Tableau Cloud has refresh schedules for extracts and a timed cache for live connections; Tableau hosts it. Sign-in is part of Cloud; user and group permissions and user filters are configured in the tool (existing facts file)."
+drawbacks:
+  - "A community post on Tableau Server 2025.1.2 (not Cloud), viewed on tablets and Tableau Mobile, reports that a filter click that starts a slow query gives no clear loading indicator, so users click again; the reply says there is no native visible indicator on mobile (https://trailhead.salesforce.com/trailblazer-community/feed/0D5KX00000jA9IQ0A0)."
+  - "The 'Always live' data freshness setting can increase loading time, and a manual Refresh can add performance cost (https://help.tableau.com/current/online/en-us/data_freshness_policy.htm)."
+  - "Vendor KB article title: the spinning circle cursor can keep spinning after a filter is selected even when the view has rendered (https://kb.tableau.com/articles/issue/the-spinning-circle-cursor-continuously-spins-after-selecting-filter-even-the-view-has-rendered)."
+unverified:
+  - "Page weight: no published size found; heavy_page is true by the unknown-size rule."
+  - "cold_start false is inferred from Tableau Cloud being a vendor-hosted service; no page read states that it never has a cold start. This is the more favorable value; the less favorable one would cost 1 point."
+  - "queries_warehouse false rests on the 12-hour default cache, not on an extract. Whether the cache is shared between all viewers was not confirmed."
+  - "That only affected sheets query again after a filter change is inferred from how the product works; the pages read do not say it."
+  - "shows_progress true rests on the title of a vendor KB article found by search, not opened. The mobile report above points the other way for tablets and phones."
+  - "Live versus extract is the author's choice; the live case was used because it is the less favorable one for filters."
+  - "The rendering help page is for Tableau Server; the same behavior on Cloud was assumed. It says less complex views are drawn in the browser and others can be drawn on the server, and does not say which interactions need the server."
+  - "Refresh schedules on Cloud come from help page titles found by search, not opened."
+  - "Anonymous public viewing on Tableau Cloud is not confirmed."
+sources:
+  - https://help.tableau.com/current/online/en-us/data_freshness_policy.htm
+  - https://help.tableau.com/current/server/en-us/browser_rendering.htm
+  - https://trailhead.salesforce.com/trailblazer-community/feed/0D5KX00000jA9IQ0A0
+  - https://kb.tableau.com/articles/issue/the-spinning-circle-cursor-continuously-spins-after-selecting-filter-even-the-view-has-rendered
+  - https://help.tableau.com/current/online/en-us/schedule_add.htm
+  - https://help.tableau.com/current/online/en-us/to_fresh_data_saved_credentials.htm

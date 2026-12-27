@@ -1,0 +1,68 @@
+tool: Rill
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Rill Cloud is a full client-rendered SvelteKit app (`ssr = false` in web-admin/src/routes/+layout.ts) with Vega, Vega-Lite and vega-embed for charts. Its transfer size is not published and was not measured, so it counts as heavy (unknown size for a vendor app). Warehouse: assumes the default setup, where BigQuery is added as a source and a model imports the small tables into Rill's DuckDB engine; charts then read DuckDB. In the other mode (`olap_connector: bigquery`) the first chart does query BigQuery and caching is off by default. Cold start: public projects get no time-to-live in the source code, so they do not hibernate for inactivity. No language runtime is downloaded into the browser."
+  filter_response:
+    class: 4
+    shows_progress: true
+    note: "Import mode: a changed time filter sends new queries from the canvas widgets to the Rill server, which answers from DuckDB; results for imported tables are also cached by default until the data is refreshed. The page is not reloaded. While fetching, a chart is replaced by a spinner and KPI values and sparklines are dimmed. With BigQuery as live connector this would be class 2: the docs say queries run against the source on every interaction and caching is off by default (`cache.enabled: true` turns it on)."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    note: "Built-in BigQuery connector, canvas charts, filter bar and row layout. Refresh is a cron or interval setting on the model or in rill.yaml; the default is manual refresh. Rill Cloud is hosted by the vendor and redeploys on push to the connected GitHub branch."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Same app and same import mode as the portfolio case, after sign-in. Private projects hibernate by default after 14 days without use (`prodDeplTTL` in admin/server/projects.go). A hibernated project does not wake by itself: a project manager presses a wake button, and other viewers are told to contact an admin. Marked false because 14 idle days is not a normal visit with 50 viewers, and `rill project edit --prod-ttl-seconds 0` turns the expiry off."
+  filter_response:
+    class: 4
+    shows_progress: true
+    note: "Same as the portfolio case. With row-level policies the cache is split per security context, so viewers with different access do not share cached results. Live connector mode would be class 2 by default."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "Same parts as the portfolio case. Rill Cloud supplies sign-in (Google and Microsoft SSO on Growth; Okta and SAML need Enterprise) plus roles, user groups and YAML security policies, including the row-level security that the pricing page lists for Growth."
+drawbacks:
+  - "With BigQuery as live connector, dashboard queries run against BigQuery on every interaction and caching is off by default; the docs say this can add latency. https://docs.rilldata.com/developers/build/metrics-view/underlying-model#caching-query-results"
+  - "SQL models in DuckDB are views by default; the docs warn that this can significantly slow dashboards as models grow, and strongly recommend materializing models used in dashboards. https://docs.rilldata.com/developers/tutorials/performance"
+  - "A hibernated private project is unavailable until someone with manage rights wakes it. https://docs.rilldata.com/developers/other/FAQ"
+  - "A fix exists for a canvas custom_chart that loads forever when the time range never resolves (title seen in search only). https://github.com/rilldata/rill/pull/10165"
+unverified:
+  - "Page weight: no published browser bundle was found on npm and the hosted app was not reachable from the research environment. heavy_page is the less favorable value required by the rubric."
+  - "Import mode is assumed for both cases. DuckDB is the default engine, the BigQuery form in the UI asks for SQL and a model name to create a source model, and the tables are small. The docs suggest the live connector for tables that are production-ready and large. If the live connector were used without enabling its cache, queries_warehouse would be true and filter_response class 2."
+  - "company_case cold_start: a stricter reading that counts the 14-day default hibernation would make it true."
+  - "Behavior was read from source code and docs (clone of 2026-12-17); nothing was run or timed. The hosted version may differ from the main branch."
+sources:   # docs.rilldata.com pages were read as source files in the GitHub clone
+  - https://docs.rilldata.com/developers/build/connectors/olap/bigquery
+  - https://docs.rilldata.com/developers/build/connectors/data-source/bigquery
+  - https://docs.rilldata.com/developers/build/metrics-view/underlying-model
+  - https://docs.rilldata.com/developers/build/models/data-refresh
+  - https://docs.rilldata.com/developers/tutorials/performance
+  - https://docs.rilldata.com/developers/other/FAQ
+  - https://docs.rilldata.com/reference/cli/project/edit
+  - https://github.com/rilldata/rill/blob/main/web-admin/src/routes/+layout.ts
+  - https://github.com/rilldata/rill/blob/main/web-common/package.json
+  - https://github.com/rilldata/rill/blob/main/web-common/src/features/canvas/components/charts/CanvasChart.svelte
+  - https://github.com/rilldata/rill/blob/main/web-common/src/features/canvas/components/kpi/KPI.svelte
+  - https://github.com/rilldata/rill/blob/main/web-common/src/features/templates/schemas/bigquery.ts
+  - https://github.com/rilldata/rill/blob/main/runtime/metricsview/executor/executor.go
+  - https://github.com/rilldata/rill/blob/main/admin/server/projects.go
+  - https://github.com/rilldata/rill/blob/main/web-admin/src/features/projects/RedeployProjectCTA.svelte
+  - https://github.com/rilldata/rill/pull/10165

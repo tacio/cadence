@@ -1,0 +1,30 @@
+tool: dbt Charts
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Vendor app of unknown total size, so counted as heavy. The open source part is light: charts arrive as server-drawn SVG, the main browser scripts and controls CSS are about 160 KB gzipped, and the upright web fonts about 340 KB if all load. The access control page says public boards query the warehouse when a visitor picks a filter value nobody has asked for yet, and that values with a saved render cost nothing; query results are cached for 24h by default. No Python or WebAssembly runtime was found in the page scripts."}
+  filter_response: {class: 3, shows_progress: true, note: "A new filter value makes the server render again and query BigQuery; a value with a saved render does not. Result cache is on by default (24h in default_config.yml). variables.js puts a spinner on the charts that depend on the variable, and has a hook for a host to re-render in place. Heavy filter traffic from one anonymous address on one board is paused briefly: the saved render or a notice shows."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, note: "All supplied by the tool or its hosted platform. Refresh counts through the cache timeout (cache ttl, default 24h, can be set per source, board or query), not through a confirmed scheduler."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Same hosted platform and evidence as the portfolio case; total page weight unknown."}
+  filter_response: {class: 3, shows_progress: true, note: "Same as the portfolio case, except that signed-in visitors are never paused."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 1, note: "Sign-in, roles and per-board access are configured on the platform. SSO/SAML and SCIM need the quote-priced Enterprise plan. Row-level security was not found in the first round; it is scored under permissions."}
+drawbacks:
+  - "Issue title only, closed: 0.11.1 dct serve ran a check on every request, warm board loads about 2x slower than 0.10.0 (https://github.com/dbt-labs/dbt-charts/issues/88). Local server, not the platform."
+  - "Issue title only, closed: dct serve kept in-memory DuckDB open, about 300 threads per page load until the OS limit (https://github.com/dbt-labs/dbt-charts/issues/186). Local server."
+  - "Issue title only, closed: a long query blocked the dct serve event loop and Ctrl-C (https://github.com/dbt-labs/dbt-charts/issues/61). Local server."
+  - "Under plain dct serve, a filter change reloads the full page (variables.js). The hosted platform is not plain dct serve."
+unverified:
+  - "The platform's own refresh page (https://docs.dbtcharts.com/cloud/refresh/) was found but NOT read, because the WebFetch limit was used up. Whether the platform has a scheduler, and what a visitor sees when a cached result expires, is unknown. It should be checked before relying on scheduled_refresh or queries_warehouse."
+  - "That the platform uses the open source 24h cache default, its spinner and in-place re-render is inferred from the open source code; the platform's source is not public."
+  - "queries_warehouse false: inferred from saved renders and the default cache. A first visit with no saved render or after expiry may query BigQuery."
+  - "cold_start false: inferred, not documented. No page read mentions sleep or cold starts, and the first-round file records a public link without limits. By the strict less-favorable reading of an unknown it would be true, for both cases."
+  - "heavy_page true: platform page weight is unknown, so the less favorable value is used. The platform was not opened or measured."
+sources:
+  - https://docs.dbtcharts.com/cloud/access-control/
+  - https://dbtcharts.com/blog/public-dashboards-in-dbt-charts/
+  - https://docs.dbtcharts.com/llms.txt
+  - https://github.com/dbt-labs/dbt-charts/blob/main/src/dbt_charts/core/defaults/default_config.yml
+  - https://github.com/dbt-labs/dbt-charts/blob/main/src/dbt_charts/core/render/templates/scripts/variables.js
+  - https://github.com/dbt-labs/dbt-charts/tree/main/src/dbt_charts/core/render/fonts
+  - https://github.com/dbt-labs/dbt-charts/blob/main/CHANGELOG.md

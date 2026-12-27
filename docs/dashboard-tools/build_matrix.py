@@ -1,12 +1,13 @@
 """Turn facts and scores into the decision matrix.
 
-Reads rubric inputs only: facts/*.yml, scores/*.yml, repo_metrics.csv, weights.csv, adjustments.csv.
+Reads facts/*.yml, speed/facts/*.yml, scores/*.yml, speed/bench/*/result*.json, repo_metrics.csv, weights.csv, adjustments.csv.
 Writes matrix.csv, sensitivity.csv and the generated tables in README.md. Needs PyYAML.
 
     python docs/dashboard-tools/build_matrix.py
 """
 import copy
 import csv
+import json
 import random
 import re
 from datetime import date
@@ -68,20 +69,37 @@ def maturity(slug, facts, repo):
     return round((at_least(age, (8, 5, 3, 1)) + activity + adoption) / 3, 2)
 
 
+def first_load(f):
+    return max(1, 5 - f["heavy_page"] - f["queries_warehouse"] - f["cold_start"] - 2 * f["browser_runtime"])
+
+
+def filter_response(f):
+    silent = f["class"] < 5 and not f["shows_progress"]
+    return max(1, f["class"] - silent)
+
+
+def ready_made(parts):
+    values = [v for k, v in parts.items() if k != "note"]
+    return sum(values) / len(values)
+
+
 def measured(slug, facts, repo, case):
     edition = facts[f"{case}_case"]
-    portfolio = facts["portfolio_case"]
+    speed = facts["speed"][f"{case}_case"]
     price_steps = (0, 10, 50, 300) if case == "portfolio" else (100, 500, 1200, 3000)
     agent = facts["agent_support"]
     return {
         "charts": at_least(sum(v["built_in"] is True for v in facts["visuals"].values()), (5, 4, 3, 2)),
         "price": at_most(edition["usd_per_month"], price_steps),
-        "services": max(1, 5 - portfolio["services_to_run"]),
+        "services": max(1, 5 - speed["services"]),
+        "first_load": first_load(speed["first_load"]),
+        "filter_response": filter_response(speed["filter_response"]),
+        "build_effort": round(1 + 4 * ready_made(speed["parts"]), 2),
         "permissions": 1 + sum(edition["permissions"][p] for p in POINTS),
         "agent_support": {3: 5, 2: 4, 1: 3, 0: 1}[
             sum(agent[k] is True for k in ("mcp_server", "agent_skill", "llm_docs"))],
         "maturity": maturity(slug, facts, repo),
-        "public_link": {"yes_no_limits": 5, "yes_with_limits": 4, "no": 1}[portfolio["public_link"]],
+        "public_link": {"yes_no_limits": 5, "yes_with_limits": 4, "no": 1}[facts["portfolio_case"]["public_link"]],
     }
 
 
@@ -119,9 +137,14 @@ def main():
     weights = {c: {r["criterion"]: float(r[c]) for r in weight_rows} for c in CASES}
     judged_ids = [r["criterion"] for r in weight_rows if r["type"] == "judged"]
     for case in CASES:
-        assert sum(weights[case].values()) == 100
+        assert abs(sum(weights[case].values()) - 100) < 1e-9
 
     raw = {s: yaml.safe_load((HERE / f"facts/{s}.yml").read_text()) for s in tools}
+    for slug in tools:
+        raw[slug]["speed"] = yaml.safe_load((HERE / f"speed/facts/{slug}.yml").read_text())
+        for case, count in (("portfolio", 5), ("company", 7)):
+            parts = raw[slug]["speed"][f"{case}_case"]["parts"]
+            assert len([k for k in parts if k != "note"]) == count, (slug, case)
     for a in rows("adjustments.csv"):
         set_field(raw[a["slug"]], a["field"], a["used"] if a["field"] == "first_public_release" or
                   a["used"] == "no" else parse(a["used"]))
@@ -206,6 +229,16 @@ def main():
           money(raw[s]["company_case"]["usd_per_month"])] +
          [mark[raw[s]["company_case"]["permissions"][p]] for p in POINTS]
          for s in sorted(tables["company"], key=lambda s: -tables["company"][s]["permissions"])])
+
+    bench = []
+    for file in (HERE / "speed/bench").glob("*/result*.json"):
+        row = tables["portfolio"][file.parent.name]
+        r = json.loads(file.read_text())
+        bench.append([r["tool"], f"{r['page_mb']} MB", f"{r['first_chart_s']} s", f"**{r['filter_s']} s**",
+                      f"{row['first_load']:g}", f"{row['filter_response']:g}"])
+    blocks["bench"] = markdown(
+        ["Page", "Size", "First chart", "After a filter change", "First load score", "Filter score"],
+        sorted(bench, key=lambda b: float(b[3].strip("* s"))))
 
     readme = HERE / "README.md"
     if readme.exists():

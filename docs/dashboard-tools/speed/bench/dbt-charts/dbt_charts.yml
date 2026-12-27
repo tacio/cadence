@@ -1,0 +1,8 @@
+sources:
+  warehouse:
+    type: postgres
+    host: localhost
+    port: 5439
+    dbname: postgres
+    user: postgres
+    password: "{{ env_var('BENCH_PASSWORD') }}"
