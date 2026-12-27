@@ -1,0 +1,65 @@
+tool: Recharts
+portfolio_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Static page. Gzipped (level 9) from the npm packages: the complete Recharts 3.11.3 browser bundle (umd/Recharts.js) is 182 KB (688 KB raw), and it expects React from outside; react-dom 19.3.1 client is 111 KB and react 5 KB, both before minifying. Together about 300 KB plus page code and small JSON files, far below 2 MB. The package supports tree-shaking, and the project puts the smallest chart at 85 to 97 KB gzipped. Data is JSON written by CI, so no visit queries BigQuery."
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: "The month filter is React state written by the owner; it filters JSON already in the browser and passes new rows to the charts, which redraw as SVG with no request. Line and Bar animate changes by default. Recharts has no loading indicator, but there is no server or query wait to signal."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "Stack values from build-your-own-stack.md. Charts are half: 3 of the 5 needed visuals are built in (lines, stacked columns with negatives, histogram); the KPI tile and the cohort triangle are owner-written HTML or custom shapes."
+company_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: true
+    browser_runtime: false
+    note: "Same browser code, about 300 KB gzipped for full Recharts plus React. The stack's server keeps query results in memory, so a cache sits in front of BigQuery; the first visit after a start or cache expiry still waits for a query. Cold start depends on the container host and its settings, not on Recharts."
+  filter_response:
+    class: 4
+    shows_progress: false
+    note: "Each filter change is one request to the owner's server, which answers from memory; React then redraws the charts that get new data. Recharts has no loading, skeleton or spinner component, so a progress sign exists only if the owner writes it."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    sign_in: 0.5
+    permissions: 0
+    note: "Stack values from build-your-own-stack.md; the chart part is half for the same reason as in the portfolio case."
+drawbacks:
+  - "The project's own contributor notes say Recharts is often one of the largest parts of an app's JavaScript and that users have asked for smaller bundles for years (https://github.com/recharts/recharts/blob/main/AGENTS.md, https://github.com/recharts/recharts/issues/2174)."
+  - "Bar charts with large datasets were reported slower in 3.0 than in 2.x, traced to bars re-rendering on hover; closed, with a maintainer saying the fix was released in 3.2 (https://github.com/recharts/recharts/issues/6267)."
+  - "Lag and re-rendering on hover reported after moving from 2.15.3 to 3.4.1; closed with the 3.5 release, fix not confirmed by the reporter, no measurements given (https://github.com/recharts/recharts/issues/6624)."
+  - "A request to downsample large datasets has been open since 2018 (https://github.com/recharts/recharts/issues/1356)."
+  - "The performance guide says common use needs no tuning, but large datasets need stable references, isolated components, and aggregation or sampling; it questions drawing 50,000 points (https://github.com/recharts/recharts/blob/main/www/src/components/GuideView/Performance/index.tsx). This dashboard's summary tables are far smaller."
+unverified:
+  - "Total page weight is a sum of package files, not a measured page. Owner code, fonts and JSON size are not included."
+  - "Portfolio shows_progress is true by inference: filtering is local, so there is no wait to signal. Recharts itself supplies no loading sign; if one is required literally, the value is false."
+  - "Company cold_start is unknown because the stack names no host or minimum instance count; the less favorable value is used. A container kept running all the time would make it false."
+  - "Company shows_progress depends on the owner's code; the less favorable value is used."
+  - "The speed of a filter change was not measured."
+sources:
+  - https://registry.npmjs.org/recharts
+  - https://registry.npmjs.org/react
+  - https://registry.npmjs.org/react-dom
+  - https://github.com/recharts/recharts/blob/main/AGENTS.md
+  - https://github.com/recharts/recharts/blob/main/www/src/components/GuideView/Performance/index.tsx
+  - https://github.com/recharts/recharts/blob/main/src/cartesian/Line.tsx
+  - https://github.com/recharts/recharts/blob/main/src/cartesian/Bar.tsx
+  - https://github.com/recharts/recharts/issues/1356
+  - https://github.com/recharts/recharts/issues/2174
+  - https://github.com/recharts/recharts/issues/6267
+  - https://github.com/recharts/recharts/issues/6624

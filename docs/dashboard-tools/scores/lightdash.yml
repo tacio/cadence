@@ -1,0 +1,12 @@
+tool: Lightdash
+scores:
+  interactivity: {score: 5, confidence: medium, reason: "Visitors get chart tooltips and dashboard filters that apply across tiles, plus date zoom and cross-filtering, once the owner enables them in the embed token."}
+  text_in_git: {score: 4, confidence: high, reason: "Charts and dashboards are one short YAML file each (examples run 63 to 90 lines) and git can be the source of truth, but by default the app database holds the content and embed settings stay outside the files."}
+  dbt_integration: {score: 5, confidence: high, reason: "It builds tables, metrics and dimensions from the dbt models and their YAML metadata, and a CLI command generates the exposures that put charts and dashboards in lineage, although that file must be regenerated."}
+  ci_checks: {score: 4, confidence: high, reason: "The documented lint and validate commands exit non-zero on errors and have a GitHub Actions example, but validate needs a running instance and misses SQL that fails at run time."}
+  agent_loop: {score: 4, confidence: medium, reason: "The Linux CLI covers lint with file and line errors, validate, upload and preview URLs, but it needs a running instance and no command that saves a dashboard image was found."}
+  default_look: {score: 3, confidence: medium, reason: "The two-tile image is clean, with rounded cards, clear titles and light gridlines, but the single-blue bars and loose padding look generic, and no full dashboard was seen."}
+  design_control: {score: 3, confidence: medium, reason: "Palettes, per-chart options, Vega-Lite and markdown tiles work within a fixed tile grid, and iframe embeds allow only theme and background overrides, with no font change."}
+  recognition: {score: 3, confidence: low, reason: "Trade press covered its 2024 funding round and it is built around dbt, which suggests it is known in the field, but no job posting count was made."}
+fact_problems:
+  - "public_link is recorded as yes_no_limits, but the note says links made in the settings page stop working after at most 1 year and must be replaced, which a visitor holding an old link would notice; yes with limits may fit the rubric better."

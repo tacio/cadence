@@ -1,0 +1,80 @@
+tool: Plotly Dash
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "No connector object; the app's Python code uses google-cloud-bigquery and .to_dataframe(). Plotly documents this library and service-account pattern for BigQuery in Plotly Studio.", source: "https://plotly.com/data-sources/connect-google-bigquery-to-plotly-studio/"}
+what_it_is: "A Python framework for web apps whose charts are Plotly.js figures and whose interactions are Python callbacks. Plotly also sells hosting: Plotly Cloud (managed) and Dash Enterprise (self-hosted on Kubernetes)."
+license: "MIT (Dash). Plotly Cloud and Dash Enterprise are proprietary services."
+first_public_release: "2017-06"
+latest_release: {version: "4.5.2", date: "2026-11-27", source: "https://pypi.org/pypi/dash/json"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "go.Indicator with mode 'number+delta' and a delta reference value (plotly.py doc/python/indicator.md)."}
+  multi_line: {built_in: true, note: "px.line with color= draws one line per series (line-charts.md)."}
+  stacked_with_negative: {built_in: true, note: "Bar chart with barmode='relative' stacks negative values below the axis (bar-charts.md)."}
+  cohort_table_with_values: {built_in: true, note: "px.imshow(z, text_auto=...) prints the value in each colored heatmap cell; no cohort-specific chart, the author pivots the data (heatmaps.md)."}
+  ordered_histogram_28: {built_in: true, note: "px.bar on pre-aggregated rows or px.histogram; category_orders sets the bar order (histograms.md)."}
+portfolio_case:
+  edition: "Plotly Cloud Free, managed hosting, Starter size in 'Automatically sleep' mode"
+  usd_per_month: 0
+  price_note: "Free: $0, no credit card, 1 creator seat, up to 10 apps, Plotly-branded apps. The compute page says Starter is free in Automatically sleep mode, including while serving requests. Always awake Starter uses at most 7 credits a month; Pro is $7 a month per creator and includes 7 credits. BigQuery query cost is separate."
+  services_to_run: 0
+  services_note: "Plotly runs the app server. Self-hosting the open-source app elsewhere would mean running 1 Python web service."
+  public_link: yes_with_limits
+  public_link_note: "'Anyone with the link' can be set to 'Can view'. A sleeping app stops after 15 minutes of inactivity and the next request waits 10 to 30 seconds. Pro at $7 a month covers one always-awake Starter app, which removes the sleep."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Public and private: sharing is set per app; Free lists 3 private viewers. Cloud shares with the whole team or named people, not groups, and does not expose the signed-in user to app code. The three half points assume the owner writes sign-in and checks with Plotly's open-source dash-auth (basic auth or OIDC, with group-based permissions) and maintains the user list or identity provider."
+company_case:
+  edition: "Dash Enterprise 6, self-hosted on the company's Kubernetes cluster"
+  usd_per_month: 4166.67
+  price_note: "AWS Marketplace lists $50,000 for a 12-month contract: 50,000 / 12 = $4,166.67 a month. The listing says the final cost is custom-quoted. It is priced by host (cluster node), not by user, and AWS infrastructure is extra. plotly.com/pricing has no Dash Enterprise price. Cheaper option with fewer points: Plotly Cloud Pro, 5 creators x $7 = $35 a month plus compute credits, but it lists 25 private viewers, below the 50 needed. Plotly Cloud Enterprise is quote only."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 0.5, per_user_filters: 0.5, note: "All on Dash Enterprise. Each app is Restricted, Authenticated or Unauthenticated (an administrator can disable the last). Restricted apps take individual users and groups, including identity-provider groups. Row-level and per-user content are half points: sign-in is provided, but the owner writes the check in callbacks from dash_enterprise_auth.get_user_data(), which returns the user's groups. Plotly Cloud does not expose user identity to app code."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP: Dash 4.3.0 (2026-06) added an MCP server built into the app, off by default (enable_mcp), exposing layout, pages and callbacks as tools. Search results also list a Dash Docs MCP server and a Plotly Cloud MCP server from Plotly. Skill: 'plotly app scaffold' (plotly-cloud 0.6.0) writes a dash-app-dev SKILL.md and AGENTS.md for Claude, Cursor, Codex, opencode and oh-my-pi. LLM docs: search lists dash.plotly.com/llms.txt and plotly.com/llms.txt; neither file was opened."
+facts_for_judged_criteria:
+  interactivity: "Plotly figures have hover labels, zoom and pan by default. Dropdowns, sliders and date pickers are components; one Python callback can update several charts, and chart clicks or selections can drive other charts. The author writes each callback. On the Free plan the first visit after sleep waits 10 to 30 seconds."
+  text_in_git: "The app is Python source, with optional CSS in an assets folder and one file per page through Dash Pages. No separate UI-held definition or export step. Plotly Cloud stores the app id in plotly-cloud.toml."
+  dbt_integration: "No dbt integration was found in the Dash repository or by search. The app queries warehouse tables with SQL in Python. It would appear in dbt lineage only through a hand-written exposure."
+  ci_checks: "dash[testing] provides a pytest fixture, dash_duo, that starts the app, drives a headless browser, waits for elements and reads console errors. The author writes the tests. No built-in command that validates every chart and query was found. Plotly documents CI/CD publishing to Cloud with API keys (page not opened)."
+  agent_loop: "Runs from the command line on Linux: edit Python, run the app, test with dash_duo in headless Chrome and save a screenshot, then 'plotly app publish'. Plotly's scaffolded skill describes this loop for coding agents. Needs Chrome and chromedriver; login by OAuth or API key. Figures can also be exported to PNG with Kaleido, which needs Chrome."
+  default_look: "No unstyled default app was seen: the three images are official sample apps with custom CSS. oil-and-gas.png: light gray page, white cards, four number tiles without deltas, a filter panel and a blue bar chart with the Plotly toolbar over the plot area. medical.png: dark navy page, map, tables and a dense strip chart; some row labels overlap or are cut off, and the color-bar labels overlap the map. interactive-report.png: white report page with red accents, striped tables and a line chart; serif chart labels beside sans-serif page text, and truncated hover labels."
+  design_control: "Layout is HTML components plus any CSS; custom React components are possible. Charts take per-element settings for fonts, colors, axes and hover text. plotly.py ships named templates (plotly, plotly_white, plotly_dark, simple_white and others) and accepts custom ones. The default template is 'plotly'. Dash Design Kit is listed under the Enterprise plan."
+  recognition: "Open source since 2017; 485 commits in the 90 days to 2026-12-27 on the dev branch, 257 without merges. No source read today measured how often Dash is named in data engineer postings. An app shows Python and web-app code."
+images_seen:
+  - oil-and-gas.png
+  - medical.png
+  - interactive-report.png
+limits_and_drawbacks:
+  - "Sleeping Plotly Cloud apps stop after 15 minutes idle; the next visitor waits 10 to 30 seconds (https://dash.plotly.com/plotly-cloud/compute)."
+  - "If a Cloud team runs out of credits, its published apps stop and must be restarted after credits are added (https://dash.plotly.com/plotly-cloud/compute)."
+  - "Plotly Cloud does not use identity-provider groups or expose the signed-in user to app code; SSO needs its Enterprise plan (https://plotly.com/blog/sso-for-plotly-dash-apps/)."
+  - "Free lists 3 private viewers and Pro 25; more is on the quote-only Enterprise plan (https://plotly.com/pricing/)."
+  - "Dash Enterprise needs a self-hosted Kubernetes cluster and is listed at $50,000 a year before infrastructure (https://aws.amazon.com/marketplace/pp/prodview-udy4kliidmium)."
+  - "Filters, layout, queries and caching are code the author writes and maintains; there is no semantic layer or dbt metadata import in the repository (https://github.com/plotly/dash)."
+unverified:
+  - "GitHub star count of plotly/dash: the GitHub API was blocked and no page with the number was read. It is needed for the adoption score."
+  - "Whether extra private viewers above 25 can be bought on Pro."
+  - "Whether dash-auth sign-in works on Plotly Cloud Free; the portfolio half points depend on it."
+  - "Whether 'Anyone with the link' visitors see no login prompt at all; the share page does not say so."
+  - "The final Dash Enterprise price for 5 authors and 50 viewers, and the minimum number of hosts. The marketplace page read was a copy stored on 2026-12-02."
+  - "Contents of the llms.txt files, the Dash Docs MCP server and the Plotly Cloud MCP server; seen only as search results."
+  - "Share of data engineer job postings that name Dash or Plotly."
+  - "The look of a current Dash 4 app without custom CSS. The sample screenshots are undated and show older Dash styling."
+sources:
+  - https://plotly.com/pricing/
+  - https://dash.plotly.com/plotly-cloud/share
+  - https://dash.plotly.com/plotly-cloud/compute
+  - https://plotly.com/blog/sso-for-plotly-dash-apps/
+  - https://dash.plotly.com/dash-enterprise/privacy
+  - https://plotly.com/data-sources/connect-google-bigquery-to-plotly-studio/
+  - https://aws.amazon.com/marketplace/pp/prodview-udy4kliidmium
+  - https://github.com/plotly/dash
+  - https://github.com/plotly/plotly.py
+  - https://github.com/plotly/dash-auth
+  - https://github.com/plotly/dash-sample-apps
+  - https://pypi.org/pypi/dash/json
+  - https://pypi.org/pypi/plotly-cloud/json

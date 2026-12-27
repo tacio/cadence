@@ -1,0 +1,63 @@
+tool: Grafana
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: true
+    browser_runtime: false
+    note: "Grafana Cloud Free, externally shared dashboard. The Grafana web application loads; its transferred size was not measured (unknown for a vendor app counts as heavy). The UI component library alone, @grafana/ui 13.4.1, is about 0.5 MB gzipped (its ES module files, own code without dependencies); no total for the app was found. Panels query BigQuery live; Grafana's docs say 'By default, data source queries aren't cached'. Cold start is set to the less favorable value: incident reports mention 'inactive free tier instances' (2021) and 'unpaused/unarchived' Cloud instances (2024), but no page states when a free stack pauses or whether a visit wakes it."
+  filter_response:
+    class: 1
+    shows_progress: true
+    note: "Template variables, and queries that use them, are not supported on externally shared dashboards, so a month dropdown does not work. The owner can enable the time range picker; a visitor could choose a month there, and panels would query BigQuery again with no Grafana cache by default (that route alone would be class 2). Panels show a loading bar while a query runs."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 0.5
+    scheduled_refresh: 1
+    hosting: 1
+    note: "Official BigQuery plugin; all 5 visuals built in. Layout is ready-made, but dropdown filters do not work on the public link, only the time range picker, so filters_and_layout is 0.5. Data refreshes by live query when viewed. Hosted by Grafana Labs."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Grafana OSS on a server the company runs, assumed to be always on. Same web application; gzip is on by default (enable_gzip = true in conf/defaults.ini, 13.4.1). Panels query BigQuery on load; Grafana query caching is available only in Enterprise and Cloud."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "A template variable change reruns the queries of the panels that use it, against BigQuery, not the whole page. OSS has no query cache. BigQuery's own result cache can answer an identical repeated query; the plugin source was searched and does not turn it off, but it belongs to the warehouse and is not counted here. If it were counted, the class would be 3. Panels show a loading bar."
+  services: 1
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    sign_in: 1
+    permissions: 1
+    note: "Template variables, grid layout, Google and other sign-in methods, and folder and dashboard permissions are configured in OSS. Row-level rules come from BigQuery through forwarded sign-in, and per-user filters are partly hand-written (see facts/grafana.yml). Hosting is the company's own server or container."
+drawbacks:
+  - "Grafana's docs warn that external sharing 'could result in a large number of queries to the data sources' and point to Enterprise caching or rate limiting (https://grafana.com/docs/grafana-cloud/learn-and-build/visualizations/dashboards/share-dashboards-panels/shared-dashboards.md)"
+  - "Query caching is off by default, and available only in Enterprise and Cloud (https://grafana.com/docs/grafana/v13.4/administration/data-source-management.md)"
+  - "Users have reported a slow first load caused by the app and vendor scripts; titles seen in search only, threads not read, and they may concern old versions (https://community.grafana.com/t/the-first-loading-page-is-slow-app-and-vender-js-taking-long-time/30759, https://github.com/grafana/grafana/issues/21074)"
+unverified:
+  - "Transferred page size: not measured in either case; heavy_page is the less favorable value"
+  - "Cold start on Cloud Free: no documentation found on idle stacks; true is the less favorable value"
+  - "Portfolio filter class: 1 is the less favorable reading, because the time range picker can still work on the public link"
+  - "Portfolio filters_and_layout 0.5 is a reading of a partly working feature; the rubric does not define this case"
+  - "Company cold_start false assumes a server that is always on, not a container that scales to zero"
+  - "That only the affected panels rerun on a variable change: inferred from how variables work, not tested"
+  - "Loading bar: read in the shared panel component's source; not seen running on a public link"
+  - "That public links work with BigQuery: the vendor lists it as unconfirmed"
+sources:
+  - https://grafana.com/docs/grafana-cloud/learn-and-build/visualizations/dashboards/share-dashboards-panels/shared-dashboards.md
+  - https://grafana.com/docs/grafana/v13.4/administration/data-source-management.md
+  - https://status.grafana.com/incidents/pv1f3xkqccnr
+  - https://isdown.app/status/grafana/incidents/327333-new-and-recently-unpaused-unarchived-grafana-cloud-instances-unable-to-start
+  - https://raw.githubusercontent.com/grafana/grafana/v13.4.1/conf/defaults.ini
+  - https://raw.githubusercontent.com/grafana/grafana/v13.4.1/packages/grafana-ui/src/components/PanelChrome/PanelChrome.tsx
+  - https://github.com/grafana/google-bigquery-datasource
+  - https://www.npmjs.com/package/@grafana/ui

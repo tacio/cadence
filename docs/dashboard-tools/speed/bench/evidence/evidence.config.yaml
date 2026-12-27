@@ -1,0 +1,6 @@
+project:
+  name: "bench"
+  evidence: "0.18.0"
+
+pages: ./pages
+

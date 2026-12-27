@@ -1,0 +1,99 @@
+tool: Panel (HoloViz)
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "No connector in Panel itself. App or build code loads results with Google's BigQuery Python client (query to pandas DataFrame via to_dataframe), and Panel, hvPlot and HoloViews take pandas DataFrames. hvPlot also documents Ibis expressions, naming BigQuery as an Ibis backend."
+  source: https://raw.githubusercontent.com/googleapis/google-cloud-python/main/packages/google-cloud-bigquery/docs/usage/pandas.rst
+what_it_is: "An open source Python library for building dashboards and web apps from widgets, plots and layouts, served by a Python (Bokeh/Tornado or ASGI) server or converted to static HTML that runs Python in the browser. It renders charts made with other libraries (hvPlot/HoloViews, Bokeh, Plotly, ECharts, Vega and others)."
+license: "BSD (PyPI metadata), open source"
+first_public_release: "2018-08"
+latest_release: {version: "1.12.0", date: "2026-12-21", source: https://pypi.org/pypi/panel/json}
+visuals:
+  kpi_with_delta: {built_in: true, note: "pn.indicators.Trend shows a value, a signed percent change with an up/down arrow and a small line, bar, step or area plot. value and value_change can be set explicitly, positive and negative colors are options. The plain Number indicator has no change field."}
+  multi_line: {built_in: true, note: "hvPlot line, HoloViews Curve overlays, or a Plotly, ECharts, Vega or Bokeh pane. These chart libraries are separate Python packages, not part of Panel."}
+  stacked_with_negative: {built_in: true, note: "hvPlot bar / HoloViews Bars with stacked=True. The HoloViews Bokeh code keeps separate positive and negative baselines, and its test suite has a mixed positive/negative stacked bar test."}
+  cohort_table_with_values: {built_in: true, note: "Tabulator table with pandas Styler background_gradient (documented in the Tabulator reference), or a HoloViews HeatMap overlaid with Labels to print the values (documented one-line overlay)."}
+  ordered_histogram_28: {built_in: true, note: "hvPlot bar over a pre-aggregated, ordered column; no custom drawing needed."}
+portfolio_case:
+  edition: "Open source Panel, app converted with `panel convert --to pyodide-worker` to static HTML/JS and hosted on GitHub Pages; a scheduled CI job queries BigQuery and packs the summary data into the build"
+  usd_per_month: 0
+  price_note: "The library is free. GitHub Pages is available for public repositories on GitHub Free (soft limit 100 GB bandwidth a month). Alternative: `panel serve` in a container on Cloud Run, which has a monthly free tier, but needs one running service."
+  services_to_run: 0
+  services_note: "Static files only; refresh is a CI job, not a server. The Cloud Run alternative counts as 1 service."
+  public_link: yes_with_limits
+  public_link_note: "No login, no sleeping server, and filters work. The limit is start-up: the browser must download the Python runtime and packages from a CDN before controls respond; the docs say this 'can be very slow depending on your internet connection'. By default a pre-rendered copy of the page is shown while that loads. Data is as fresh as the last build, which can be scheduled. `save(embed=True)` avoids the runtime by pre-computing widget states, by default limited to about 1,000 states and three values per non-discrete widget."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "A static page has no sign-in and all packed data is readable by every visitor. The permission features listed under the company case need the Panel server."
+company_case:
+  edition: "Open source Panel served with `panel serve` on Google Cloud Run (1 vCPU, 2 GiB, one always-on instance) with Panel's built-in OAuth sign-in (Google, Azure Entra ID, Okta, GitHub, GitLab and others)"
+  usd_per_month: 53
+  price_note: "No license or per-user fee, so 5 authors + 50 viewers = 0. Hosting, us-central1 instance-based, 730 h = 2,628,000 s: CPU (2,628,000 - 240,000 free) x 0.000018 = 42.98; memory (5,256,000 - 450,000 free) x 0.000002 = 9.61; total 52.60, rounded to 53. The instance size is the researcher's assumption, not a vendor recommendation; excludes network, logging and BigQuery query costs."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "All in the free library. Sign-in is configuration (--oauth-provider), not owner code. Public and private side by side is a flag: --oauth-guest-endpoints opens named apps while others need login. Which user sees which app needs an owner-written authorize_callback (documented examples). Row-level security and per-user components need owner-written code reading pn.state.user / pn.state.user_info; there is no built-in policy or admin screen for them."
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP: panel-live-server (`pls mcp`), published on the HoloViz blog 2026-06-30, copyright HoloViz team, hosted in the panel-extensions GitHub organization, and offered in the holoviz-skills plugin marketplace; the blog does not use the word official. It renders and screenshots code snippets, not app files. A second server, holoviz-mcp, sits in a maintainer's personal account. Skill: holoviz-skills, linked from the Panel docs and README. Docs for LLMs: llms.txt and Markdown pages, documented in the Panel how-to 'Using Panel with an AI assistant'."
+facts_for_judged_criteria:
+  interactivity: "hvPlot charts show hover tooltips by default. Widgets are connected to charts with pn.bind or Param, in code, and one widget can drive several charts. Linked selections between plots exist in the gallery (penguin crossfilter). In the converted static version the same Python callbacks run in the visitor's browser after the runtime has loaded."
+  text_in_git: "The dashboard is a Python file (or notebook) and is the source of truth; no UI-held state and no export step. Layout, queries and chart options are in the same code. Notebooks are also accepted and are JSON files."
+  dbt_integration: "No mention of dbt was found in the Panel docs and examples, the hvPlot docs or the HoloViz Panel skill. The app reads warehouse tables with a client library. A dbt exposure would be written by hand, without a link from Panel."
+  ci_checks: "The docs give guides for pytest unit and performance tests, load tests and Playwright UI tests of an app; the owner writes the tests. The HoloViz Panel skill ships preflight.py (static lint, exits 1 on findings) and layout_lint.py (headless-browser layout and contrast lint of a running app, exits 1 on findings). No single command that validates an app's queries was found."
+  agent_loop: "Everything runs from the command line: `panel serve app.py --dev` reloads on file change and logs Python tracebacks. The official skill describes a loop of preflight, serve, read logs, layout lint and a Playwright screenshot. The panel-live-server MCP tools include show, evaluate and screenshot (headless Chromium image returned to the agent). `panel.save('x.png')` exports with Playwright or Selenium. The deploy step to static files is `panel convert`."
+  default_look: "Seen in 4 project images. FastListTemplate.png (classic template): flat blue header bar, sidebar with plain sliders, two Bokeh line plots with boxed frames, tick marks and a visible toolbar with the Bokeh logo, on a grey card. model_serving_monitor.png (current pn.ui.Page, Material UI components, with custom accent colors and per-component styling): purple header, sidebar with radio buttons and slider, white rounded cards with shadows, trend tiles with number, colored arrow and sparkline, a gauge; card spacing is uneven and some charts have large blank margins. portfolio_analyzer.png (pn.ui.Page with a set accent color): red header, candlestick chart, donut with a multi-hue palette, table with uppercase headers, wide empty areas. hero-light.png is a README illustration, not a screenshot. No image of the current Page component without any styling was found."
+  design_control: "pn.ui components take per-component `sx` styling and an inherited `theme_config` (palette, typography, shape). CSS stylesheets and CSS variables can be applied to any component, templates can be replaced by custom Jinja2 HTML, and custom JavaScript, React or AnyWidget components can be written. Chart detail depends on the chosen chart library's options."
+  recognition: "Not named in a 2026 analysis of 6,877 data engineer postings, which lists Power BI 14%, Tableau 11%, Looker 9% and no Python dashboard library; the same analysis lists Python at 71%. GitHub stars: 5,857. Commits in the last 90 days on main: 607."
+images_seen:
+  - model_serving_monitor.png
+  - portfolio_analyzer.png
+  - FastListTemplate.png
+  - hero-light.png
+limits_and_drawbacks:
+  - "Converted static apps must download the Python runtime and packages in the visitor's browser, which the docs call potentially very slow. Source: https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/wasm/convert.md"
+  - "Converted apps cannot use relative imports of other scripts, and all libraries must be available for Pyodide or as pure-Python wheels. Source: https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/wasm/convert.md"
+  - "The server version keeps a live Python session per visitor over a WebSocket. On Cloud Run the connection is cut at the request timeout (default 5 minutes, maximum 60), after which the docs describe an unresponsive UI. Source: https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/deployment/gcp.md"
+  - "On Cloud Run an instance with an open WebSocket counts as active and is billed. Source: https://docs.cloud.google.com/run/docs/triggering/websockets"
+  - "Access rules per user or group are Python code the owner writes and maintains. Source: https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/authentication/authorization.md"
+  - "Embedding pre-computed widget states grows combinatorially with the number of widgets and is limited to about 1,000 states by default. Source: https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/export/embedding.md"
+  - "Version 1.12.0, six days old on the research date, lists more than a dozen behaviour changes, such as Perspective grids becoming editable by default. Source: https://raw.githubusercontent.com/holoviz/panel/main/CHANGELOG.md"
+unverified:
+  - "Actual load time of a converted Panel app on GitHub Pages was not measured."
+  - "Whether 1 vCPU and 2 GiB is enough for 50 viewers was not tested; peak concurrency is unknown."
+  - "The Cloud Run price page was a stored copy dated 2026-10-26, so later price changes would not show."
+  - "The free Hugging Face Spaces option is in the Panel docs, but forum titles found in search suggest changed limits for free CPU Spaces; the pricing page was not read, so this option was not used."
+  - "Whether HoloViz calls panel-live-server official is not stated on the pages read."
+  - "The posting analysis is a blog post on dev.to; its method was not checked."
+sources:
+  - https://github.com/holoviz/panel
+  - https://raw.githubusercontent.com/holoviz/panel/main/README.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/CHANGELOG.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/use_llms.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/deployment/gcp.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/authentication/authorization.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/authentication/guest_users.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/authentication/configuration.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/wasm/convert.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/export/embedding.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/export/saving.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/doc/how_to/test/uitests.md
+  - https://raw.githubusercontent.com/holoviz/panel/main/examples/reference/indicators/Trend.ipynb
+  - https://github.com/holoviz/hvplot
+  - https://github.com/holoviz/holoviews
+  - https://github.com/holoviz-dev/holoviz-skills
+  - https://github.com/panel-extensions/panel-live-server
+  - https://blog.holoviz.org/posts/panel_live_server/
+  - https://pypi.org/pypi/panel/json
+  - https://raw.githubusercontent.com/googleapis/google-cloud-python/main/packages/google-cloud-bigquery/docs/usage/pandas.rst
+  - https://cloud.google.com/run/pricing?authuser=5
+  - https://docs.cloud.google.com/run/docs/triggering/websockets
+  - https://raw.githubusercontent.com/github/docs/main/content/pages/getting-started-with-github-pages/github-pages-limits.md
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

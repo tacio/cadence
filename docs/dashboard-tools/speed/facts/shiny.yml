@@ -1,0 +1,64 @@
+tool: Shiny
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: true
+    note: "Shinylive export on a static host. The docs put Pyodide plus Shiny at about 13 MB, with pandas about 13 MB and numpy 7.5 MB on top; the Plotly 7.2.0 wheel in the Shinylive lock file is 9.7 MB and shinywidgets 1.1.0 is 2.9 MB. An app with pandas and Plotly is therefore roughly 45 MB on a first visit; later visits use the browser cache. Data is bundled at build time, so no warehouse query and no server to wake."
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: "The app's Python code runs in the visitor's browser and filters data bundled with the page; no request to a server. Only outputs that depend on the changed input rerun. Shiny shows a spinner on recalculating outputs and a page pulse by default. The filtering is Python in WebAssembly plus a chart redraw, not plain JavaScript."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0.5
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "BigQuery: Google's client library in a build script, own glue code. Charts: Plotly, a separate library, connected through shinywidgets (Shiny itself supplies the value boxes). Filters and layout: ready-made inputs, sidebar, cards and page layouts, but the owner writes the Python that applies each filter to the data. Refresh: a CI schedule the owner adds. Hosting: a static host."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: true
+    browser_runtime: false
+    note: "Connect Cloud Advanced, Python on Posit's server. Shiny's own core files are small (about 0.15 MB gzipped for the main JavaScript, Bootstrap and jQuery), but Plotly charts add plotly's widget bundle (1.5 MB compressed, 5.0 MB raw) and the shinywidgets library (about 0.9 MB compressed for its main file), so about 2.5 MB. The idle timeout of a worker process is 5 seconds by default and 60 seconds at most, so a visit after a quiet period starts Python again; the documented pattern reads the data at start, so that visit also waits for the BigQuery query. Visits to a running worker skip both."
+  filter_response:
+    class: 4
+    shows_progress: true
+    note: "The documented pattern reads the tables into server memory once at start and filters them there with a reactive calculation; only outputs that depend on the changed input rerun, and results return over a WebSocket. Spinners and a page pulse are on by default. If the owner instead queries BigQuery inside a reactive function, each change queries the warehouse, as Shiny adds no result cache of its own."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0.5
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 0.5
+    note: "First three parts as in the portfolio case. Refresh: paid Connect Cloud plans can republish content on a schedule (hourly, daily, weekly, monthly). Hosting and sign-in come from Connect Cloud. Permissions: access per content item and role is configured in Connect Cloud, while row-level rules and per-user components are Python checks the owner writes using the signed-in email."
+drawbacks:
+  - "Shinylive's docs name the large download as a disadvantage: about 13 MB before extra packages (https://shiny.posit.co/py/get-started/shinylive.html)"
+  - "Connect Cloud stops an idle worker process after 5 seconds by default, 60 seconds at most (https://docs.posit.co/connect-cloud/user/manage/content_settings.html)"
+  - "Connect Cloud runs each piece of content on a single instance, with no instance scaling; it can still use several worker processes (https://docs.posit.co/connect-cloud/user/shinyapps-migration.html)"
+  - "In one session, an output waits for slow work elsewhere in the same reactive cycle, even when that work is async; the docs describe extended tasks as the way around it (https://github.com/posit-dev/py-shiny-site/blob/main/docs/nonblocking.qmd)"
+  - "Until a recent fix, busy indicators mostly did not show on Windows servers when a render function blocked (https://github.com/posit-dev/py-shiny/issues/1381)"
+unverified:
+  - "Page sizes are sums of package and file sizes, not a measured page load. The 45 MB total assumes both pandas and Plotly and adds the docs' rounded figures; a data library other than pandas would lower it."
+  - "No measured start-up time was found for a Shinylive page or for a Connect Cloud cold start."
+  - "Cold start on Connect Cloud is inferred from the idle timeout; the docs page does not mention sleeping or a minimum number of running processes. The less favorable value is used."
+  - "The spinner was not seen in a Shinylive page; its presence is inferred because the same Shiny client code runs there."
+  - "Filters and layout is set to 0.5 because the owner writes the filter code; counting the ready-made inputs and layouts alone would give 1."
+  - "Whether the plotly widget bundle is compressed in transfer from Connect Cloud; uncompressed it is 5 MB."
+sources:
+  - https://shiny.posit.co/py/get-started/shinylive.html
+  - https://github.com/posit-dev/py-shiny-site (get-started/shinylive.qmd, docs/reading-data.qmd, docs/nonblocking.qmd, from a clone)
+  - https://github.com/posit-dev/py-shiny (CHANGELOG.md, shiny/www/shared file sizes, bundled skill page on feedback, from a clone)
+  - https://github.com/posit-dev/py-shiny-templates (dashboard, from a clone)
+  - https://github.com/posit-dev/shinylive (shinylive_lock.json, from a clone)
+  - https://pypi.org/pypi/plotly/7.2.0/json (wheel contents)
+  - https://pypi.org/pypi/shinywidgets/json (wheel contents)
+  - https://docs.posit.co/connect-cloud/user/manage/content_settings.html
+  - https://docs.posit.co/connect-cloud/user/shinyapps-migration.html

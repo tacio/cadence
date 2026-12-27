@@ -1,0 +1,7 @@
+{
+  "tool": "dbt Charts, month not seen before",
+  "runs": 5,
+  "page_mb": 0.75,
+  "first_chart_s": 2.22,
+  "filter_s": 3.05
+}

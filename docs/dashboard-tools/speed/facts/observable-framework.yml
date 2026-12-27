@@ -1,0 +1,68 @@
+tool: Observable Framework
+portfolio_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Static pages plus data files written at build time. Libraries load only if a page uses them. Compressed npm bundles: Observable Plot 0.6.19 70 KB, d3 7.9.2 92 KB, Observable Inputs 10 KB; Framework's own client scripts and styles are about 23 KB as compressed source. Estimated total is roughly 0.2 MB plus web fonts and data, well under 2 MB. This assumes JavaScript filtering. SQL blocks load DuckDB-Wasm, which adds about 4 MB compressed (4.2 MB stated by a maintainer for version 1.28.0) and would make the page heavy; the feature is optional and not needed for small summary tables."
+  filter_response:
+    class: 5
+    shows_progress: false
+    note: "An input changes a reactive variable, and only the code blocks that depend on it re-run in the browser, on data already loaded. No server request. A spinner shows before a block's first result; in the source it is not restored on later updates (only after an error), so the old chart stays until the new one replaces it. With small in-memory tables there is normally no request to wait for."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 1
+    filters_and_layout: 0.5
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "BigQuery: a data loader script written by the author with Google's client library; Framework runs it and stores the output. Charts: Observable Plot is available on every page and covers 4 of the 5 visuals; the KPI tile is assembled from documented card styles. Filters and layout: inputs, grid, cards, themes and navigation are supplied, but the author writes the filter logic in JavaScript. Refresh: a documented daily GitHub Actions schedule added by the owner. Hosting: a separate static host."
+company_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: true
+    cold_start: true
+    browser_runtime: false
+    note: "Same page weight as the portfolio case. The edition recorded in the first round adds an owner-written API for per-user rows. Framework supplies no cache for such an API, and the host is not specified, so a warehouse query and a cold start are both assumed. A build that gives every viewer the same data files would have neither, but it could not provide row-level security."
+  filter_response:
+    class: 5
+    shows_progress: false
+    note: "The page fetches the signed-in person's rows once, then the documented reactive inputs filter them in the browser. This depends on the owner's design: if the API is called on every filter change, the class is 4 with an in-memory cache and 2 without a cache. A spinner shows only before the first result."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 1
+    filters_and_layout: 0.5
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    sign_in: 0.5
+    permissions: 0
+    note: "The first five are as in the portfolio case, with an owner-written API as extra glue code. Sign-in: a separate identity-aware proxy. Permissions: Framework has none; row-level and per-user checks are written by the owner. A proxy can restrict whole paths or sites."
+drawbacks:
+  - "DuckDB-Wasm, used by SQL blocks, is a large download: over 18 MB raw and 4.2 MB compressed for version 1.28.0 (closed issue, https://github.com/observablehq/framework/issues/1260)"
+  - "The same issue has a 2025 comment saying the DuckDB file exceeds Cloudflare Pages' 25 MB file limit (https://github.com/observablehq/framework/issues/1260)"
+  - "The loading spinner is not shown again when a block re-runs after its first result, so a slow update such as a runtime fetch has no built-in progress sign (https://github.com/observablehq/framework/blob/main/src/client/main.js)"
+  - "A code block that waits for several promises is held up by the slowest one (https://github.com/observablehq/framework/blob/main/docs/reactivity.md)"
+unverified:
+  - "Nothing was run. The page total is estimated from npm bundles; Framework serves separate module files, so the real transfer will differ. Fonts and data files were not measured."
+  - "shows_progress is false from reading the source, not from watching a page. In the portfolio case an update has no network wait, so a visitor may never notice a missing indicator."
+  - "Company queries_warehouse and cold_start: unknown, set to the less favorable value. An API with an in-memory cache on an always-on server would make both false."
+  - "Company filter class 5 assumes per-user rows are loaded once and filtered in the browser. This is not the less favorable value; the alternatives are 4 or 2, as noted."
+  - "Charts are counted as 1 although the KPI tile is not a ready component; a stricter reading would give 0.5."
+  - "The compressed size of DuckDB-Wasm 1.29.0, the version Framework uses, was not measured; the 4.2 MB figure is for 1.28.0."
+  - "Issue search was partial. Issue titles found but not read: 860 (open, an option to disable the loading spinner), 1299 (closed, loading indicator may get stuck in Safari)."
+sources:
+  - https://github.com/observablehq/framework/blob/main/src/client/main.js
+  - https://github.com/observablehq/framework/blob/main/src/client/stdlib/recommendedLibraries.js
+  - https://github.com/observablehq/framework/blob/main/src/libraries.ts
+  - https://github.com/observablehq/framework/blob/main/docs/reactivity.md
+  - https://github.com/observablehq/framework/blob/main/docs/data-loaders.md
+  - https://github.com/observablehq/framework/blob/main/docs/deploying.md
+  - https://github.com/observablehq/framework/blob/main/docs/what-is-framework.md
+  - https://github.com/observablehq/framework/blob/main/docs/markdown.md
+  - https://github.com/observablehq/framework/blob/main/docs/lib/duckdb.md
+  - https://github.com/observablehq/framework/issues/1260
+  - https://registry.npmjs.org/@observablehq/plot/-/plot-0.6.19.tgz
+  - https://registry.npmjs.org/d3/-/d3-7.9.2.tgz
+  - https://registry.npmjs.org/@observablehq/inputs/-/inputs-1.0.1.tgz

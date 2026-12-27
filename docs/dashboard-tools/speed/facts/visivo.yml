@@ -1,0 +1,65 @@
+tool: Visivo
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Static files, no server. Sizes measured in the PyPI wheel 2.3.6, viewers/dist, each file compressed with gzip: main JS 7.1 MB raw / 2.1 MB gzip; DuckDB-WASM engine 35.9 MB raw / 8.1 MB gzip; its worker 0.77 MB raw / 0.19 MB gzip; main CSS 0.12 MB raw / 0.02 MB gzip. About 10.4 MB gzip on a first visit, before data and the DuckDB parquet extension, which is fetched from extensions.duckdb.org. A host that does not compress .wasm sends the full 35.9 MB; `visivo dist --duckdb-from-cdn` exists for that case. browser_runtime is false because DuckDB-WASM is a SQL engine, not a language runtime as the rubric words it, but charts show a loading indicator until this engine has downloaded and run. Rows load their data as they become visible."
+  filter_response:
+    class: 5
+    shows_progress: false
+    note: "An input change reruns the client-side SQL in DuckDB-WASM over parquet tables already loaded in the browser; no warehouse query. The viewer also requests the insight metadata JSON again and reruns the insights of all visible rows, not only the affected ones. In Chart.jsx the loading indicator appears only while a chart has no data, so on a filter change the old chart stays until the new result arrives, with no sign of work found in the code."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "Built-in BigQuery source, Plotly charts, inputs and row layout. Refresh is a CI schedule the owner adds (`visivo run`, `visivo dist`, upload). Hosting is a separate static host."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Same static bundle as the portfolio case: about 10.4 MB gzip on a first visit, of which 8.1 MB is the DuckDB-WASM engine. Same reading of browser_runtime."
+  filter_response:
+    class: 5
+    shows_progress: false
+    note: "Same viewer and behavior as the portfolio case."
+  services: 1
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    sign_in: 0.5
+    permissions: 0.5
+    note: "Edition is the open source CLI with one bundle per audience behind the company's own access-controlled host or proxy. That host or proxy counts as the 1 service and supplies sign-in and per-bundle access; the bundle itself has neither. Visivo Cloud, a different edition, hosts dashboards with sign-in and account roles."
+drawbacks:
+  - "The option `--duckdb-from-cdn` is documented in the code for hosts that cannot serve the 34 MB .wasm file compressed. Source: https://github.com/visivo-io/visivo/blob/main/visivo/commands/options.py"
+  - "Every dashboard also downloads the DuckDB parquet extension from extensions.duckdb.org; if it is blocked, charts draw without data. Source: https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/static-distribution.md"
+  - "The multi-threaded DuckDB-WASM build is disabled because of parquet extension problems, so browser queries run on the single-threaded build. Source: https://github.com/visivo-io/visivo/blob/main/viewer/src/duckdb/duckdb.js"
+  - "The bundle grows with the rows the run materializes; the docs advise aggregating in the models. Source: https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/static-distribution.md"
+unverified:
+  - "browser_runtime is a reading of the rubric, not a measurement: if a WebAssembly database engine should count like a language runtime, it becomes true in both cases."
+  - "Page weight is inferred from package files and the code; no dashboard was run and no network traffic was measured. The parquet extension's size could not be checked (host blocked here)."
+  - "shows_progress is read from the chart code, not seen in a browser."
+  - "Whether the repeated metadata request on a filter change is served from the browser cache depends on the host."
+  - "Company services is 1 by the less favorable reading; a managed static host with built-in access control would make it 0."
+  - "No user reports of slowness were found: a GitHub issue search for 'slow' and 'performance' returned 0 issues, and one web search found nothing specific to Visivo. This is not evidence that there are none."
+sources:
+  - https://pypi.org/pypi/visivo/json
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/static-distribution.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/ci-cd.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/topics/source-types.md
+  - https://github.com/visivo-io/visivo/blob/main/mkdocs/cloud/hosting-and-sharing.md
+  - https://github.com/visivo-io/visivo/blob/main/visivo/commands/options.py
+  - https://github.com/visivo-io/visivo/blob/main/viewer/src/duckdb/duckdb.js
+  - https://github.com/visivo-io/visivo/blob/main/viewer/src/duckdb/queries.js
+  - https://github.com/visivo-io/visivo/blob/main/viewer/src/hooks/useInsightsData.js
+  - https://github.com/visivo-io/visivo/blob/main/viewer/src/components/items/Chart.jsx
+  - https://github.com/visivo-io/visivo/blob/main/viewer/src/components/project/Dashboard.jsx

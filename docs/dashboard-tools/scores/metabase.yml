@@ -1,0 +1,12 @@
+tool: Metabase
+scores:
+  interactivity: {score: 5, confidence: high, reason: "Public visitors get tooltips that list every series plus dashboard filters connected to many cards, and the only stated loss on public links is automatic drill-through, which is neither a filter nor a tooltip."}
+  text_in_git: {score: 3, confidence: high, reason: "Readable YAML with Git integration exists only as a paid feature and carries entity IDs and grid positions, while the open-source edition keeps content in its application database with only API or CLI JSON payloads to store in git."}
+  dbt_integration: {score: 3, confidence: high, reason: "Metabase itself only reads warehouse tables, but the community dbt-metabase package imports descriptions and relationships from the manifest and writes dashboards back as exposures."}
+  ci_checks: {score: 3, confidence: medium, reason: "The documented lint commands need a paid plan and a running instance, so the open-source portfolio case relies on a self-made script that runs each saved question."}
+  agent_loop: {score: 4, confidence: medium, reason: "The official CLI creates dashboards, checks their cards, runs queries and returns JSON errors on any plan, but it needs a running server and no render-to-image command was found, so looking at the result needs browser automation."}
+  default_look: {score: 4, confidence: medium, reason: "The dashboard image shows consistent type, even spacing, clear section headings and a strong KPI tile, but value labels collide with bars and the line in the combined chart, and the images are from version 62."}
+  design_control: {score: 3, confidence: high, reason: "Per-chart colors, axes, labels and formats sit within a fixed 24-column card grid, and the instance-wide palette, fonts and custom chart plug-ins need a paid plan."}
+  recognition: {score: 3, confidence: medium, reason: "50.6k GitHub stars show it is known in the field, but the cited analysis of 6,877 data engineer postings does not mention it."}
+fact_problems:
+  - "default_look calls the pivot table cell tints pale, but the image also shows fairly saturated red and solid blue cells; this did not change the score."

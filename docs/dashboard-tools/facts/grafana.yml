@@ -1,0 +1,85 @@
+tool: Grafana
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Official Grafana Labs data source plugin grafana-bigquery-datasource, with SQL queries and service account, impersonation, workload identity or forwarded OAuth sign-in", source: "https://grafana.com/docs/plugins/grafana-bigquery-datasource/latest/configure.md"}
+what_it_is: "A dashboard and alerting application that queries external data sources live. It describes itself as a platform for monitoring and observability, and comes as open source (OSS), self-managed Enterprise and hosted Grafana Cloud."
+license: "AGPL-3.0 (open source edition); Enterprise and Cloud are commercial"
+first_public_release: "2014-01"
+latest_release: {version: "13.4.1", date: "2026-12-22", source: "https://raw.githubusercontent.com/grafana/grafana/main/CHANGELOG.md"}
+maturity_facts: {commits_last_90_days: 4152, commits_source: "git log of the default branch since 2026-09-28", github_stars: 78605, stars_source: "GitHub search API, 2026-12-27; star-history.com shows 78.6k"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Stat panel, 'Show percent change' option with color modes. It uses the values the query returns, so the query must return the previous and current period as rows. There is no separate 'compare to previous period' setting in the option list read."}
+  multi_line: {built_in: true, note: "Time series panel"}
+  stacked_with_negative: {built_in: true, note: "Bar chart and time series panels have 'Normal' stacking and a 'Negative Y' transform. The source code (uPlot/utils.ts) stacks negative values in their own direction."}
+  cohort_table_with_values: {built_in: true, note: "Table panel with 'Colored background' cells and color schemes, plus the 'Grouping to matrix' transformation to pivot rows; a SQL pivot also works"}
+  ordered_histogram_28: {built_in: true, note: "Bar chart panel over pre-binned rows in query order; a separate Histogram panel bins raw values"}
+portfolio_case:
+  edition: "Grafana Cloud Free (hosted by Grafana Labs)"
+  usd_per_month: 0
+  price_note: "Free plan is limited to 3 active users a month for visualization. The other $0 license route is self-hosted OSS, which needs a server the owner runs and pays for."
+  services_to_run: 0
+  services_note: "0 on Cloud Free. Self-hosted OSS would be 1 or more (the Grafana server, plus an image renderer service if PNG rendering is wanted)."
+  public_link: yes_with_limits
+  public_link_note: "'Externally shared dashboards' open without login and query live. Template variables, and queries that use them, are not supported, so dropdown filters do not work; the owner can enable the time range picker. Library panels do not work. BigQuery is on the vendor's 'unconfirmed' list of data sources for this feature. It must use a service account key, not forwarded OAuth or workload identity. Alternative on self-hosted OSS only: anonymous access with the Viewer role, which serves normal dashboards; anonymous access is not available in Cloud."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 0.5
+    note: "Same mechanisms as in company_case, for at most 3 active users on Cloud Free. The docs describe folder and team permissions as standard features. See the notes there on row_level and per_user_filters."
+company_case:
+  edition: "Grafana OSS, self-hosted"
+  usd_per_month: 0
+  price_note: "License: 55 users x $0 = $0. Server, database, upgrades and backups are the company's own cost and are not included. Hosted alternative, Grafana Cloud Pro: $19 platform fee + 55 active users x $8 = $19 + $440 = $459 a month (list price, usage of other products extra). Enterprise has a minimum commitment of $25,000 a year, about $2,083 a month. Pro and Enterprise add RBAC and data source permissions, but no further point on this list."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 1, per_user_filters: 0.5, note: "public_and_private: externally shared and private dashboards coexist (OSS). roles_or_groups: folder and dashboard permissions for users, teams and basic roles (OSS); fine-grained RBAC and data source permissions need Enterprise or Cloud. row_level: Grafana has no row rules of its own for SQL sources (its label-based access control covers metrics, logs and traces). With Google sign-in and 'Forward OAuth Identity', each query runs as the signed-in Google user, so row access policies defined in BigQuery decide the rows; this needs every viewer to have BigQuery access. per_user_filters: no show/hide rule for user, team or role exists. Rules test query result, template variable or time range. The user's login and email are available as built-in variables, so an owner can hand-write a query that drives a variable or rule per user; counted as half."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "mcp-grafana (open source) and a hosted Cloud MCP; it can edit dashboards, render images and run BigQuery SQL (SQL tools are off by default). Skills: grafana/skills (includes a dashboarding skill) and the bundle in the gcx CLI. Docs: grafana.com/llms.txt and .md versions of docs pages."
+facts_for_judged_criteria:
+  interactivity: "Panels have tooltips. In signed-in dashboards, template variables act as dropdown filters across panels. On the portfolio's public link, variables are not supported, so visitors get no dropdown filters; a time range picker can be enabled and applies to queries that use the dashboard time range."
+  text_in_git: "Dashboards are JSON or YAML resource files. Git Sync connects a repository to Grafana in both directions with a pull request workflow; Cloud Free allows 1 repository and 20 synced resources. The Foundation SDK builds dashboards from Go, TypeScript, Python, PHP or Java code. The files hold layout, query and panel option settings together."
+  dbt_integration: "No official dbt integration was found in the search. dbt's automatic exposures page names only Tableau. Grafana queries warehouse tables by name; a hand-written dbt exposure is possible. "
+  ci_checks: "Documented commands: 'gcx dev lint run' (offline rules, exits 4 on violations, custom Rego rules), 'gcx resources validate' (needs a live Grafana for server-side validation), and the dashboard-linter GitHub Action. These check definitions; no documented command was found that runs every panel's SQL. 'gcx datasources bigquery query' can run a query on its own. Git Sync can post a dashboard preview image to a pull request on OSS and Enterprise only, with an image renderer and webhooks."
+  agent_loop: "The gcx CLI (generally available, Linux builds, JSON output) can pull, validate, lint and push dashboards, query BigQuery, and save a dashboard or panel as PNG with 'gcx dashboards snapshot'. It needs a running Grafana 13+ or Cloud stack, a token, and the Grafana Image Renderer for the PNG. A Cloud account, token and data source must be set up first; data sources can be provisioned by YAML or Terraform."
+  default_look: "Seen in dashboard_library_2.jpg and dashboard_library_5.jpg (blurred thumbnails from the repository) and dynamic-dashboards.png (a cropped, tilted product image): near-black page, dark gray panels with thin borders in a tight grid, small light titles at top left, multi-colored bars, lines and donuts with legends below, and tiles filled with saturated green, yellow, blue, orange, red and purple gradients holding large white or black numbers. The thumbnails are too blurred to judge type and labels."
+  design_control: "Per-panel options for color, axes, legend, thresholds, units and text size; custom grid, auto grid, rows and tabs; light and dark themes; text panel with HTML or Markdown and a canvas panel; plugins can add panels. The page frame stays Grafana's. Custom branding, including the shared dashboard footer, needs Enterprise."
+  recognition: "Not named in a 2026 analysis of 6,877 data engineer postings that lists Power BI 14%, Tableau 11% and Looker 9%; the same page lists 'Monitoring' at 31% and 'Observability' at 14% as skills. The repository has 78,605 GitHub stars."
+images_seen:
+  - dashboard_library_2.jpg
+  - dashboard_library_5.jpg
+  - dynamic-dashboards.png
+limits_and_drawbacks:
+  - "Public links do not support template variables or library panels (https://grafana.com/docs/grafana-cloud/learn-and-build/visualizations/dashboards/share-dashboards-panels/shared-dashboards.md)"
+  - "The vendor lists BigQuery as unconfirmed for public links (same page)"
+  - "Public links can cause many data source queries; the docs suggest Enterprise caching or rate limiting (same page)"
+  - "By default any user in an organization can query any data source; restricting that needs Enterprise or Cloud (https://github.com/grafana/grafana/blob/main/docs/sources/datasources/_index.md)"
+  - "Forwarded OAuth does not work for public dashboards, alerting or scheduled reports (https://grafana.com/docs/plugins/grafana-bigquery-datasource/latest/configure.md)"
+  - "Show/hide rules cannot test the user, team or role, and work only in the auto grid layout for panels (https://github.com/grafana/grafana/blob/main/docs/sources/visualizations/dashboards/build-dashboards/create-dashboard/_index.md)"
+unverified:
+  - "That public links work with BigQuery in practice; the vendor has not confirmed it and it was not tested"
+  - "Any plan limit on public dashboards in Cloud Free; the pricing page does not mention the feature"
+  - "Whether an idle Cloud Free stack is paused. A status page titled 'Some inactive free tier instances cannot serve traffic' turned up in search but could not be opened"
+  - "Whether Cloud Pro includes some users in the $19 fee; $459 assumes none"
+  - "Whether Google sign-in with forwarded OAuth can be configured on Cloud Free"
+  - "BigQuery row access policies behind forwarded OAuth: inferred from queries running as the signed-in user; Grafana's page does not describe the combination"
+  - "A per-user variable or show/hide rule built from the user's login: inferred from documented parts, no official example read"
+  - "Share of data engineer postings that name Grafana"
+sources:
+  - https://grafana.com/pricing/
+  - https://grafana.com/docs/grafana-cloud/learn-and-build/visualizations/dashboards/share-dashboards-panels/shared-dashboards.md
+  - https://grafana.com/docs/plugins/grafana-bigquery-datasource/latest/configure.md
+  - https://grafana.com/docs/grafana/latest/administration/roles-and-permissions.md
+  - https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/plan-access-management/how-access-controls-work-together.md
+  - https://grafana.com/llms.txt
+  - https://github.com/grafana/grafana/tree/main/docs/sources
+  - https://raw.githubusercontent.com/grafana/grafana/main/CHANGELOG.md
+  - https://raw.githubusercontent.com/grafana/gcx/main/README.md
+  - https://raw.githubusercontent.com/grafana/gcx/main/docs/sources/cli-reference.md
+  - https://raw.githubusercontent.com/grafana/skills/main/README.md
+  - https://raw.githubusercontent.com/grafana/mcp-grafana/main/README.md
+  - https://raw.githubusercontent.com/grafana/dashboard-linter/master/README.md
+  - https://www.star-history.com/grafana/grafana/
+  - https://en.wikipedia.org/wiki/Grafana
+  - https://docs.getdbt.com/docs/collaborate/auto-exposures
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

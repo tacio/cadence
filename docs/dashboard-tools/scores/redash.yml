@@ -1,0 +1,15 @@
+tool: Redash
+scores:
+  interactivity: {score: 4, confidence: high, reason: "Charts and cohort cells have tooltips and dashboard parameters drive several widgets on the public page, but free-text parameters are blocked there and a change re-runs the query unless a result is cached."}
+  text_in_git: {score: 2, confidence: medium, reason: "Dashboards live in Redash's PostgreSQL database with no git sync or dashboard-as-code format, and the only export found is a 2021 example script that covers query SQL but not dashboards."}
+  dbt_integration: {score: 2, confidence: medium, reason: "Redash has no dbt integration and only queries warehouse tables, so the only link to lineage is an exposure written by hand on the dbt side."}
+  ci_checks: {score: 2, confidence: medium, reason: "There is no validation command, and a self-made REST script would need a running instance and would check dashboards stored there, not files in the pull request."}
+  agent_loop: {score: 3, confidence: medium, reason: "An agent can create queries, charts and dashboards through the REST API, but the endpoint docs are incomplete, a running instance is needed and there is no built-in way to render the result."}
+  default_look: {score: 3, confidence: high, reason: "White cards on pale gray with plain tables look clean but generic, and slanted axis labels, doubled widget titles and a donut with repeating saturated colors keep it from looking designed."}
+  design_control: {score: 3, confidence: medium, reason: "A resizable widget grid and detailed per-chart options work within a fixed frame, with no theme or custom CSS setting found and custom Plotly code off by default."}
+  recognition: {score: 3, confidence: medium, reason: "28.9k GitHub stars show it is known in the field, but the cited analysis of 6,877 data engineer postings does not mention it."}
+fact_problems:
+  - "visuals.kpi_with_delta is marked built_in: true, but its note says the size of the change is not printed and needs its own query column; the rubric asks for a KPI tile with change against a previous period."
+  - "portfolio_case.public_link is yes_no_limits, but the note says free-text parameters do not work for visitors; the rubric counts filters that do not work as a limit, although this dashboard could avoid that parameter type."
+  - "permissions.roles_or_groups is 1, but the note says access is per data source, and opening a dashboard by id applies no group check and still returns its title and text boxes; the rubric asks whether groups decide who sees which dashboard."
+  - "permissions.per_user_filters is 1 only because widgets on unreachable data sources show a restricted placeholder; the note says no per-user filters or fields were found, so a full point is generous."

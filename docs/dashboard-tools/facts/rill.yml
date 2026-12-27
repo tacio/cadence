@@ -1,0 +1,102 @@
+tool: Rill
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Official BigQuery connector in two modes: live connector (dashboards query BigQuery tables directly, optional max_bytes_billed cap) or ingestion into Rill's DuckDB/ClickHouse engine. Rill Cloud needs a service account JSON."
+  source: https://docs.rilldata.com/developers/build/connectors/olap/bigquery
+what_it_is: "A BI-as-code tool: connectors, models, metrics views and dashboards are YAML and SQL files. Rill Developer is a local app and CLI; Rill Cloud is the vendor's hosted service for sharing dashboards."
+license: "Apache-2.0 (repository, including Rill Developer); Rill Cloud is a paid hosted service"
+first_public_release: "2022-05"
+latest_release: {version: "0.93.7", date: "2026-12-13", source: "https://github.com/rilldata/rill/tree/v0.93.7"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Canvas kpi_grid shows the value plus previous value, delta and percent_change against a comparison period, with a sparkline. Seen in canvas-dashboard.png."}
+  multi_line: {built_in: true, note: "Canvas line_chart with color set to a dimension, or several measures. Seen in custom-viz-overview.png."}
+  stacked_with_negative: {built_in: true, note: "Canvas stacked_bar takes several measures or a color dimension. It compiles to Vega-Lite bars with zero-based stacking, which places negative values below the zero line. The docs have no example with a negative series; this comes from reading the source code, not from a rendered chart."}
+  cohort_table_with_values: {built_in: true, note: "Pivot tables on canvas have conditional formatting, including a heatmap mode per measure (release 0.89). The custom viz Heatmap has showValueLabels, which prints the value in each cell. No official cohort example was found."}
+  ordered_histogram_28: {built_in: true, note: "bar_chart over a bucket dimension, with x limit and x sort (by axis or an explicit list), draws pre-aggregated buckets. A Histogram custom viz with binCount 5 to 50 also exists, but needs one row per observation."}
+portfolio_case:
+  edition: "Rill Cloud Starter, 1 seat, project deployed as public (vendor hosted)"
+  usd_per_month: 236
+  price_note: "1 seat x $20 = $20, plus 2 compute units (the default for a new project, also the pricing calculator's default) x 720 h x $0.15 = $216; total $236. A live BigQuery project is counted the same way as an imported one: in the source code each running deployment records slots x elapsed seconds for billing, whatever the connector and whether or not anyone visits. The lowest setting is 1 unit, which gives $20 + $108 = $128; that size was not tested. No separate platform fee or minimum spend is listed. Importing the small tables would add storage at $0.10 per GB a month, so cents. Branch or cloud-editing deployments add their own units while running. A one-time $250 usage credit is not deducted. BigQuery query costs are extra. Rill Developer itself is free, but it is a local app and not the vendor's way to publish."
+  services_to_run: 0
+  services_note: "Rill Cloud hosts the dashboard and redeploys on push to the connected GitHub branch. BigQuery is the existing warehouse."
+  public_link: yes_no_limits
+  public_link_note: "`rill project edit --public` (also on deploy) makes a project's dashboards readable without login. In the source code, public projects get no production time-to-live, while private ones get 14 days of inactivity before hibernation. Separately, a public URL can be created per explore or canvas dashboard, with optional expiry and password; there the creator's preset filters are locked and hidden from the visitor."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 0
+    per_user_filters: 1
+    note: "Public or private is set per project, and single dashboards of a private project can get a public URL. Roles, user groups and dashboard `access` rules are documented without a plan limit. The pricing page lists row-level security under Growth, not Starter. Canvas `if` conditions hide components by user attribute."
+company_case:
+  edition: "Rill Cloud Growth, 55 seats"
+  usd_per_month: 1938
+  price_note: "55 seats x $30 = $1,650, plus 2 compute units x 720 h x $0.20 = $288; total $1,938. The lowest setting, 1 unit, gives $1,794; each extra always-on unit adds $144. Viewers need paid seats: no viewer price is listed, and the billing job in the source code reports every organization member as a seat, with no exception for viewers or guests. Starter stops at 20 seats, Growth at 100. Growth also sells embedded analytics at $500 a month for up to 100 active embedded seats, but that needs the company's own app to host the dashboards and handle sign-in, so it is not used here. BigQuery query costs are extra."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "Growth lists row-level security. Policies live in metrics view and dashboard YAML: `access`, `row_filter`, and `include`/`exclude` for dimensions and measures, using email, domain, groups or custom attributes. Google and Microsoft SSO are on Starter and Growth; Okta, SAML and custom IdP need Enterprise (quote)."
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP server on Rill Cloud (query metrics views) and a local one in Rill Developer (resource status, schemas, SQL, file read and write). `rill init --agent` writes 10 skills for Claude Code, Cursor and AGENTS.md agents. The docs site build generates llms.txt and llms-full.txt (seen in the docs source, not fetched live)."
+facts_for_judged_criteria:
+  interactivity: "Canvas and explore dashboards have a filter bar (time range, comparison period, time grain, dimension filters) that applies to all widgets, hover tooltips, and click-to-filter on leaderboards, tables and pivots. Explore dashboards let a visitor change measures and dimensions and build a pivot. On a public project visitors use these without login. On a public URL the preset filters cannot be changed. In live mode each interaction can send a BigQuery query unless caching is turned on."
+  text_in_git: "Connectors, models, metrics views, canvases, explores, components and themes are YAML or SQL files in the project folder, and these files are the source of truth. The visual editor writes to the same files. A push to the connected GitHub branch redeploys the project. A project connects to one GitHub repository."
+  dbt_integration: "No dbt adapter or ref() support is documented; a metrics view names a BigQuery table directly. `rill semantic import ossie` (preview) generates metrics views from the Ossie semantic model document that dbt 1.12 writes on `dbt parse`; this covers semantic models and metrics, not plain dbt models. No documentation on dbt exposures or lineage was found, so an exposure would be written by hand."
+  ci_checks: "`rill validate` parses the project and reconciles its resources without the UI, with JSON output. The source code returns an error when there is any parse or reconcile error, or a timeout. Metrics views are checked against the database, so CI needs BigQuery credentials. Canvas references to unknown fields or params are reported as errors. The docs show no ready-made GitHub Actions workflow for it."
+  agent_loop: "An agent can edit the files, run `rill validate`, and read errors with file path and line, or use the local MCP server for status, queries and file edits. `rill start` serves the dashboard on localhost and `rill deploy` publishes it. No documented CLI command renders a dashboard to an image was found; PNG and PDF export are in the web UI, so a screenshot needs a separate headless browser."
+  default_look: "canvas-dashboard.png: white page, light gray filter bar on top, thin-bordered cards, KPI tiles with large numbers, gray and red deltas and indigo area sparklines; below, a stacked bar chart in a category palette of blue, orange, green, red, purple and brown with small gray labels and vertical text on one axis. custom-viz-overview.png: two-column cards with a two-color line chart, a donut, a blue heatmap and green bars, dotted gridlines and gray axis titles. explore.png: dense layout with three area charts at left and five leaderboard tables with pale indigo bars at right. Navigation shows the Rill logo."
+  design_control: "Theme YAML sets primary and secondary colors, surface, KPI and palette variables for light and dark, fonts (including brand font files), radius and filter bar borders. A canvas has rows, resizable widgets, tabs, containers and text sizes. Charts accept Vega-Lite config overrides, and a custom viz can be full Vega-Lite. The filter bar and page frame are fixed parts of the product. The pricing page lists custom branding from Growth."
+  recognition: "Open source BI-as-code product with a vendor behind it, releases since 2022 and a hosted service. No job posting data was collected in this research."
+images_seen:
+  - canvas-dashboard.png
+  - custom-viz-overview.png
+  - explore.png
+limits_and_drawbacks:
+  - "Publishing through the vendor has a running cost: seats plus compute billed per unit-hour, with no free tier on the pricing page beyond a $250 usage credit. Source: https://rilldata.com/pricing"
+  - "Row-level security and custom branding are listed from Growth; Okta, SAML and custom IdP only on Enterprise (quote). Source: https://rilldata.com/pricing"
+  - "The vendor's docs contradict the pricing page: the billing and FAQ pages still describe a Team plan with unlimited seats from $250 a month. Sources: https://docs.rilldata.com/developers/other/plans and https://docs.rilldata.com/developers/other/FAQ"
+  - "Metrics SQL for custom viz does not support joins, CTEs, window functions or CASE, and authoring custom viz in the UI is behind a feature flag. Source: https://docs.rilldata.com/developers/build/dashboards/canvas-widgets/custom-viz"
+  - "Incremental models and partitioned ingestion are not supported with BigQuery as live connector, and query caching is off by default there. Source: https://docs.rilldata.com/developers/build/connectors/olap/bigquery"
+  - "Private projects hibernate after inactivity and must be woken up. Source: https://docs.rilldata.com/developers/other/FAQ"
+unverified:
+  - "Whether the invoice applies any discount to compute for bring-your-own-warehouse projects. The pricing page says compute of hosted projects is billed separately and also that bring-your-own infrastructure has no additional usage costs. The source code records compute for all running deployments, but the final billing filters are outside the public repository. The prices assume no discount."
+  - "The pricing page does not define a seat. That viewers and guests are paid seats comes from the source code (admin/jobs/river/billing_reporter.go), not from a published statement."
+  - "Whether Starter technically blocks row_filter policies, or only the pricing page lists them under Growth."
+  - "Whether public projects are allowed on every plan; the CLI flag is documented without a plan limit, and the pricing page does not mention it."
+  - "How the stacked bar with negative values and a 28-bar chart look when rendered; no official image shows them."
+  - "The YAML syntax for pivot conditional formatting on canvas: found in the release notes and source code tests, not in the YAML reference."
+  - "Whether the hosted Rill Cloud stack can be self-hosted in a supported way; no guide was found."
+sources:   # docs.rilldata.com pages were read as their source files in the GitHub repository (clone of 2026-12-27)
+  - https://rilldata.com/pricing
+  - https://www.rilldata.com/pricing
+  - https://github.com/rilldata/rill
+  - https://github.com/rilldata/rill/blob/main/admin/jobs/river/billing_reporter.go
+  - https://github.com/rilldata/rill/blob/main/runtime/registry.go
+  - https://docs.rilldata.com/developers/other/plans
+  - https://docs.rilldata.com/developers/other/FAQ
+  - https://docs.rilldata.com/developers/build/connectors/olap/bigquery
+  - https://docs.rilldata.com/guide/dashboards/public-urls
+  - https://docs.rilldata.com/reference/cli/project/edit
+  - https://docs.rilldata.com/reference/cli/validate
+  - https://docs.rilldata.com/guide/administration/users-and-access/roles-permissions
+  - https://docs.rilldata.com/guide/administration/project-settings/deployment-slots
+  - https://docs.rilldata.com/guide/administration/project-settings/github-integration
+  - https://docs.rilldata.com/developers/build/metrics-view/security
+  - https://docs.rilldata.com/developers/build/metrics-view/ossie-import
+  - https://docs.rilldata.com/developers/build/dashboards/canvas
+  - https://docs.rilldata.com/developers/build/dashboards/canvas-widgets/chart
+  - https://docs.rilldata.com/developers/build/dashboards/canvas-widgets/data
+  - https://docs.rilldata.com/developers/build/dashboards/canvas-widgets/custom-viz
+  - https://docs.rilldata.com/developers/build/dashboards/canvas-widgets/custom-viz/chart-types
+  - https://docs.rilldata.com/reference/project-files/themes
+  - https://docs.rilldata.com/developers/agent-skills
+  - https://docs.rilldata.com/developers/get-started/ai-quickstart
+  - https://docs.rilldata.com/guide/ai/mcp
+  - https://docs.rilldata.com/notes/0.2
+  - https://docs.rilldata.com/notes/0.89
+  - https://docs.rilldata.com/notes/0.93

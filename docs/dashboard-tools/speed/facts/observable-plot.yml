@@ -1,0 +1,32 @@
+tool: Observable Plot
+portfolio_case:
+  first_load: {heavy_page: false, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Published 0.6.19 bundle plot.umd.min.js is 212 KB, 69 KB with gzip. It needs D3, whose full 7.9.2 bundle d3.min.js is 281 KB, 92 KB with gzip. Together about 162 KB compressed, before the page's own code and data files. Static files with data built in CI, so no warehouse query and no server to wake."}
+  filter_response: {class: 5, shows_progress: false, note: "The page filters data files it already has and draws each affected chart again in the browser. Plot has no partial updates: the docs say to throw away the old plot and replace it. Plot has no loading indicator; the owner would write one."}
+  services: 0
+  parts: {bigquery_connection: 0.5, charts: 0.5, filters_and_layout: 0, scheduled_refresh: 0.5, hosting: 0.5, note: "Charts 0.5: four of the five needed visuals are configured marks, but the KPI tile is hand-written HTML and CSS. Other values are from build-your-own-stack.md."}
+company_case:
+  first_load: {heavy_page: false, queries_warehouse: false, cold_start: true, browser_runtime: false, note: "Same library weight, about 162 KB compressed with full D3. The server keeps query results in memory, so a normal visit does not wait for BigQuery; the first visit after the cache expires or the server restarts does. Whether the container sleeps depends on the host and its settings."}
+  filter_response: {class: 4, shows_progress: false, note: "One request to the server per filter change, answered from memory, then the affected charts are drawn again. Plot has no loading indicator; the owner would write one."}
+  services: 1
+  parts: {bigquery_connection: 0.5, charts: 0.5, filters_and_layout: 0, scheduled_refresh: 0.5, hosting: 0.5, sign_in: 0.5, permissions: 0, note: "Charts 0.5 for the same reason as in the portfolio case. Other values are from build-your-own-stack.md."}
+drawbacks:
+  - "No incremental re-rendering: a changed filter replaces the whole chart. An open issue asks for an update function for performance. https://github.com/observablehq/plot/blob/main/docs/features/interactions.md and https://github.com/observablehq/plot/issues/328"
+  - "A user reported hover and crosshair updates taking many seconds with about 4,000 elements (June 2023, issue now closed; how it was resolved was not read). https://github.com/observablehq/plot/issues/1694"
+  - "Charts are SVG, and the docs say the serialized SVG is large for charts with thousands of elements when rendered on the server. https://github.com/observablehq/plot/blob/main/docs/getting-started.md"
+  - "For about a million points per line chart, the answers in a discussion are to sample or aggregate first. https://github.com/observablehq/plot/discussions/947"
+  - "Blend modes can be slow to render with many elements, per the docs. https://github.com/observablehq/plot/blob/main/docs/transforms/bin.md"
+unverified:
+  - "shows_progress is false in both cases as the less favorable value: Plot supplies no indicator, and whether the page shows one is up to its author."
+  - "cold_start is true in the company case as the less favorable value: the stack names one container on a cloud host but not whether an instance is always kept running."
+  - "charts 0.5 is a reading of the rubric: the missing KPI tile is counted as glue code. Counting only the library's own chart types would give 1."
+  - "Page weight is computed with gzip -9 from the npm packages, not measured on a page. A bundler that drops unused code may ship less."
+  - "Filter speed was not measured. That the dashboard's small data (28 bars, a cohort triangle, a few lines) stays well below the reported slow cases is inferred."
+sources:
+  - https://registry.npmjs.org/@observablehq/plot
+  - https://registry.npmjs.org/d3
+  - https://github.com/observablehq/plot/blob/main/docs/getting-started.md
+  - https://github.com/observablehq/plot/blob/main/docs/features/interactions.md
+  - https://github.com/observablehq/plot/blob/main/docs/transforms/bin.md
+  - https://github.com/observablehq/plot/issues/328
+  - https://github.com/observablehq/plot/issues/1694
+  - https://github.com/observablehq/plot/discussions/947

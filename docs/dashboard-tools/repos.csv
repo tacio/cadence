@@ -1,0 +1,27 @@
+tool,repo,registry,package
+Metabase,metabase/metabase,,
+Apache Superset,apache/superset,pypi,apache-superset
+Redash,getredash/redash,,
+Grafana,grafana/grafana,,
+Streamlit,streamlit/streamlit,pypi,streamlit
+Plotly Dash,plotly/dash,pypi,dash
+Quarto,quarto-dev/quarto-cli,pypi,quarto-cli
+marimo,marimo-team/marimo,pypi,marimo
+Shiny for Python,posit-dev/py-shiny,pypi,shiny
+Voila,voila-dashboards/voila,pypi,voila
+Panel,holoviz/panel,pypi,panel
+Vizro,mckinsey/vizro,pypi,vizro
+D3,d3/d3,npm,d3
+Apache ECharts,apache/echarts,npm,echarts
+AG Charts,ag-grid/ag-charts,npm,ag-charts-community
+AnyChart,AnyChart/AnyChart,npm,anychart
+Observable Plot,observablehq/plot,npm,@observablehq/plot
+Recharts,recharts/recharts,npm,recharts
+dbt Charts,dbt-labs/dbt-charts,pypi,dbt-charts
+Evidence,evidence-dev/evidence,,
+Lightdash,lightdash/lightdash,npm,@lightdash/cli
+Visivo,visivo-io/visivo,pypi,visivo
+Bruin DAC,bruin-data/dac,,
+Rill,rilldata/rill,,
+Observable Framework,observablehq/framework,npm,@observablehq/framework
+Malloy Publisher,malloydata/publisher,npm,@malloy-publisher/server

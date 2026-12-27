@@ -1,0 +1,13 @@
+tool: D3
+scores:
+  interactivity: {score: 3, confidence: high, reason: "Tooltips and filters that update several charts are possible in a static page, but D3 supplies only events, brush and zoom, so the author hand-builds all of them."}
+  text_in_git: {score: 4, confidence: high, reason: "Hand-written JavaScript, HTML and CSS is the only source of truth, but a basic chart may take a few dozen lines, so files are not short and diffs mix drawing code with settings."}
+  dbt_integration: {score: 2, confidence: medium, reason: "D3 has no dbt integration and only sees query results from warehouse tables, though a hand-written exposure can place the page in dbt lineage."}
+  ci_checks: {score: 3, confidence: high, reason: "No D3 command validates a dashboard or its queries, but general JavaScript tests, linting, a build and a BigQuery dry run can be scripted in CI."}
+  agent_loop: {score: 4, confidence: medium, reason: "Writing, building and testing all run from the command line on Linux, but viewing the result needs a separately chosen headless browser and a wrong scale or shape can render without an error."}
+  default_look: {score: 2, confidence: low, reason: "D3 has no default presentation, and the three older example images show plain axes and tiny labels, with one legend and peak touching the image edge, which is below clean but generic."}
+  design_control: {score: 5, confidence: high, reason: "The author writes the SVG, Canvas, HTML and CSS, so layout, type, color and every mark can be changed."}
+  recognition: {score: 3, confidence: medium, reason: "D3 is known in the field through awards and newsroom use, but it is not mentioned in the cited analysis of data engineer postings."}
+fact_problems:
+  - "dbt_integration facts match two rubric anchors at once: 'only sees warehouse tables' (1) and 'needs a hand-written exposure' (3); scored 2 as in between."
+  - "latest_release gives 7.9.2 dated 2026-11-03, and limits_and_drawbacks gives the same date for 7.9.1; both may be right, but the dates should be checked."

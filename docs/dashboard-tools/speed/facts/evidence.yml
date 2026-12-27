@@ -1,0 +1,70 @@
+tool: Evidence
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: true
+    browser_runtime: false
+    note: "Edition: Evidence Core 0.18.0, self-hosted container, no license fee. Page weight, measured by unpacking the gzip-compressed browser files embedded in the official image (not by running it): a report page loads about 1.39 MB of JavaScript (4.4 MB unpacked), 0.04 MB of CSS and one 0.07 MB font, so about 1.5 MB in total. 1.31 MB of that is one file with the whole component library, loaded on every page whatever charts it uses. This is under 2 MB; heavy_page is true only because a full application loads (see unverified). Maps (0.26 MB) and Excel export (0.16 MB) load on demand; custom_echart blocks add 0.43 MB. Assets are cached by the browser as immutable, so later visits are lighter. Each component queries BigQuery live on page load; no cache or extract sits in front. Cold start: the vendor's hosting docs say Render's free tier pauses when idle and Vercel scales to zero, both with a slow first request. An always-on container avoids this, usually for a fee. No Python or database engine is downloaded into the browser."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "Components bound to the filter rebuild their SQL and each sends it through /api/query to BigQuery; the others are left alone and the page is not rerun. There is a 500 ms debounce by default. Class 2 because Evidence has no result cache in this edition: the browser keeps only each component's last result, and the server passes the SQL straight to BigQuery. Charts keep the old picture with a small spinner in the top right corner; tables dim to half opacity."
+  services: 1
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    note: "Connection is a connection.yaml file. Refresh needs no schedule because queries are live when the page is viewed; auto_refresh can also re-run them on an open page. Hosting is a container host the owner chooses, using the official Docker image."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Edition: Evidence Studio Enterprise, vendor-hosted. Page size is unknown for this vendor app. With the BigQuery direct connector, the docs say queries run live against BigQuery each time a viewer loads a report. No sleep or cold start is documented for the hosted service."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "Same component library as the portfolio case: affected components query BigQuery again and show a spinner or dimmed table. No result cache is documented for the BigQuery direct connector. The separate Evidence Warehouse, which copies data into the vendor's engine, would fit class 4 and remove the warehouse query on first load, but the current BigQuery page documents only the live connector."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "SSO, groups and page or folder access are configured in the product. Row-level rules with BigQuery also need one service account per role and row access policies set up in Google Cloud; Evidence then picks the account by the viewer's role."
+drawbacks:
+  - "Every page load and filter change waits for BigQuery when a direct connector is used; there is no extract or cache setting in the self-hosted edition: https://github.com/evidence-dev/evidence/blob/main/docs/evidence-warehouse.mdx"
+  - "Cold start after idle on Render's free tier and on Vercel: https://github.com/evidence-dev/evidence/blob/main/docs/self-host/render.mdx and https://github.com/evidence-dev/evidence/blob/main/docs/self-host/vercel.mdx"
+  - "evidence.query inside html blocks and custom components times out after 10 seconds, unlike native components (issue title; body not read): https://github.com/evidence-dev/evidence/issues/3367"
+  - "No loading state for inline html blocks that call evidence.query (open feature request, 2026-11-02; title only): https://github.com/evidence-dev/evidence/issues/3362"
+  - "Older static-site version, not the edition scored: home page looks frozen during the first load (closed, 2025-06-10; title only): https://github.com/evidence-dev/evidence/issues/3170"
+unverified:
+  - "heavy_page, portfolio: the rubric wording can be read two ways. If only the transfer size counts (about 1.5 MB against a 2 MB limit), this should be false. True is the less favorable reading."
+  - "Page weight is a sum of file sizes over the static import graph, not a recorded network trace; it leaves out the HTML and query results."
+  - "cold_start, portfolio: depends on the host chosen; true is the less favorable value and fits free or scale-to-zero hosting."
+  - "Filter class, both cases: BigQuery has its own result cache for identical queries, and Evidence does not switch it off in the self-hosted code. It was not counted because it belongs to the warehouse, not the tool. If it counts as a default result cache, the class would be 3."
+  - "Company case: page size, the absence of a cold start, and the absence of a result cache for the direct connector are inferred from missing documentation; Studio's server code is not public."
+  - "Company case: spinner behaviour is inferred from the shared open source component library."
+  - "Whether BigQuery can still be synced into the Evidence Warehouse: the overview lists it, but its link leads to the live connector page."
+sources:
+  - https://hub.docker.com/r/evidencedev/serve
+  - https://github.com/evidence-dev/evidence/blob/main/cli/cli/server.ts
+  - https://github.com/evidence-dev/evidence/blob/main/cli/src/lib/services/CLIQueryService.ts
+  - https://github.com/evidence-dev/evidence/blob/main/cli/src/lib/server/run-query.ts
+  - https://github.com/evidence-dev/evidence/blob/main/cli/cli/connection/bigquery.ts
+  - https://github.com/evidence-dev/evidence/blob/main/core/src/Query.svelte.ts
+  - https://github.com/evidence-dev/evidence/blob/main/core/src/user-components/tags/series_charts/combo_chart/ComboChart.svelte
+  - https://github.com/evidence-dev/evidence/blob/main/core/src/user-components/tags/table/Table.svelte
+  - https://github.com/evidence-dev/evidence/blob/main/docs/evidence-warehouse.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/direct-connectors/bigquery.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/features/page-settings.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/self-host/index.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/self-host/render.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/self-host/vercel.mdx

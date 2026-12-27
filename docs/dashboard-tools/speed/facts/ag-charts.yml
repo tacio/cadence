@@ -1,0 +1,59 @@
+tool: AG Charts
+portfolio_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Static page with small JSON files written by CI, so no warehouse query and no server to wake. Library weight, ag-charts-community 15.0.0 from npm, measured with gzip -9: the self-contained UMD minified file is 1,625 KB raw, 495 KB compressed. A bundled app can be smaller by registering only the modules it uses: a user measured 339 KB gzip for a one-bar-chart Vite build on version 13.2, against 342 KB with all Community modules. Either way it is well under 2 MB."
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: "The page already holds the data; the owner's code filters the arrays and calls chart.update(), which redraws the canvas in the browser with no request. There is no waiting state to signal; shows_progress is true on that reading only (see unverified)."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "Charts 0.5: Community supplies 3 of the 5 needed visuals by configuration (time line, stacked columns below zero, 28 ordered bars). The KPI tile and the cohort triangle are hand-written HTML; the heatmap series is Enterprise only. Other parts take the shared values in build-your-own-stack.md."
+company_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: true
+    browser_runtime: false
+    note: "Same library weight as the portfolio case. The shared stack's server keeps query results in memory, so a normal visit does not query BigQuery; the first visit after a restart or cache expiry does. The stack is one container on a cloud host and does not say whether it stays warm, so a cold start is assumed."
+  filter_response:
+    class: 4
+    shows_progress: false
+    note: "Each filter change is one request to the owner's server, answered from memory; the owner's code then updates the affected charts. Nothing shows progress by default. The chart has a loading overlay, but the owner must switch it on with the loading option; the automatic overlay comes with the asynchronous data source, which is Enterprise only."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    sign_in: 0.5
+    permissions: 0
+    note: "Charts 0.5 for the same reason as the portfolio case. Other parts take the shared values in build-your-own-stack.md; AG Charts supplies none of them."
+drawbacks:
+  - "Registering only the needed modules barely shrinks the bundle: 339 KB against 342 KB gzip in a user's report on 13.2, closed as completed (https://github.com/ag-grid/ag-charts/issues/6573). Not re-measured on 15.0.0."
+  - "Stacked bars with thousands of series render slowly: a user measured about 111 seconds for 7,293 series x 12 periods. The issue is closed; the user says the vendor does not accept outside patches (https://github.com/ag-grid/ag-charts/issues/9096). This dashboard has only a handful of series."
+unverified:
+  - "Portfolio shows_progress: true is a judgment. The library shows no progress sign on an in-browser update; none is needed if the redraw is immediate, which was not timed."
+  - "Company shows_progress: false is the less favorable value; the owner can turn on the loading overlay."
+  - "Company cold_start: true is the less favorable value; a container host set to keep one instance running would make it false."
+  - "Total page weight: only the library was measured, not a finished page with its own code, fonts and data files."
+  - "That the manual loading option works in Community is read from the source (chart.ts), while the vendor's example for it imports the Enterprise package."
+sources:
+  - https://registry.npmjs.org/ag-charts-community/-/ag-charts-community-15.0.0.tgz
+  - https://github.com/ag-grid/ag-charts/blob/latest/packages/ag-charts-website/src/content/docs/module-registry/index.mdoc
+  - https://github.com/ag-grid/ag-charts/blob/latest/packages/ag-charts-website/src/content/docs/api-create-update/index.mdoc
+  - https://github.com/ag-grid/ag-charts/blob/latest/packages/ag-charts-website/src/content/docs/async-data/index.mdoc
+  - https://github.com/ag-grid/ag-charts/blob/latest/packages/ag-charts-website/src/content/docs/overlays/index.mdoc
+  - https://github.com/ag-grid/ag-charts/blob/latest/packages/ag-charts-community/src/chart/chart.ts
+  - https://github.com/ag-grid/ag-charts/issues/6573
+  - https://github.com/ag-grid/ag-charts/issues/9096

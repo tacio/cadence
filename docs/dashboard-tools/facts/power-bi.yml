@@ -1,0 +1,93 @@
+tool: Microsoft Power BI
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Microsoft's Google BigQuery connector (generally available) for Power BI semantic models: Import and DirectQuery, with a Google account or a service account JSON key; a gateway is asked for only with on-premises data", source: "https://learn.microsoft.com/en-us/power-query/connectors/google-bigquery"}
+what_it_is: "Microsoft's business intelligence product: a Windows desktop authoring app (Power BI Desktop) plus a hosted service, now part of Microsoft Fabric, where reports are published, refreshed and shared. Reports sit on a semantic model with DAX measures."
+license: "proprietary"
+first_public_release: "2015-07"
+latest_release: {version: "November 2026 update (build number not shown on the page)", date: "2026-11-17", source: "https://learn.microsoft.com/en-us/power-bi/fundamentals/whats-new"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "KPI visual takes an indicator, a trend axis and up to two goal measures; the card visual has reference labels. The previous-period value is a DAX measure or a column prepared in BigQuery."}
+  multi_line: {built_in: true, note: "Line chart with a Legend (series) field."}
+  stacked_with_negative: {built_in: true, note: "Native stacked column chart (columnChart). Drawing of a negative series was not seen in a source; see unverified."}
+  cohort_table_with_values: {built_in: true, note: "Matrix visual with a conditional-formatting background gradient and the value in the cell."}
+  ordered_histogram_28: {built_in: true, note: "No histogram type was found among the documented native types; a column chart over pre-binned rows with a numeric axis or sort column gives the 28 bars."}
+portfolio_case:
+  edition: "Power BI Pro, one user, Microsoft-hosted service, using Publish to web"
+  usd_per_month: 14
+  price_note: "USD 14.00 per user a month, paid yearly, tax excluded. The free account can build in My workspace but cannot create a publish-to-web embed code, per the feature table by license."
+  services_to_run: 0
+  services_note: "Microsoft hosts the report and the scheduled refresh; BigQuery is a cloud source. No server is run by the owner."
+  public_link: yes_no_limits
+  public_link_note: "Publish to web gives a link and an iframe that need no login; visitors can interact with the report. Data can refresh on a schedule (up to 8 a day on Pro) in Import mode. Published data is cached for up to one hour. DirectQuery, row-level security, Q&A, export from visuals, mobile layouts, R and Python visuals and shared semantic models from another workspace are not supported in this mode. A tenant admin must allow the feature; the owner is the admin of their own tenant."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "Same Pro edition as the company case, so the same features exist. They apply to signed-in, licensed users in the service. A report published to the web cannot use row-level security and is the same for every visitor."
+company_case:
+  edition: "Power BI Pro for all 55 users"
+  usd_per_month: 770
+  price_note: "(5 authors + 50 viewers) x USD 14.00 = USD 770, paid yearly. Viewers also need Pro unless the workspace is on Fabric F64 or larger. Premium Per User for all would be 55 x USD 24 = USD 1,320 and is not needed for the permission points. Pro is included in Microsoft 365 E5. Git integration of workspaces is not included; it needs a Fabric capacity."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 1, per_user_filters: 1, note: "Public and private: publish-to-web reports beside workspace reports. Roles or groups: workspace roles, and apps with up to 25 audience groups (Pro or Premium Per User). Row level: RLS roles with DAX rules, including USERPRINCIPALNAME; it applies only to Viewers, not to workspace Admins, Members or Contributors. Per-user: object-level security hides tables or columns by role, and app audiences show or hide whole reports. No built-in switch to show a different set of slicers per user inside one page was found. The RLS and OLS pages read do not name a dearer tier."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP: Power BI Authoring MCP server (local or hosted), semantic models only, cannot edit report pages. Skills: powerbi-report-cli and semantic-model-authoring in microsoft/skills-for-fabric (last commit 2026-12-20). LLM docs: the free Microsoft Learn MCP server searches Microsoft docs and returns pages as markdown; it covers all Microsoft docs, not only Power BI. No llms.txt was checked successfully."
+facts_for_judged_criteria:
+  interactivity: "The documented publish-to-web mode lets visitors view and interact with the report. Reports have slicers (including dropdown, list and date picker), a filter pane, tooltips and bookmarks; slicers filter the other visuals on the page. Q&A and data export are not available on publicly published reports."
+  text_in_git: "PBIP project format saves the report as PBIR: one JSON file per visual, page and bookmark, with public JSON schemas; the semantic model is saved as TMDL text. Microsoft says the layout eases diffs and merge conflicts. Visual files hold positions, query bindings and formatting objects, with generated ids as names in the samples. The text can be the source and be pushed by the Fabric REST API; built-in workspace Git sync (GitHub, Azure DevOps) needs a Fabric or Premium capacity, not Pro alone."
+  dbt_integration: "Reads the warehouse tables that dbt builds. dbt's automatic downstream exposures support Tableau only, so a Power BI exposure is written by hand. A dbt Semantic Layer connector for Power BI is in public preview, needs a paid dbt plan (Starter or higher) and an on-premises gateway for published reports, and works in DirectQuery, which publish to web does not support."
+  ci_checks: "powerbi-report-author validate <path> (npm CLI from Microsoft, Node.js 20+) checks a .pbip or .Report folder and returns diagnostics with file and JSON paths; it checks definitions, not queries. Microsoft also documents a pull request build with Tabular Editor and PBI Inspector rules on Azure Pipelines; both are third-party tools and check metadata only. No documented command that runs every visual's query in CI was found."
+  agent_loop: "Agents can scaffold, edit and validate PBIR and TMDL files from a CLI, and publish through the Fabric REST API with az rest. Screenshots: --host desktop needs Windows with Power BI Desktop; --host service has a headless mode that renders local report files against a semantic model already published in a workspace, and writes PNG files. The CLI install steps include Linux. Errors are structured, some with a correction object. A Microsoft sign-in and tenant set-up come first; creating the publish-to-web code is described as a step in the service UI."
+  default_look: "In fabric-quick-summary-report.png (auto-generated report): white rounded cards with thin borders on a white page, bright blue, navy and orange bars, dotted gridlines, direct value labels, sans-serif titles, axis titles from raw field names, some labels cut with an ellipsis, app toolbar and field pane around it. In pl300-finished-report-page.png (training lab): white page without cards, bright blue columns with a navy line on a second axis, blue, navy, orange and purple stack, legend on top, titles such as 'Sum of Sales by Group and Category', plain checkbox slicer, wide empty areas."
+  design_control: "Free placement and sizing of visuals on a fixed-size canvas, JSON themes with per-visual-type defaults and style presets, custom fonts and colors, conditional formatting, shapes, images, text boxes. Per-visual options are set by Microsoft's formatting objects. Custom visuals can be built or added; uncertified ones depend on tenant settings. The page is not HTML or CSS."
+  recognition: "Named in 14% of 6,877 data engineer postings on InterviewStack.io (May 2026; Tableau 11%, Looker 9%), and in 8.6% of 943 US Glassdoor data engineer postings (365 Data Science; Tableau 12.2%)."
+images_seen:
+  - fabric-quick-summary-report.png
+  - pl300-finished-report-page.png
+limits_and_drawbacks:
+  - "Power BI Desktop and its screenshot bridge need Windows. https://learn.microsoft.com/en-us/power-bi/developer/agentic/power-bi-desktop-bridge-overview"
+  - "Every viewer needs a paid license below Fabric F64. https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/enterprise/licenses.md"
+  - "Workspace Git integration needs a Fabric or Premium capacity. https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/cicd/includes/github-prereqs.md"
+  - "Scheduled refresh stops after two months with no visits, and after four failures in a row. https://learn.microsoft.com/en-us/power-bi/refresh-scheduled-refresh"
+  - "Publish to web does not support DirectQuery, row-level security or shared semantic models, and anyone can see the underlying data. https://learn.microsoft.com/en-ie/power-bi/collaborate-share/service-publish-to-web"
+  - "BigQuery connector: DateTime columns fail in DirectQuery, materialized views do not show in the Desktop navigator, nested fields arrive as JSON text. https://learn.microsoft.com/en-us/power-query/connectors/google-bigquery"
+  - "The Authoring MCP server cannot edit report pages, and the local version does not run on macOS. https://github.com/microsoft/powerbi-modeling-mcp"
+unverified:
+  - "The first release month rests on search result titles only (general availability July 24, Microsoft blog post dated 2015-07-10); the articles were not opened. An earlier preview existed."
+  - "That Power BI Desktop itself costs nothing; the pricing page as read did not state it."
+  - "The build number and exact download date of the November 2026 Desktop release, and whether a December 2026 release exists. The change log page read stops at March 2026 (2.152.1057.0)."
+  - "Whether PBIR has reached general availability. A Microsoft post said it becomes the Desktop default in the May 2026 release and gave no GA date."
+  - "How a stacked column chart draws a series below zero; no source page or image showed it."
+  - "Whether visits through a publish-to-web link count as activity for the two-month refresh pause."
+  - "Whether the headless service preview runs on Linux and in a Pro-only workspace, and whether it works with a service principal in CI; the docs do not say."
+  - "Whether a publish-to-web code can be created by an API."
+  - "What visuals show to a user who is blocked by object-level security, and whether OLS works on Pro; the pages read name no license."
+  - "Whether a personal email address can be used to sign up."
+  - "Any Microsoft footer or branding on publish-to-web reports; the docs do not mention it."
+sources:
+  - https://www.microsoft.com/en-us/power-platform/products/power-bi/pricing
+  - https://learn.microsoft.com/en-us/power-query/connectors/google-bigquery
+  - https://learn.microsoft.com/en-us/power-bi/developer/agentic/power-bi-agentic-overview
+  - https://learn.microsoft.com/en-us/power-bi/developer/agentic/power-bi-desktop-bridge-overview
+  - https://learn.microsoft.com/en-ie/power-bi/collaborate-share/service-publish-to-web
+  - https://learn.microsoft.com/en-us/power-bi/fundamentals/end-user-features
+  - https://learn.microsoft.com/en-us/power-bi/fundamentals/whats-new
+  - https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-change-log
+  - https://www.intelegain.com/power-bi-november-2026-updates-whats-new-and-what-it-means-for-businesses/
+  - https://learn.microsoft.com/en-us/power-bi/developer/embedded/projects-enhanced-report-format
+  - https://community.fabric.microsoft.com/blog/fbc_pbiupdatesblog/pbir-will-become-the-default-power-bi-report-format---get-ready-for-the-transiti/5174001
+  - https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-build-pipelines
+  - https://learn.microsoft.com/en-us/power-bi/collaborate-share/service-create-distribute-apps
+  - https://learn.microsoft.com/en-us/power-bi/refresh-scheduled-refresh
+  - https://docs.getdbt.com/docs/explore/view-downstream-exposures.md
+  - https://docs.getdbt.com/docs/platform-integrations/semantic-layer/power-bi.md
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9
+  - https://365datascience.com/career-advice/data-engineer-job-outlook-2025/
+  - https://github.com/microsoft/skills-for-fabric
+  - https://github.com/microsoft/powerbi-modeling-mcp
+  - https://github.com/MicrosoftDocs/mcp
+  - https://github.com/MicrosoftDocs/fabric-docs
+  - https://github.com/MicrosoftLearning/PL-300-Microsoft-Power-BI-Data-Analyst

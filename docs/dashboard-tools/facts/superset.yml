@@ -1,0 +1,83 @@
+tool: "Apache Superset"
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Documented database engine; install the sqlalchemy-bigquery driver and connect with a service account JSON", source: "https://raw.githubusercontent.com/apache/superset/master/superset/db_engine_specs/bigquery.py"}
+what_it_is: "Open source web BI application (Flask backend, React frontend) for building charts and dashboards on SQL databases, run by the Apache Software Foundation. Preset sells a hosted version."
+license: "Apache-2.0"
+first_public_release: "2015-09"   # oldest git tag, 0.2.0, commit 'Preparing pypi package' of 2015-09-05
+latest_release: {version: "6.1.0", date: "2026-05-13", source: "https://pypi.org/pypi/apache-superset/json"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Chart types 'Big Number with Time Period Comparison' (value, change and percent change) and 'Big Number with Trendline' (percent change shown under the value)."}
+  multi_line: {built_in: true, note: "Line chart with a series per dimension value or per metric."}
+  stacked_with_negative: {built_in: true, note: "Bar chart with stack option; the chart source has separate label placement for negative bars. Taken from source code; no rendered example with negatives was seen."}
+  cohort_table_with_values: {built_in: true, note: "Heatmap has a 'show_values' option (present in 6.1.0); tables and pivot tables have conditional formatting."}
+  ordered_histogram_28: {built_in: true, note: "Bar chart on a pre-binned column with x-axis sort control. The separate Histogram chart bins raw values itself."}
+portfolio_case:
+  edition: "Open source 6.1.0, self-hosted"
+  usd_per_month: 0
+  price_note: "License is free. The server and metadata database cost extra and are not included here. Preset Starter is also 0 USD (up to 5 users), but its pricing page does not mention public dashboards."
+  services_to_run: 2
+  services_note: "Superset app and a metadata database (docs advise a managed PostgreSQL or MySQL in production, not the default SQLite). Redis cache and Celery worker/beat are optional, needed for async queries, thumbnails, alerts and reports. The project's non-dev Docker Compose file starts these too, plus a websocket service."
+  public_link: yes_no_limits
+  public_link_note: "Anonymous visitors get the built-in Public role once AUTH_ROLE_PUBLIC is set. The role covers viewing dashboards and using interactive filters, without login. The owner must keep the server up; no sleep unless the chosen host adds it."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 0.5
+    note: "In 6.1.0 the DASHBOARD_RBAC flag (off by default, marked stable) assigns roles per dashboard, including Public. Row Level Security filters are assigned per role and table. See the company case for the half point."
+company_case:
+  edition: "Open source 6.1.0, self-hosted"
+  usd_per_month: 0
+  price_note: "0 USD license x 55 users = 0. Hosting and admin time not included. For comparison, Preset Professional: 5 authors x 20 = 100 USD billed annually (125 billed monthly) + 500 USD add-on for 50 viewers = 600 (625) USD. Preset lists SSO, dbt integration and Preset MCP only under Enterprise (quote)."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 1, per_user_filters: 0.5, note: "All in the free edition. No documented setting that shows a different set of dashboard filters per user. What exists: Jinja macros such as current_user_roles() in dataset SQL, role permissions that hide actions, and embedding, where the host page's code can hide tabs or the filter bar and sends row rules in a guest token. These need owner-written code, hence half."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP server ships in the open source repository (superset/mcp_service, in 6.1.0); the admin must enable and deploy it as an extra process. Skills are published by the vendor Preset (preset-io/agent-skills), not by the Apache project; packages cover the Preset API, Superset MCP tools and the 'sup' CLI, and are written mainly for Preset workspaces. llms.txt is in the docs site source (docs/static/llms.txt)."
+facts_for_judged_criteria:
+  interactivity: "Dashboards have a filter bar (value, numeric range, time range, time grain), cross-filtering between charts, tabs, tooltips and legend toggles. The Public role includes interactive filters and permalinks. Drill to detail and drill by need extra permissions on the role."
+  text_in_git: "The metadata database is the source of truth. Dashboards, charts, datasets and databases export to a ZIP of YAML files and import again by CLI, API or UI. Files carry UUIDs, layout node ids and numeric ids; the project's own example dashboard.yaml files run from 205 to 760 lines, plus one file per chart. The Preset CLI can sync a directory of YAML files to a workspace or a self-hosted instance, with a flag to disallow UI edits. Exports omit role assignments."
+  dbt_integration: "Superset itself reads warehouse tables. Preset's open source CLI (preset-cli / superset-cli, repository backend-sdk) reads the dbt manifest, creates datasets from sources and models, copies descriptions and metrics, and writes dashboards back as dbt exposures. The Preset pricing page lists dbt integration under Enterprise. No ref() in Superset."
+  ci_checks: "No documented command was found that validates dashboard files and queries offline. Import into a running instance rejects unknown fields and invalid bundles with file-level errors (described in the current docs). Chart data can be requested through the API or CLI. A check would be a self-made script against a temporary instance."
+  agent_loop: "MCP tools in 6.1.0 cover SQL, virtual datasets, creating and updating charts, creating dashboards, chart data, and chart previews as URL, ASCII, table or Vega-Lite. The current docs (after 6.1.0) also describe PNG previews using Playwright, off by default. CLI import and REST API run on Linux. All of it needs a running Superset instance."
+  default_look: "Seen in the project's dashboard.jpg: white cards on a light grey page, left filter panel, top navigation bar, tabs, teal accents. Two big-number tiles with area trend lines, stacked and grouped columns in teal, navy, green and orange, a table with in-cell bars, a donut and a text card. Legends are cut off and paged ('1/2', '1/3'), some donut labels show as '...', one axis label touches the next ('October2005'), and the text card is cut at the bottom. gallery.jpg shows chart thumbnails only."
+  design_control: "Row and column grid with tabs, headers, dividers and Markdown. Themes set design tokens (color, font, spacing) for the app or for one dashboard. Custom CSS per dashboard. ECharts options can be overridden globally or by chart type through the theme. Custom color schemes in config; custom chart plugins and a Handlebars chart are possible."
+  recognition: "A 2026 analysis of 6,877 data engineer postings lists Power BI (14%), Tableau (11%) and Looker (9%) and does not name Superset. The GitHub repository has 75.4k stars and 18.6k forks (page copy of 2026-11-04) and 2,786 commits on the default branch from 2026-09-28 to 2026-12-27."
+images_seen:
+  - dashboard.jpg
+  - gallery.jpg
+limits_and_drawbacks:
+  - "The owner runs a server and a metadata database; the docs say the Docker Compose install is 'not production-ready out of the box'. Source: https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/installation/docker-compose.mdx"
+  - "Per-dashboard roles are off by default, and in 6.1.0 giving a role a dashboard bypasses dataset checks for that dashboard. The next major version replaces DASHBOARD_RBAC with viewers (ENABLE_VIEWERS). Source: https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/security/security.mdx"
+  - "Exports omit role and viewer assignments, and the import CLI has no option to supply masked database secrets. Source: https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/configuration/importing-exporting-datasources.mdx"
+  - "Security fixes need regular upgrades: the CVE page lists four CVEs affecting versions below 6.0.0 and three below 5.0.0. Source: https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/security/cves.mdx"
+  - "On Preset, SSO, dbt integration and Preset MCP are Enterprise (quote) and embedded dashboards are a paid add-on. Source: https://www.preset.io/pricing"
+unverified:
+  - "Whether Preset allows dashboards to open without login, and which Preset plan includes row-level security. The Preset docs pages could not be read (web-fetch limit)."
+  - "Share of data engineer postings naming Superset; the one analysis read does not mention it."
+  - "That https://superset.apache.org/llms.txt is served live; only the file in the docs source was read."
+  - "How the agent skills behave with self-hosted Superset instead of Preset."
+  - "7.0.0 release candidates are tagged (rc1 to rc3); no final release date was found."
+sources:
+  - https://github.com/apache/superset
+  - https://pypi.org/pypi/apache-superset/json
+  - https://www.preset.io/pricing
+  - https://raw.githubusercontent.com/apache/superset/master/superset/db_engine_specs/bigquery.py
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/security/security.mdx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/docs/admin_docs/security/security.mdx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/superset/config.py
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/security/cves.mdx
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/installation/architecture.mdx
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/installation/docker-compose.mdx
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/configuration/importing-exporting-datasources.mdx
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/configuration/mcp-server.mdx
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/configuration/theming.mdx
+  - https://raw.githubusercontent.com/apache/superset/master/docs/admin_docs/configuration/sql-templating.mdx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/docs/docs/using-superset/using-ai-with-superset.mdx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/docs/docs/using-superset/embedding.mdx
+  - https://raw.githubusercontent.com/apache/superset/master/docs/static/llms.txt
+  - https://github.com/preset-io/agent-skills
+  - https://github.com/preset-io/backend-sdk
+  - https://github.com/preset-io/superset-sup
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

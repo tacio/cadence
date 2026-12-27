@@ -1,0 +1,13 @@
+tool: Rill
+scores:
+  interactivity: {score: 5, confidence: high, reason: "Canvas and explore dashboards have hover tooltips, click-to-filter and a filter bar that applies to all widgets, and visitors to a public project can use them without login."}
+  text_in_git: {score: 5, confidence: high, reason: "Connectors, models, metrics views, canvases and themes are YAML or SQL files that are the source of truth, the visual editor writes to the same files, and a push to GitHub redeploys the project."}
+  dbt_integration: {score: 3, confidence: medium, reason: "A preview command imports dbt semantic models and metrics from the Ossie document, but plain models have no ref() support and an exposure would be written by hand."}
+  ci_checks: {score: 5, confidence: high, reason: "The documented `rill validate` command parses the project, checks metrics views against the database and returns an error on any parse or reconcile failure, although no ready-made GitHub Actions workflow is shown."}
+  agent_loop: {score: 4, confidence: medium, reason: "An agent can edit files, validate with file and line errors, serve and deploy from the command line, but looking at the result needs a separate headless browser because no render command was found."}
+  default_look: {score: 4, confidence: medium, reason: "The KPI tiles, filter bar and leaderboards look designed, with clear type and a restrained indigo accent, but the charts use generic category colors, small gray labels and vertical axis text."}
+  design_control: {score: 4, confidence: medium, reason: "Themes cover colors, fonts and radius, and charts accept Vega-Lite overrides or full Vega-Lite specs, but the filter bar and page frame are fixed."}
+  recognition: {score: 2, confidence: low, reason: "The facts show an open source BI-as-code product with a vendor and releases since 2022, but no job posting data or other evidence that recruiters or the field know it."}
+fact_problems:
+  - "The portfolio price of $236 uses the default 2 compute units, while the rubric asks for the cheapest option and the file gives $128 for 1 unit; both fall in the same price band."
+  - "The portfolio case assumes a public project on Starter, but the file lists as unverified whether public projects are allowed on every plan, so public_link yes_no_limits depends on that."

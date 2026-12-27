@@ -1,0 +1,61 @@
+tool: AnyChart JS
+portfolio_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Sizes measured on the npm package 9.0.0, gzip -9: base module (line, column) 339 KB plus heat map module 10 KB, about 349 KB (1.18 MB unpacked). The default npm import is the full bundle: 895 KB gzip (3.08 MB unpacked). Optional UI module 20 KB and its CSS 4 KB. All are under 2 MB, before the page's own code and small JSON files. Static page, so no server wake-up and no warehouse query during a visit."
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: "The browser filters rows it already has: data views have filter(), or the owner's code passes new rows to each chart. The owner writes the month control and the link to each chart. A drawn chart redraws itself after a change, in the same synchronous step by default, so there is no wait for a server. No loading sign appears by itself; true here means the new chart is the immediate response (see unverified)."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "Charts: 4 of the 5 needed visuals are built in and only configured; the KPI tile with change has no component and is the owner's own HTML, so the part is not fully supplied. Other values come from build-your-own-stack.md."
+company_case:
+  first_load:
+    heavy_page: false
+    queries_warehouse: false
+    cold_start: true
+    browser_runtime: false
+    note: "Same library files as the portfolio case: about 349 KB gzip for the modules needed, 895 KB for the full bundle (9.0.0). The stack's server keeps query results in memory, so a normal visit is answered from cache; the first visit after a start or cache expiry can wait for BigQuery. Cold start depends on the container host's settings, not on AnyChart (see unverified)."
+  filter_response:
+    class: 4
+    shows_progress: false
+    note: "A filter change is one request that the owner's server answers from memory; the owner's code then updates the affected charts. AnyChart has a preloader in its optional UI module, but the owner must create it and switch it on and off, so nothing shows by default."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    sign_in: 0.5
+    permissions: 0
+    note: "Charts as in the portfolio case (no KPI tile). Other values come from build-your-own-stack.md. The library has no users, sign-in or permissions."
+drawbacks:
+  - "Drawing is synchronous by default; the docs say the page does not react until the chart appears, which may be undesirable on a large dashboard. draw(true) makes it asynchronous. https://github.com/AnyChart/docs.anychart.com/blob/staging/Common_Settings/ASYNC_Rendering.md"
+  - "A drawn chart redraws after every single change unless coalesceRedraw(true) is set. https://github.com/AnyChart/docs.anychart.com/blob/staging/Common_Settings/Performance_Boost.md"
+  - "Large series need special modes: thinning starts above 1,500 points per series, and Canvas drawing above 5,000 points only for a single line, column, bar or marker series on a plot. Heat maps and stacked series are not thinned. The small tables in this project are far below these limits. https://github.com/AnyChart/docs.anychart.com/blob/staging/Common_Settings/Performance_Boost.md"
+  - "The default npm import loads the full bundle, about 2.6 times the compressed size of the modules needed here. The docs call it the biggest file, to be used cautiously. https://github.com/AnyChart/docs.anychart.com/blob/staging/Quick_Start/Modules.md"
+unverified:
+  - "Portfolio shows_progress: judged from the documented synchronous redraw, not tested. No separate loading sign exists by default; if the rule needs one even for filtering in the browser, the value is false."
+  - "Company shows_progress: the stack leaves it to whoever writes the page, so the less favorable value is used."
+  - "Company cold_start: the stack names one container on a cloud host but not whether it stays on, so the less favorable value is used. A container kept running would make it false."
+  - "Charts part 0.5: the rubric does not say how to count a library that has 4 of the 5 visuals; the less favorable value is used."
+  - "Sizes are for 9.0.0, the npm version studied; 9.1.0 was not measured. The compressed size a visitor gets depends on the host."
+  - "No page was run or timed. Searches of issue titles in the AnyChart GitHub repository for performance, slow, freeze and lag found nothing; one memory leak report from 2017 is closed. This does not show that there are no such problems."
+sources:
+  - https://registry.npmjs.org/anychart
+  - https://github.com/AnyChart/docs.anychart.com/blob/staging/Quick_Start/Modules.md
+  - https://github.com/AnyChart/docs.anychart.com/blob/staging/Common_Settings/ASYNC_Rendering.md
+  - https://github.com/AnyChart/docs.anychart.com/blob/staging/Common_Settings/Performance_Boost.md
+  - https://github.com/AnyChart/docs.anychart.com/blob/staging/Common_Settings/UI_Controls/Preloader.md
+  - https://github.com/AnyChart/docs.anychart.com/blob/staging/Working_with_Data/Data_Sets.md
+  - https://github.com/AnyChart/AnyChart/issues/1

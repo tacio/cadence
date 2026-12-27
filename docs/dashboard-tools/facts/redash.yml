@@ -1,0 +1,89 @@
+tool: Redash
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Built-in BigQuery data source (service account JSON key, or Application Default Credentials), with an optional scanned-data limit per query", source: "https://github.com/getredash/redash/blob/master/redash/query_runner/big_query.py"}
+what_it_is: "A self-hosted web application where users write SQL queries, attach visualizations to them and place those on dashboards. The vendor-hosted service was shut down on 2021-11-30."
+license: "BSD-2-Clause"
+first_public_release: "2013"
+latest_release: {version: "26.9.0", date: "2026-09-24", source: "https://github.com/getredash/redash/releases"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Counter visualization with a value and an optional target value from another column or row. The value turns green or red by comparison and the previous value is printed in parentheses. The size of the change is not printed; it would need its own column in the query."}
+  multi_line: {built_in: true, note: "Chart visualization, line type, one line per series column (Plotly.js)."}
+  stacked_with_negative: {built_in: true, note: "Column chart with stacking on; the source sets Plotly barmode 'relative', which stacks negative values below zero."}
+  cohort_table_with_values: {built_in: true, note: "Cohort visualization: colored cells with the percent or absolute value printed. Needs cohort date, period, count and cohort size columns, with daily, weekly or monthly stages."}
+  ordered_histogram_28: {built_in: true, note: "Column chart over pre-binned rows; 'Sort Values' on the X axis can be turned on or off. Bins come from the query."}
+portfolio_case:
+  edition: "Open source, self-hosted with Docker Compose"
+  usd_per_month: 0
+  price_note: "No license fee, no paid edition and no vendor-hosted plan. A server is extra: the setup docs recommend at least 4 GB RAM. A third-party Railway template page estimates 5 to 10 USD a month for the app instance, plus an unspecified amount for managed PostgreSQL."
+  services_to_run: 8
+  services_note: "The official production compose file has 8 containers: server, scheduler, scheduled_worker, adhoc_worker, worker, redis, postgres, nginx. By kind that is web app, scheduler, workers, Redis, PostgreSQL and a proxy. They can share one machine."
+  public_link: yes_no_limits
+  public_link_note: "'Allow public access' creates a secret link per dashboard that opens without a login. Parameters work for visitors except the free-text types. Each dashboard is one page, so three pages mean three dashboards and three links. A 'Powered by Redash' footer is shown. Availability depends on the owner's server."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 0
+    per_user_filters: 1
+    note: "Same software as the company case; see that note."
+company_case:
+  edition: "Open source, self-hosted with Docker Compose (the only edition)"
+  usd_per_month: 0
+  price_note: "55 users x 0 USD = 0 USD. Server cost and operating time are extra."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 0, per_user_filters: 1, note: "All in the only edition. Public/private: the public link is switched on per dashboard; the rest need a login, and drafts are listed only for their owner. Groups: access is granted to groups per data source, not per dashboard. A dashboard is listed for a user if the user's groups can reach at least one of its data sources. In the source, opening a dashboard by its id applies no group check on the dashboard itself; widgets from other data sources come back restricted, but the title and text boxes are still returned. Row level: no built-in rule; the docs suggest a separate database user and data source per audience, which means separate queries. Per user: widgets on data sources a user cannot reach show as a restricted placeholder, so components differ by group; no per-user filters or fields were found."}
+agent_support:
+  mcp_server: false
+  agent_skill: false
+  llm_docs: false
+  note: "A text search of the project repository, which since 2026-10 also holds the redash.io site and docs, found no MCP server, agent skill, AGENTS.md or llms.txt. Search results list several third-party MCP servers, such as redash-mcp on PyPI."
+facts_for_judged_criteria:
+  interactivity: "Plotly charts have hover tooltips and cohort cells have tooltips. Dashboard-level parameters (date range, dropdown, number) can drive several widgets at once and appear on public dashboards. Free-text parameters are not allowed there. Changing a parameter runs the query again unless a cached result exists."
+  text_in_git: "Queries, visualizations and dashboards are stored in Redash's PostgreSQL database and edited in the web UI or through the REST API. No git sync or dashboard-as-code format was found in the docs. The official redash-toolbelt repository has an example script that exports query SQL to files; it does not export dashboards. Its last commit is from 2021-12."
+  dbt_integration: "No dbt integration was found in the Redash docs. Redash queries warehouse tables directly. A dbt exposure can be written by hand. Search results show OpenMetadata has a Redash connector."
+  ci_checks: "No documented validation command. The server CLI has groups for users, groups, data sources, organizations, queries (tagging), database and workers. A self-made script could run queries through the REST API and check for errors, against a running instance."
+  agent_loop: "The README says everything in the UI is also available through the REST API, so queries, visualizations and dashboards can be created by script with a user API key. The API docs page calls its endpoint list incomplete and says endpoints may change. No screenshot or render command was found; a public link could be opened in a headless browser. A running Redash instance is needed."
+  default_look: "Seen in dashboard.png and public-dashboard.png (the project's own visual-test screenshots): white cards on a pale gray page, gray sans-serif text, filters in a card across the top, solid bright blue columns with slanted axis labels, a large centered gray counter, plain tables with thin row lines, and a 'Powered by Redash' footer on the public page. The donut chart uses many saturated colors that repeat, with a long legend. Widget titles join the visualization name and the query name. cohort-diagonal-percent-values.png shows a grid table in shades of blue with the percent in each cell. counter-trend-up.png shows a green value over a gray value in parentheses."
+  design_control: "Drag-and-resize widget grid and Markdown text boxes. Per-chart options cover series colors, four palettes, axes, legend, data labels, number formats and line shape. No theme or custom CSS setting was found. Custom Plotly JavaScript charts exist but are off by default since 26.9.0 for security, and are enabled with an environment variable."
+  recognition: "28.9k GitHub stars. A 2026 analysis of 6,877 data engineer postings lists Power BI (14%), Tableau (11%) and Looker (9%) and does not mention Redash."
+images_seen:
+  - dashboard.png
+  - public-dashboard.png
+  - cohort-diagonal-percent-values.png
+  - counter-trend-up.png
+limits_and_drawbacks:
+  - "No vendor-hosted option since 2021-11-30; the owner runs and upgrades the servers (https://redash.io/help/faq/eol)"
+  - "The sharing docs say any user can modify parameters on an embedded dashboard, 'which makes Redash the wrong tool for embedded analytics', and advise sharing only with trusted stakeholders (https://redash.io/help/user-guide/dashboards/sharing-dashboards/)"
+  - "Permissions are set by data source, and anyone who can view a widget can view its query (https://redash.io/help/user-guide/users/permissions-groups)"
+  - "Release 26.9.0 fixed 13 security advisories, 6 rated high; several concern share keys and permission checks (https://github.com/getredash/redash/blob/master/CHANGELOG.md)"
+  - "The releases page goes from v10.1.0 straight to v25.1.0; since then there have been about two stable releases a year (v25.8.0, v26.3.0, v26.9.0) (https://github.com/getredash/redash/releases)"
+  - "The setup docs still link cloud images of version 8.0.0 (https://redash.io/help/open-source/setup)"
+unverified:
+  - "Whether discuss.redash.io topic 11670 gives a usable row-level workaround: the title describes one, but the page could not be fetched"
+  - "Whether dbt-exposures-crawler supports Redash: page could not be fetched"
+  - "Whether another repository in the getredash GitHub organization holds an MCP server or agent skill: the organization page could not be fetched; two web searches showed only third-party servers"
+  - "Price of third-party managed hosting such as Elestio: page could not be fetched"
+  - "Release years: the releases page showed day and month only; years for v25 and v26 are read from the version numbers; the date of v10.1.0, and so the length of the gap before v25.1.0, was not confirmed"
+  - "First release year: 2013 comes from the copyright line in the LICENSE file, not from a release page"
+  - "The negative-stack, multi-line and 28-bar visuals were confirmed from source code and chart types, not from a rendered example of each"
+activity_facts:   # for the maturity rule
+  commits_last_90_days: 53
+  commits_last_365_days: 122
+  counted: "2026-12-27, default branch, since 2026-09-28; most fall between 2026-10-01 and 2026-11-10, with 2 in December, one of them an automated snapshot"
+  github_stars: "28.9k (page copy of 2026-12-03)"
+sources:
+  - https://github.com/getredash/redash
+  - https://github.com/getredash/redash/releases
+  - https://github.com/getredash/redash/blob/master/CHANGELOG.md
+  - https://github.com/getredash/redash/blob/master/redash/query_runner/big_query.py
+  - https://github.com/getredash/redash/blob/master/redash/serializers/__init__.py
+  - https://github.com/getredash/redash/blob/master/redash/handlers/dashboards.py
+  - https://github.com/getredash/setup/blob/master/data/compose.yaml
+  - https://github.com/getredash/redash-toolbelt
+  - https://redash.io/help/user-guide/dashboards/sharing-dashboards/
+  - https://redash.io/help/user-guide/users/permissions-groups
+  - https://redash.io/help/user-guide/querying/query-parameters/
+  - https://redash.io/help/user-guide/visualizations/cohort-howto/
+  - https://redash.io/help/user-guide/integrations-and-api/api
+  - https://redash.io/help/open-source/setup
+  - https://redash.io/help/faq/eol
+  - https://railway.com/deploy/redash
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

@@ -1,0 +1,74 @@
+tool: Quarto dashboards
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Static HTML with data stored at render time, so no warehouse query, server or language runtime. Weight depends on the chart library. Gzipped files: Quarto page and Observable JS runtime about 0.5 MB (runtime 216 KB, icon font 180 KB and its CSS 14 KB, Bootstrap CSS about 31 KB and JS 24 KB), D3, Observable Plot and Inputs about 0.17 MB, full Plotly.js 4.4.0 1.44 MB. Total is about 2.1 MB with the full Plotly bundle, the library through which the first-round file counts the five visuals. Without Plotly, with every chart drawn in Observable Plot, it is about 0.7 MB and heavy_page would be false."
+  filter_response:
+    class: 5
+    shows_progress: false
+    note: "A month filter written in Observable JS recomputes the filtered data in the browser and redraws only the dependent cells; no request is sent. The runtime marks a pending cell with a CSS class, but Quarto's Observable stylesheet gives it no visible style; with small summary tables there should be little or no wait to signal. Charts made in Python do not react to these inputs, so filtered charts must be drawn in Observable JS."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0.5
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "BigQuery: Google's client library called in a Python or R cell. Charts: a separate library (Plotly) or the bundled Observable Plot, both written as code. Filters and layout: Quarto supplies pages, rows, cards, sidebars and input widgets; the author writes the filter logic and passes data to it. Refresh: a scheduled CI workflow the owner adds. Hosting: GitHub Pages, a static host."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: true
+    browser_runtime: false
+    note: "Shiny-backed document on Posit Connect. The page loads Quarto's Bootstrap page (about 0.25 MB gzipped), Shiny's client (40 KB plus jQuery 31 KB) and, with Plotly charts, 1.44 MB more; the full total with chart widgets was not measured. Connect defaults to MinProcesses 0 and a 5-second idle timeout for Shiny, so the first visit after a quiet spell starts a new process. Code in a setup cell runs at that start, so BigQuery is queried before the first chart unless the author adds a stored extract. Raising MinProcesses avoids the cold start."
+  filter_response:
+    class: 4
+    shows_progress: true
+    note: "When data is loaded once in a setup cell, as the docs advise, the server filters it in memory and Shiny re-renders only outputs that depend on the changed input. If the author queries BigQuery inside a reactive function instead, each change queries the warehouse. Shiny for Python enables busy indicators by default: a spinner on recalculating outputs and a pulsing banner at the top of the page."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 0.5
+    scheduled_refresh: 1
+    hosting: 0.5
+    sign_in: 1
+    permissions: 0.5
+    note: "Hosting: Posit Connect is self-managed, so the company runs one server. Refresh: Connect cannot schedule Shiny-backed documents and says they show the latest data when refreshed; it can schedule static Quarto documents. Data loaded in a setup cell is only as fresh as the running process, so a busy app needs a timed reload in code. Sign-in and per-dashboard access lists come with Connect; row-level and per-user checks are written in Shiny code, hence 0.5 for permissions."
+drawbacks:
+  - "By default a Shiny-backed Quarto document runs all its Python code each time a user connects; slow loading code must be moved to a setup cell (https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/shiny-python/execution.qmd)."
+  - "Posit Connect keeps no idle Shiny process by default, so visits after a quiet period wait for startup (https://docs.posit.co/connect/admin/process-management/index.html)."
+  - "Client-side filters need the filtered data in the page or in a file the browser downloads, so page weight grows with data size (https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/observable.qmd)."
+unverified:
+  - "Portfolio page weight is a sum of gzipped source and npm files, not a measured page. It sits close to the 2 MB line, and heavy_page is true only with the full Plotly bundle. The compiled Quarto theme, fonts and project data are not included; Bootstrap 5.3.3 stands in for the theme CSS, and current npm versions stand in for the pinned D3, Plot and Inputs versions."
+  - "The Plotly.js version shipped by plotly.py may differ from 4.4.0."
+  - "Company page weight is inferred; heavy_page is set to the less favorable value."
+  - "Portfolio shows_progress is false because no indicator was found; whether a visitor would ever notice a wait was not tested."
+  - "Busy indicators on Quarto-generated Shiny pages are inferred from the shared dependency list in Shiny's source, not seen running."
+  - "Charts, and filters and layout, are set to 0.5 as the less favorable reading; Quarto bundles Observable Plot and input widgets, which could support 1."
+  - "Class 4 assumes the summary tables fit in server memory and the author follows the setup-cell advice."
+  - "A few keyword searches of Quarto's GitHub issues, judged by title only, showed no slowness report about dashboards; issue texts were not read."
+sources:
+  - https://raw.githubusercontent.com/quarto-dev/quarto-cli/main/src/resources/formats/html/ojs/quarto-ojs-runtime.js
+  - https://raw.githubusercontent.com/quarto-dev/quarto-cli/main/src/resources/formats/html/ojs/quarto-ojs.css
+  - https://raw.githubusercontent.com/quarto-dev/quarto-cli/main/src/resources/formats/html/bootstrap/dist/bootstrap-icons.woff
+  - https://raw.githubusercontent.com/quarto-dev/quarto-cli/main/src/resources/formats/html/bootstrap/dist/bootstrap.min.js
+  - https://raw.githubusercontent.com/quarto-dev/quarto-cli/main/src/resources/jupyter/lang/python/setup.py
+  - https://www.npmjs.com/package/plotly.js-dist-min
+  - https://www.npmjs.com/package/@observablehq/plot
+  - https://www.npmjs.com/package/@observablehq/inputs
+  - https://www.npmjs.com/package/d3
+  - https://www.npmjs.com/package/bootstrap
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/observable.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/shiny-python/index.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/shiny-python/execution.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/publishing/rstudio-connect.qmd
+  - https://raw.githubusercontent.com/posit-dev/py-shiny/main/shiny/html_dependencies.py
+  - https://raw.githubusercontent.com/posit-dev/py-shiny/main/shiny/ui/_html_deps_py_shiny.py
+  - https://raw.githubusercontent.com/posit-dev/py-shiny/main/CHANGELOG.md
+  - https://docs.posit.co/connect/admin/process-management/index.html
+  - https://docs.posit.co/connect/user/scheduling/index.html

@@ -1,0 +1,36 @@
+tool: Plotly Dash
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: true, browser_runtime: false, note: "The Dash framework (React plus dash-renderer) and all of plotly.js load. Measured in the dash 4.5.2 and plotly 7.3.0 wheels: about 5.9 MB of JavaScript uncompressed, about 1.7 MB if gzipped, of which plotly.min.js is 4.7 MB (1.44 MB gzipped). Dash's own compression is off by default (compress=False). Callbacks query BigQuery with no cache unless the author adds one. A sleeping Plotly Cloud app stops after 15 minutes idle and the next request waits 10 to 30 seconds. Python runs on the server, not in the browser."}
+  filter_response: {class: 2, shows_progress: true, note: "The filter calls a Python callback on the server. Only the charts wired to it update, but the callback queries BigQuery again: Dash has no result cache by default. Memoization (Flask-Caching, background callback caching), data held in server memory, or clientside callbacks are documented options the author must code. By default the only visible sign of work is the browser tab title changing to 'Updating...'; an on-page spinner needs the built-in dcc.Loading component."}
+  services: 0
+  parts: {bigquery_connection: 0.5, charts: 1, filters_and_layout: 0.5, scheduled_refresh: 1, hosting: 1, note: "BigQuery: glue code with Google's client library. Charts: all five visuals are built in. Filters and layout: ready-made components, but the author writes the callbacks and page layout. Refresh: a live query runs when the page is viewed; no scheduler is used. Hosting: Plotly Cloud, run by the vendor."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: false, browser_runtime: false, note: "Same framework and plotly.js bundle as the portfolio case. BigQuery is queried first by default; Dash Enterprise includes a @schedule decorator that precomputes results into server memory, but the author must add it to each function. No sleep mode was found for Dash Enterprise; its scheduler runs as a thread inside the app process."}
+  filter_response: {class: 2, shows_progress: true, note: "Same callback behavior: only the affected charts update, with a new BigQuery query and no cache by default. With @schedule, or a cache the author adds, the callback can answer from server memory instead. The default sign of work is the browser tab title; dcc.Loading adds an on-page spinner."}
+  services: 2
+  parts: {bigquery_connection: 0.5, charts: 1, filters_and_layout: 0.5, scheduled_refresh: 1, hosting: 0.5, sign_in: 1, permissions: 0.5, note: "Refresh: live query on view, and @schedule is part of Dash Enterprise. Hosting: vendor software on the company's own servers. Sign-in: supplied by Dash Enterprise. Permissions: access per app by user or group is supplied; row-level and per-user checks are written in callbacks."}
+drawbacks:
+  - "Users report that the plotly.js bundle is large and slow to load in Dash (https://community.plotly.com/t/smaller-version-of-async-plotlyjs-js-its-so-big-and-loads-so-slow/42247)."
+  - "Plotly's performance page says the main limitation is likely the callbacks in the app's own code (https://dash.plotly.com/performance)."
+  - "The first request to a sleeping Plotly Cloud app waits 10 to 30 seconds (https://dash.plotly.com/plotly-cloud/compute)."
+  - "@schedule functions run at app startup by default, so many expensive ones lengthen startup, and large results use memory in each worker (https://plotly.com/blog/pre-compute-once-serve-instantly-dash-enterprise-schedule-decorator/)."
+  - "The 4.x changelog lists fixed slowdowns: pattern-matching callbacks (#3881) and pages getting slower as callbacks append children (#3948) (https://github.com/plotly/dash/blob/dev/CHANGELOG.md)."
+unverified:
+  - "Page weight comes from file sizes in the packages for a page with charts and a dropdown, not from a measured page load. Whether Plotly Cloud or Dash Enterprise compresses responses is unknown. heavy_page is true either way, because a full framework loads."
+  - "queries_warehouse and class 2 assume the default code pattern, where callbacks query BigQuery without a cache. An app that loads the small tables into server memory would answer filters from memory."
+  - "BigQuery's own result cache was not counted, because it is not a Dash feature."
+  - "No sleep on Dash Enterprise is inferred from the in-process scheduler; its scaling page was found in search but not read."
+  - "Company services counts the Kubernetes cluster and the Dash Enterprise platform on it, the less favorable count. Search results also show a single-server install, which would be 1; that page was not read."
+  - "The forum thread on bundle size was seen only as a search result title."
+sources:
+  - https://dash.plotly.com/performance
+  - https://dash.plotly.com/plotly-cloud/compute
+  - https://plotly.com/blog/pre-compute-once-serve-instantly-dash-enterprise-schedule-decorator/
+  - https://pypi.org/project/dash/4.5.2/
+  - https://pypi.org/project/plotly/7.3.0/
+  - https://github.com/plotly/dash/blob/dev/dash/dash.py
+  - https://github.com/plotly/dash/blob/dev/dash/resources.py
+  - https://github.com/plotly/dash/blob/dev/dash/dash-renderer/src/observers/documentTitle.ts
+  - https://github.com/plotly/dash/blob/dev/CHANGELOG.md
+  - https://dash.plotly.com/dash-enterprise/install-cloud-marketplace
+  - https://community.plotly.com/t/smaller-version-of-async-plotlyjs-js-its-so-big-and-loads-so-slow/42247

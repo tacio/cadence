@@ -1,0 +1,68 @@
+tool: Vizro
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: true
+    browser_runtime: false
+    note: "Gzipped sizes from the published PyPI packages: plotly.min.js 1.45 MB, dash_ag_grid.min.js 0.36 MB, icon font 0.27 MB, dash_mantine_components.js 0.25 MB, Dash core components, renderer, React and Bootstrap components about 0.3 MB; together about 2.6 MB. Dash's compress option is off by default, so without it or a compressing proxy more is sent (plotly.min.js alone is 4.7 MB raw). The page opens with empty charts, then a server callback loads data and fills them. Vizro's cache is off by default, so a dynamic data function runs its query on each page load; charts sharing one data source share one query. Cloud Run without a warm instance has a cold start after a quiet period."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "With dynamic data (needed for refresh without a restart) and default settings, a filter change makes one server callback that reruns the data function for the targeted charts, filters in pandas and redraws only those charts. The cache is NullCache by default, so this queries BigQuery each time. Setting data_manager.cache (a few lines, 5 minute default timeout), or using static data loaded at server start, answers from server memory or files instead, which would be class 4. Every chart is wrapped in dcc.Loading (the old chart fades to 30 percent under a spinner) and the header has a progress indicator."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    note: "BigQuery: a short Python function using Google's client, or a Kedro GBQTableDataset. Charts: Plotly Express and built-in KPI cards. Filters and layout: configured models. Refresh: dynamic data reruns on page load, or after a cache timeout you set. Hosting: a container on Cloud Run."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Same page weight and same default of no cache as the portfolio case. The edition being scored keeps one instance always warm, so no cold start is counted."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "Same as the portfolio case: the default has no cache, so a filter change queries the warehouse. With a cache set (the docs name FileSystemCache or Redis for several workers) it would be class 4."
+  services: 2
+  parts:
+    bigquery_connection: 0.5
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    sign_in: 0.5
+    permissions: 0.5
+    note: "Sign-in: Cloud Run Identity-Aware Proxy, a separate product. Permissions: the same proxy decides who opens which service, one service per access group; row-level and per-user content must be written by the owner. Vizro itself supplies neither."
+drawbacks:
+  - "A user reported a page with a treemap and an AG Grid table on about 35,000 rows taking a long time to render in the browser (no timing given, Vizro 0.1.21). Maintainers suggested caching, more Gunicorn workers, pre-filtering and pagination; the user reported a clear improvement after adding workers and showing less data. Closed. https://github.com/mckinsey/vizro/issues/862"
+  - "A user reported browser memory above 2 GB and a page that could not load with a filter on a column of 80,000 customers. Closed. This is far more values than a month filter has. https://github.com/mckinsey/vizro/issues/1403"
+  - "The docs warn that performance may suffer when data loading is slow, because a dynamic data function runs on every refresh unless the cache is turned on. https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/data.md"
+unverified:
+  - "Page weight is added up from package files, not measured in a browser. That dash_ag_grid.min.js loads on pages without a table is inferred from Dash serving the scripts of every imported component library; without it the total is about 2.3 MB, still above 2 MB."
+  - "Filter class and warehouse query follow the default (dynamic data, no cache). The docs present the cache as a small setting; with it, repeat visits and filter changes within the timeout do not query BigQuery."
+  - "BigQuery's own 24-hour result cache may answer repeated identical queries. It was not counted, because the request still goes to BigQuery."
+  - "Company services: the number of access groups is not given. 2 is the smallest count that fits 'one service per access group'; a single group would be 1. The 13 USD price in the first-round facts covers one warm service."
+  - "Company permissions at 0.5 counts only the proxy's access per service. Row-level rules alone would be 0."
+  - "Length of a cold start on Cloud Run was not found."
+sources:
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/data.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/run-deploy.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/docs/pages/user-guides/kedro-data-catalog.md
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/src/vizro/managers/_data_manager.py
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/src/vizro/actions/_update_targets.py
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/src/vizro/actions/_actions_utils.py
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/src/vizro/models/_components/graph.py
+  - https://github.com/mckinsey/vizro/blob/main/vizro-core/src/vizro/models/_dashboard.py
+  - https://github.com/mckinsey/vizro/issues/862
+  - https://github.com/mckinsey/vizro/issues/1403
+  - https://pypi.org/project/vizro/1.0.1/
+  - https://pypi.org/project/dash/4.5.2/
+  - https://pypi.org/project/plotly/7.3.0/
+  - https://pypi.org/project/dash-ag-grid/35.3.0/
+  - https://pypi.org/project/dash-mantine-components/2.8.1/

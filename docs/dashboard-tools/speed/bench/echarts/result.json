@@ -1,0 +1,7 @@
+{
+  "tool": "Apache ECharts, static page",
+  "runs": 5,
+  "page_mb": 0.38,
+  "first_chart_s": 0.46,
+  "filter_s": 0.03
+}

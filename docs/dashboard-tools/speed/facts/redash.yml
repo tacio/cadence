@@ -1,0 +1,63 @@
+tool: Redash
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: 'Full single-page app: webpack config sets no route-level lazy loading, and the public dashboard uses the same bundle as the editor. Compressed size of three of its libraries, measured from npm at the locked versions (gzip -9): plotly.js 3.7.0 about 1.46 MB (the source imports the full build), antd 0.29 MB, ace-builds 0.13 MB, so about 1.9 MB before Redash''s own code, other libraries, styles and fonts. No warehouse query on a normal visit: Redash keeps each query''s last result in PostgreSQL and by default returns it whatever its age; only a query with no stored result goes to BigQuery. Always-on containers, so no wake-up.'
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: 'Class 5 is for a Query Filter: the month column is aliased month__filter in each query and ''Use Dashboard Level Filters'' is ticked. The docs say it limits data after it is loaded into the browser and is ideal for smaller datasets; the note on aliases names BigQuery. It is applied in the browser, also on public dashboards. It offers listed values (single or multi-select), not a date range. The other built-in route, a Query Parameter (date or date range), would be class 2: applying it re-runs every affected widget''s query with max_age 0, which skips Redash''s stored results; only affected widgets reload, with a spinner and timer.'
+  services: 8
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    note: 'BigQuery data source, visualizations, dashboard grid with filters, and per-query refresh schedules are built in. No vendor hosting; the owner runs the containers on a server. Services: server, scheduler, three worker containers, Redis, PostgreSQL and nginx in the official production compose file; they can share one machine.'
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: 'Full single-page app: webpack config sets no route-level lazy loading, and the public dashboard uses the same bundle as the editor. Compressed size of three of its libraries, measured from npm at the locked versions (gzip -9): plotly.js 3.7.0 about 1.46 MB (the source imports the full build), antd 0.29 MB, ace-builds 0.13 MB, so about 1.9 MB before Redash''s own code, other libraries, styles and fonts. No warehouse query on a normal visit: Redash keeps each query''s last result in PostgreSQL and by default returns it whatever its age; only a query with no stored result goes to BigQuery. Always-on containers, so no wake-up.'
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: 'Class 5 is for a Query Filter: the month column is aliased month__filter in each query and ''Use Dashboard Level Filters'' is ticked. The docs say it limits data after it is loaded into the browser and is ideal for smaller datasets; the note on aliases names BigQuery. It is applied in the browser, also on public dashboards. It offers listed values (single or multi-select), not a date range. The other built-in route, a Query Parameter (date or date range), would be class 2: applying it re-runs every affected widget''s query with max_age 0, which skips Redash''s stored results; only affected widgets reload, with a spinner and timer.'
+  services: 8
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    sign_in: 1
+    permissions: 1
+    note: 'BigQuery data source, visualizations, dashboard grid with filters, and per-query refresh schedules are built in. No vendor hosting; the owner runs the containers on a server. Sign-in is built in (password, Google OAuth, OIDC, SAML, LDAP, JWT). Permissions are built in as groups with access per data source, not per dashboard, and there is no row-level rule. Services: server, scheduler, three worker containers, Redis, PostgreSQL and nginx in the official production compose file; they can share one machine.'
+drawbacks:
+- 'User report, version 8.0.0, 2021: a dashboard with nine scatter plots of about 14,500 rows each took about 4 minutes to load while the query took 500 ms; returning about 1,400 rows improved it significantly (https://discuss.redash.io/t/slow-dashboard-loading-time/8183)'
+- 'User report after upgrading v8 to v10: large dashboards were slow on v8 and failed to load on v10; no confirmed cause in the thread (https://github.com/getredash/redash/discussions/6953)'
+- 'Docs: Query Filters are not suitable for especially large data sets or results with hundreds or thousands of distinct values (docs/user-guide/querying/query-filters.md)'
+- 'Source: a changed dashboard parameter always re-runs the query, even if a result for that value is stored (client/app/pages/dashboards/hooks/useDashboard.js, refreshDashboard)'
+- 'Docs: dashboards show the last stored result, so data can be stale or mixed in age unless queries are scheduled (docs/user-guide/dashboards/dashboard-editing.md)'
+unverified:
+- 'Filter class depends on the filter type chosen: 5 with a Query Filter, 2 with a Query Parameter. 5 is recorded because the use case reads small summary tables; the first-round file describes parameters.'
+- The first-round file says a parameter change re-runs the query 'unless a cached result exists'; the current source sends max_age 0, which skips the cache. Read in code, not observed. BigQuery's own result cache may still answer.
+- 'Total page weight was not measured: the app was not built. Over 2 MB is inferred from the three libraries plus the rest of the app; even if below, it is a full application.'
+- 'Whether the redash/nginx image compresses responses: its configuration could not be fetched. Without compression the page is several times heavier (plotly.js alone 4.9 MB).'
+- Filter behavior was read from docs and source, not seen running.
+sources:
+- 'https://github.com/getredash/redash (master, commit 9c5f14b: webpack.config.js, pnpm-lock.yaml, viz-lib/src/visualizations/chart/plotly/index.ts, client/app/services/widget.js, client/app/services/query.js, client/app/pages/dashboards/hooks/useDashboard.js, client/app/pages/dashboards/PublicDashboardPage.jsx, client/app/components/visualizations/VisualizationRenderer.jsx, redash/handlers/query_results.py, redash/models/__init__.py, redash/authentication/, docs/)'
+- https://redash.io/help/user-guide/querying/query-filters
+- https://redash.io/help/user-guide/querying/query-parameters
+- https://github.com/getredash/setup/blob/master/data/compose.yaml
+- https://registry.npmjs.org/plotly.js/-/plotly.js-3.7.0.tgz
+- https://registry.npmjs.org/antd/-/antd-4.24.16.tgz
+- https://registry.npmjs.org/ace-builds/-/ace-builds-1.44.0.tgz
+- https://discuss.redash.io/t/slow-dashboard-loading-time/8183
+- https://github.com/getredash/redash/discussions/6953
