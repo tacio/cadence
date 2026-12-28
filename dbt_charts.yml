@@ -3,3 +3,5 @@ sources:
   cadence:
     type: dbt_profile
     target: prod   # the marts in the `cadence` dataset, as in profiles.example.yml
+
+published_to: "https://dbtcharts.com/ubiquiser/cadence"

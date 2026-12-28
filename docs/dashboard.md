@@ -10,13 +10,19 @@ locally or on the hosted version. The data window is fixed (Sep 2024 to Apr 2025
 
 ## What was tested
 
-- `dct validate --strict` passes, and it checks every table and column against the dbt models.
+- `dct validate` passes, and it checks every table and column against the dbt models. With `--strict` it fails, only because of the warning below.
 - The month filter updates all four tiles and both charts. With stored query results a change took 0.7 seconds on one machine.
 - On the local server the page goes blank for over a second on each filter change, because `dct serve` reloads the whole page.
 - The April 2025 tiles should read 6.41M MAU, 741K average DAU, 11.6% stickiness and a 0.98 quick ratio, matching the README.
 - `dct validate` warns that it can't read the columns of `mart_kpi_daily`, because the model builds them with a loop. The warning is harmless.
 
-Not tested: the hosted version. Use it only if its free plan allows a public link and a filter change takes about a second or less.
+**Hosted version, tested on 2026-12-28:**
+
+- The free plan allows a public link, and the page doesn't go blank: each widget shows a spinner.
+- The first choice of each month takes 12 seconds, and 0.7 seconds once its result is stored. Of the 12 seconds, 10.5 pass before
+  dbt Charts sends any query; BigQuery needs about 1.
+
+It misses the target of about a second per filter change, so the static page stays the public one.
 
 ## 1. See it locally, with the month filter
 
@@ -68,12 +74,13 @@ gcloud iam service-accounts keys create /tmp/dct-key.json --iam-account $SA
 .venv/bin/dct cloud connection create --org <org> --type bigquery --keyfile /tmp/dct-key.json \
   --set project=$GCP_PROJECT --set dataset=cadence --project <project> --map-all-sources
 rm /tmp/dct-key.json /tmp/ds.json
+.venv/bin/dct cloud render user-growth --org <org> --project <project>   # the first render can fail if it ran before the connection
 .venv/bin/dct cloud status --org <org>     # says what is still missing
 
-# test 1: public link
+# public link
 .venv/bin/dct cloud public allow --org <org>
 .venv/bin/dct cloud public allow --org <org> --project <project>
 .venv/bin/dct cloud access general public --org <org> --project <project>
 ```
 
-Then open the link in a private window (test 1) and change the month a few times (test 2).
+Connecting writes a `published_to` line into `dbt_charts.yml`; commit it. After a push, `dct cloud project sync` updates the hosted page right away.
