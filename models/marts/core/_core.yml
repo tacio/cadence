@@ -81,7 +81,7 @@ models:
                 min_value: "'2011-02-01'"
                 max_value: "'{{ var(\"window_end\") }}'"
       - name: seen_before_window
-        description: True if the account has a public event before the window start (found by the backfill).
+        description: True if the account's first public event (found by the backfill) is before the window start.
       - name: first_active_month
         description: Month of first_seen_date. The cohort key, and what "new" means in the lifecycle.
       - name: first_window_date
