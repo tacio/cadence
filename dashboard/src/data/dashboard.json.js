@@ -1,5 +1,5 @@
 // Grain: one JSON file for the page. Runs at build time, never in the browser.
-// The CSV files beside it are exports of the mart_ tables (aggregates only). Nothing is recalculated here:
+// The CSV files beside it are exports of the mart_ tables (aggregates only, scripts/export_dashboard_data.sh). Nothing is recalculated here:
 // the loader renames columns, drops the ones the page doesn't draw, and leaves out the warm-up month.
 import {readFileSync} from "node:fs";
 

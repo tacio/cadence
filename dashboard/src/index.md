@@ -89,5 +89,5 @@ const month = Generators.input(picker);
 
 <footer>
 <p>Source: <a href="https://www.gharchive.org">GH Archive</a>, public events only, days in UTC. The data ends in April 2025 because GH Archive has been <a href="https://github.com/tacio/cadence/blob/main/docs/source-gap/README.md">losing events since 24 May 2025</a>.</p>
-<p>Built from the dbt models in <a href="https://github.com/tacio/cadence">tacio/cadence</a>. This page is a trial; the current dashboard is <a href="https://tacio.github.io/cadence/dashboard/">here</a>.</p>
+<p>Built from the dbt models in <a href="https://github.com/tacio/cadence">tacio/cadence</a>, where every definition and test is documented.</p>
 </footer>

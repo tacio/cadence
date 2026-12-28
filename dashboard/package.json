@@ -1,10 +1,10 @@
 {
-  "name": "cadence-observable-trial",
+  "name": "cadence-dashboard",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "observable preview",
-    "build": "rm -rf ../docs/observable && observable build"
+    "build": "rm -rf ../docs/dashboard && observable build"
   },
   "engines": {
     "node": ">=20"

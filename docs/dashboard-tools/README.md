@@ -2,8 +2,13 @@
 
 A comparison of 34 dashboard tools for this project, scored on 18 criteria. Measured and scored on 2026-12-27.
 
-**Status: decided on 2026-12-28.** dbt Charts replaced Data Studio (see [docs/dashboard.md](../dashboard.md)). It is published as a static page, so the two tests
-below still apply only if the hosted version is used later.
+**Status: decided on 2026-12-28, against this ranking.** The dashboard is built with [Observable Framework](../dashboard.md), 18th in the matrix.
+
+1. dbt Charts replaced Data Studio first, on one condition: a filter change on its hosted page had to take about a second. It took 12.
+2. The same page was then built in Observable Framework. A month change took about 0.04 seconds, and it looked far better side by side.
+3. The scores below are unchanged. The matrix gave Framework 5.0 for speed and 4.5 for visual appeal, near the top in both, and marked it down for
+   maturity (2.0) and AI-readiness (2.8). Those matter less for one public page whose data never changes. Scoring tools from facts and
+   documents didn't show how much the look would matter; building one page in each did.
 
 ## Result
 

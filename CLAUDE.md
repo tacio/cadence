@@ -14,6 +14,7 @@ Current version: **v2**. Hypothesis: incremental, partition-aware models cover t
 - `seeds/` event_type_tiers (contributor vs light) and known_bots; `macros/` load-range and rolling-count helpers
 - `scripts/backfill_base_user_day.sh` full refresh of base_user_day in monthly batches (each under the 10 GiB prod cap)
 - `tests/` singular dbt tests (business rules); `analyses/` one-off SQL compiled by dbt (not run by `dbt build`)
+- `dashboard/` Observable Framework source of the dashboard; `npm run build` writes `docs/dashboard` (see `docs/dashboard.md`)
 - `docs/dbt/index.html` static dbt docs site (`dbt docs generate --target prod --static`, then copy target/static_index.html)
 - `docs/cost-log.md` every query against GH Archive with measured bytes
 - `docs/decisions.md` one line per decision, newest first

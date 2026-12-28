@@ -4,7 +4,7 @@
 GitHub, and this project tracks it the way a growth team would: DAU, WAU, MAU, stickiness, and
 how many users are new, retained, resurrected or churned each month.
 
-**Dashboard:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/) (dbt Charts, built from [`charts/user-growth.yml`](charts/user-growth.yml))  
+**Dashboard:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/) (Observable Framework, source in [`dashboard/`](dashboard))  
 **Data model docs:** [dbt docs site](https://tacio.github.io/cadence/dbt/) (every model, column, test and the lineage graph)  
 **Dashboard tool study:** [34 tools scored on 18 criteria](docs/dashboard-tools/README.md) (decision matrix, permissions, speed test)  
 
@@ -69,8 +69,8 @@ int_human_activity_daily  (view: bots removed)
 All transformation logic lives in [dbt](https://www.getdbt.com/) models under [`models/`](models), in layers:
 `base_` is the only model that reads GH Archive, `stg_` cleans it, `int_` holds reusable building blocks,
 `dim_` and `fct_` are the dimensional model, and `mart_` tables are small and dashboard-ready.
-The dashboard reads only `mart_` tables. It is one YAML file rendered with dbt Charts:
-[docs/dashboard.md](docs/dashboard.md) has the steps, and [docs/dashboard-tools](docs/dashboard-tools/README.md) why it replaced Data Studio.
+The dashboard reads only `mart_` tables. It is a static page built with Observable Framework that ships its data with it, so opening it or
+changing the month never queries BigQuery. [docs/dashboard.md](docs/dashboard.md) has the steps, and [docs/dashboard-tools](docs/dashboard-tools/README.md) the tool study.
 
 ## Engineering highlights
 

@@ -1,0 +1,20 @@
+version: 2
+
+exposures:
+  - name: user_growth_dashboard
+    label: GitHub user activity dashboard
+    type: dashboard
+    maturity: high
+    url: https://tacio.github.io/cadence/dashboard/
+    description: >
+      The public dashboard, a static page built with Observable Framework (dashboard/).
+      It reads CSV exports of these marts, so rerun scripts/export_dashboard_data.sh when one of them changes.
+    depends_on:
+      - ref('mart_kpi_daily')
+      - ref('mart_kpi_monthly')
+      - ref('mart_lifecycle_monthly')
+      - ref('mart_cohort_retention')
+      - ref('mart_l28_histogram')
+      - ref('mart_bot_share_monthly')
+    owner:
+      name: Tacio

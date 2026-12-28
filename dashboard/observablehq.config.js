@@ -1,8 +1,8 @@
-// Observable Framework trial. Builds a static site into docs/observable, which GitHub Pages serves as is.
+// The dashboard, built with Observable Framework. Builds a static site into docs/dashboard, which GitHub Pages serves as is.
 export default {
   title: "GH Cadence",
   root: "src",
-  output: "../docs/observable",
+  output: "../docs/dashboard",
   pages: [],
   sidebar: false,
   toc: false,
