@@ -23,6 +23,7 @@ Not tested: the queries on BigQuery, and the hosted version.
 ## 1. See it with real data
 
 ```bash
+git fetch origin && git switch feat/dbt-charts-trial   # until the pull request is merged
 export GCP_PROJECT=<your project id>
 export DO_NOT_TRACK=1                      # dct sends anonymous usage statistics unless this is set
 uv pip install -p .venv/bin/python "dbt-charts[bigquery]~=1.0"   # without uv, see below
