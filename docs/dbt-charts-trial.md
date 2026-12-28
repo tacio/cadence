@@ -21,8 +21,8 @@ With stand-in data in the same tables, on one machine:
 The page also runs on the real BigQuery tables (2026-12-28). On this local server it goes blank for over a second on each filter change,
 because `dct serve` reloads the whole page. The dbt Charts source code says the hosted version updates the page in place instead.
 
-The June tiles read 5.68M MAU, 632K average DAU, 10.7% stickiness and a 0.86 quick ratio. They differ a little from this repo's README because
-the `cadence` tables already hold v2 ([pull request 3](https://github.com/tacio/cadence/pull/3)), which removes more bots and starts in December 2025.
+The April 2025 tiles should read 6.41M MAU, 741K average DAU, 11.6% stickiness and a 0.98 quick ratio. They differ a little from this repo's README because
+the `cadence` tables already hold v2 ([pull request 3](https://github.com/tacio/cadence/pull/3)), which removes more bots and covers October 2024 to April 2025.
 
 **Until pull request 3 is merged, don't run `dbt build --target prod` from this branch or `main`.** It would replace the v2 tables with v1.
 After the merge, `dct validate` warns that it can't read the columns of `mart_kpi_daily`, because v2 builds them with a loop. The warning is harmless.

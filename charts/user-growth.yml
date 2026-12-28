@@ -1,5 +1,5 @@
 # Trial rebuild of page 1 of the Data Studio dashboard. Reads mart_ tables only.
-title: "GitHub Users Since Dec 2025: MAU Grew Until April, Then Fell 11%"
+title: "GitHub Users, Oct 2024 to Apr 2025: A Holiday Dip, Then 18% Growth"
 text: "Source: GH Archive, bots removed. [github.com/tacio/cadence](https://github.com/tacio/cadence)"
 source: cadence
 notes: "Active users (DAU, WAU, MAU), stickiness and user lifecycle by month, from the growth marts."
