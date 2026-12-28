@@ -161,3 +161,8 @@ Only the first query reads GH Archive; the rest read its temporary copy (`cadenc
 Checks: 1,245,610,089 events loaded, equal to the day-table count on all 242 days; all tests pass; the hand check matches
 on both days (770,128 and 791,967 accounts). **v2 total: 465 GiB, 45% of the free tier, $0** (306 + 16.8 + 142.6;
 the bot pilot is counted apart). The reload hit the ~0.2 TiB daily quota at the end of the day.
+
+### Dashboard
+| Step | Billed |
+| --- | --- |
+| Render charts/user-growth.yml as a static page and image (2026-12-28) | 50 MiB |

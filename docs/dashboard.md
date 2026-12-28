@@ -1,36 +1,26 @@
-# dbt Charts trial
+# Dashboard
 
-Page 1 of the Data Studio dashboard, rebuilt as [`charts/user-growth.yml`](../charts/user-growth.yml). It reads the `mart_` tables and
-`dim_date` through `ref()`, and adds a month filter. The Data Studio dashboard stays the live one.
+One page, [`charts/user-growth.yml`](../charts/user-growth.yml), built with [dbt Charts](https://docs.dbtcharts.com). It reads the `mart_` tables and
+`dim_date` through `ref()`. It replaced the Data Studio dashboard on 2026-12-28 ([why](dashboard-tools/README.md)).
 
-**Keep dbt Charts only if both are true:**
+**Public page:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/). It is a snapshot, so the month filter works only
+locally or on the hosted version. The data window is fixed (Sep 2024 to Apr 2025), so the snapshot doesn't go out of date.
 
-1. The hosted page can be public on the free plan. The pricing page doesn't say.
-2. A filter change on the hosted page takes about a second or less, and the page doesn't go blank.
+**Not on the page yet:** retention, L28 and bot share. Their marts exist (`mart_cohort_retention`, `mart_l28_histogram`, `mart_bot_share_monthly`).
 
-If either fails, delete `charts/`, `dbt_charts.yml` and this file, and use Dash ([study](dashboard-tools/README.md)).
-
-## Tested so far
-
-With stand-in data in the same tables, on one machine:
+## What was tested
 
 - `dct validate --strict` passes, and it checks every table and column against the dbt models.
-- The month filter updates all four tiles and both charts.
-- A filter change took 0.7 seconds with stored query results. With the default labels on the lines it took 3 to 4 seconds, so the chart uses a legend.
+- The month filter updates all four tiles and both charts. With stored query results a change took 0.7 seconds on one machine.
+- On the local server the page goes blank for over a second on each filter change, because `dct serve` reloads the whole page.
+- The April 2025 tiles should read 6.41M MAU, 741K average DAU, 11.6% stickiness and a 0.98 quick ratio, matching the README.
+- `dct validate` warns that it can't read the columns of `mart_kpi_daily`, because the model builds them with a loop. The warning is harmless.
 
-The page also runs on the real BigQuery tables (2026-12-28). On this local server it goes blank for over a second on each filter change,
-because `dct serve` reloads the whole page. The dbt Charts source code says the hosted version updates the page in place instead.
+Not tested: the hosted version. Use it only if its free plan allows a public link and a filter change takes about a second or less.
 
-The April 2025 tiles should read 6.41M MAU, 741K average DAU, 11.6% stickiness and a 0.98 quick ratio, matching the README.
-
-`dct validate` warns that it can't read the columns of `mart_kpi_daily`, because the model builds them with a loop. The warning is harmless.
-
-Not tested: the hosted version.
-
-## 1. See it with real data
+## 1. See it locally, with the month filter
 
 ```bash
-git fetch origin && git switch feat/dbt-charts-trial   # until the pull request is merged
 export GCP_PROJECT=<your project id>
 export DO_NOT_TRACK=1                      # dct sends anonymous usage statistics unless this is set
 uv pip install -p .venv/bin/python "dbt-charts[bigquery]~=1.0"   # without uv, see below
@@ -47,9 +37,21 @@ Without uv, run `.venv/bin/python -m ensurepip` and then `.venv/bin/python -m pi
 
 BigQuery bills at least 10 MB per table read, so a view that isn't stored yet costs about 50 MB of the free 1 TiB.
 
-## 2. Put it online
+## 2. Publish it
 
-Do this after the branch is merged, because the platform reads the default branch.
+The public page is a static file that GitHub Pages serves from `docs/`. With the setup from step 1:
+
+```bash
+.venv/bin/dct render charts/user-growth.yml --no-cache --format html -o docs/dashboard/index.html
+.venv/bin/dct render charts/user-growth.yml --format png -o docs/dashboard.png
+```
+
+Commit both files; the page updates after the merge. It costs about 50 MB of BigQuery reads.
+
+## 3. Optional: the hosted version
+
+This brings the month filter to the public page. It needs a dbt Charts account and a read-only BigQuery key.
+The platform reads the default branch.
 
 ```bash
 # a read-only key that can see only the cadence dataset

@@ -4,12 +4,11 @@
 GitHub, and this project tracks it the way a growth team would: DAU, WAU, MAU, stickiness, and
 how many users are new, retained, resurrected or churned each month.
 
-**Live dashboard:** [Data Studio report](https://datastudio.google.com/reporting/58b14bde-d917-4609-bb66-40aceed57d6e) (Google Data Studio, formerly Looker Studio)
+**Dashboard:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/) (dbt Charts, built from [`charts/user-growth.yml`](charts/user-growth.yml))  
 **Data model docs:** [dbt docs site](https://tacio.github.io/cadence/dbt/) (every model, column, test and the lineage graph)  
 **Dashboard tool study:** [34 tools scored on 18 criteria](docs/dashboard-tools/README.md) (decision matrix, permissions, speed test)  
-**Dashboard as code, on trial:** [dbt Charts page](docs/dbt-charts-trial.md)
 
-![Dashboard, page 1](docs/dashboard.png)
+![Dashboard](docs/dashboard.png)
 
 ## What it answers (Oct 2024 to Apr 2025, public events, bots removed)
 
@@ -70,8 +69,8 @@ int_human_activity_daily  (view: bots removed)
 All transformation logic lives in [dbt](https://www.getdbt.com/) models under [`models/`](models), in layers:
 `base_` is the only model that reads GH Archive, `stg_` cleans it, `int_` holds reusable building blocks,
 `dim_` and `fct_` are the dimensional model, and `mart_` tables are small and dashboard-ready.
-The dashboard reads only `mart_` tables. Dashboard build steps: [docs/dashboard-guide.html](docs/dashboard-guide.html),
-and for the Depth page, [docs/dashboard-depth-page.md](docs/dashboard-depth-page.md).
+The dashboard reads only `mart_` tables. It is one YAML file rendered with dbt Charts:
+[docs/dashboard.md](docs/dashboard.md) has the steps, and [docs/dashboard-tools](docs/dashboard-tools/README.md) why it replaced Data Studio.
 
 ## Engineering highlights
 
