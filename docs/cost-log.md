@@ -120,3 +120,8 @@ backfill (~32), were not. Running the backfill first would have kept v2 near 26%
 Logical storage is now ~28 GiB, over the 10 GiB free tier: about $0.35 a month at $0.02/GiB. base_user_day compresses
 5x (logical 9.2 vs physical 1.9 GiB), so switching the dataset to physical storage billing would bring it back under
 the free tier. Dropping the unused v1 `user_day` saves 2.8 GiB.
+
+### Bot cutoff analysis (analyses/bot_cutoff.sql)
+| Query | Billed | Notes |
+| --- | --- | --- |
+| Histograms of events per user, by month and by day | **4.43 GiB** | dry run 4.43 GiB, run once; reads int_user_activity_daily and dim_users, never GH Archive |
