@@ -34,7 +34,9 @@ It looks healthy, but this is not proven.
 - The weekend dip is there every month.
 - Not checked: capture against GitHub's own star dates, because GitHub's API did not return them.
 - To watch: issue events surge on 57 days between 7 Oct 2024 and 22 Feb 2025, up to 706K a day against a median of 94K.
-  It looks like automation and could lift active users in those months.
+  On the peak day one account made 92% of them, and the accounts
+  already flagged as bots made 94%. In November, 87K accounts not flagged (1.5% of active users) did nothing but issue
+  events, so the effect on active users is at most small.
 
 ## What it means for the numbers
 - v2 describes GitHub in Oct 2024 to Apr 2025 (September is the warm-up month). It says nothing about 2026.

@@ -146,3 +146,18 @@ Only the first query reads GH Archive; the rest read its temporary copy (`cadenc
 | Events by day and type, Sep 2024 to Apr 2025, GH Archive (`type` only) | 14.70 GiB | dry run 14.70 GiB |
 | Stars per repo per day, 21 sample days, GH Archive (`type`, `repo.id`) | 2.07 GiB | for a comparison with GitHub's star dates that its API did not allow |
 | Dry run only: base_user_day's four columns, Sep 2024 to Apr 2025 | (50.16 GiB) | 5.7 to 6.9 GiB a month |
+
+### Reload of v2 onto Sep 2024 to Apr 2025
+| Step | Billed |
+| --- | --- |
+| Backup of the 2026 months, `base_user_day` to `base_user_day_2026` (copy job) | 0 |
+| 8 monthly batches: base_user_day (50.16 GiB of it from GH Archive) and int_user_activity_daily | 86.47 GiB |
+| Tests on those two tables, dbt build of the rest (82 steps) | 51.54 GiB |
+| One test rerun, sql/checks.sql, KPI reads, issue events on 30 Nov 2024 | 3.40 GiB |
+| Issue-only accounts, November 2024 | 1.03 GiB |
+| dbt docs and metadata | 0.11 GiB |
+| **Total** | **142.55 GiB** (approved stop: 150) |
+
+Checks: 1,245,610,089 events loaded, equal to the day-table count on all 242 days; all tests pass; the hand check matches
+on both days (770,128 and 791,967 accounts). **v2 total: 465 GiB, 45% of the free tier, $0** (306 + 16.8 + 142.6;
+the bot pilot is counted apart). The reload hit the ~0.2 TiB daily quota at the end of the day.
