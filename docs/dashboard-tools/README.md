@@ -2,11 +2,12 @@
 
 A comparison of 34 dashboard tools for this project, scored on 18 criteria. Measured and scored on 2026-12-27.
 
-**Status: proposal.** The live dashboard is still Data Studio.
+**Status: decided on 2026-12-28.** dbt Charts replaced Data Studio (see [docs/dashboard.md](../dashboard.md)). It is published as a static page, so the two tests
+below still apply only if the hosted version is used later.
 
 ## Result
 
-- **Data Studio, used today, ranks 31st of 34 for this project and 32nd for a company.** It is free and easy to
+- **Data Studio, used until 2026-12-28, ranks 31st of 34 for this project and 32nd for a company.** It is free and easy to
   share, but nothing about it lives in git, CI can't check it, and an agent can't build it.
 - **For this project the matrix ends in a tie: Plotly Dash 4.21, dbt Charts 4.20, Power BI 4.14.** Gaps this small are noise,
   so the choice comes down to what matters most:
@@ -204,6 +205,7 @@ tools and timed in Chrome, with a stand-in warehouse that takes one second per q
 
 - **Where the filter runs decides the speed.** In the browser or from server memory it takes 0.3 seconds or less. If the warehouse is asked again, it takes 1.3 to 3 seconds.
 - **dbt Charts takes over a second even when it has the answer stored,** because its server redraws the page. Its hosted version may differ.
+  In a later [trial](../dashboard.md), most of the wait came from the default labels on the lines. With a legend, a change took 0.7 seconds.
 - **The test corrected the rules.** Streamlit reruns its whole script on every change, and the first rules marked it down for that. It turned out to be
   faster than Dash, so that penalty was removed. Four tools were also marked as heavy but measured under 2 MB.
 
