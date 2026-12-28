@@ -2,7 +2,7 @@
 -- The user dimension (Kimball): who the user is, as opposed to what they did (the facts).
 --
 -- first_seen_date is the account's first public event in all of GH Archive (since 2011): the earlier of
--- the one-time history backfill (sql/02_user_first_seen.sql, events before the window) and the first
+-- the one-time history backfill (sql/02_user_first_seen.sql, events before 2025-11-01) and the first
 -- active day in the window. It is what makes "new user" mean new to GitHub, not new to our window.
 --
 -- is_likely_bot: GH Archive has no "is this a human" field, so four rules, strongest first:
@@ -50,7 +50,7 @@ select
   flagged.user_id,
   flagged.latest_login,
   least(coalesce(history.first_seen_date, flagged.first_window_date), flagged.first_window_date) as first_seen_date,
-  history.first_seen_date is not null as seen_before_window,
+  coalesce(history.first_seen_date < date '{{ var("window_start") }}', false) as seen_before_window,
   date_trunc(
     least(coalesce(history.first_seen_date, flagged.first_window_date), flagged.first_window_date), month
   ) as first_active_month,

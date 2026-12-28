@@ -18,6 +18,8 @@ how many users are new, retained, resurrected or churned each month.
 - **42% of public events are automation.** Fewer than 0.5% of accounts are flagged as bots (by [bot] login, a known-bots list, a bot-like login or more than 500 events in a day), and they produce 42% of the events in both December and June. Without the flag, "activity" would mostly measure CI pipelines.
 - **The archive leans ever more toward code.** The share of MAU that did a contributor action (push, pull request, review, issue, comment) rose from 85% in December to 95% in June, as stars and forks nearly vanished from the event stream. Treat light activity as undercounted.
 
+**Why not newer data?** GH Archive has been losing events since 24 May 2025, so newer months show the archive shrinking, not GitHub. [The evidence is here](docs/source-gap/README.md).
+
 ## Metric definitions
 
 A user is a GitHub account (`actor.id`) that `dim_users` does not flag as a likely bot. Active means at least one public event that UTC day. A contributor action is any event the [`event_type_tiers`](seeds/event_type_tiers.csv) seed marks as contributor (push, pull request, review, issue, comment, create, release, discussion); stars, forks and housekeeping are light.
@@ -39,12 +41,12 @@ A user is a GitHub account (`actor.id`) that `dim_users` does not flag as a like
 | Bot share | Share of accounts and events removed by the bot flag, by rule | `mart_bot_share_monthly` |
 
 Why 28 days for MAU: it holds exactly four of each weekday, so weekend dips cancel out.
-"New" depends on how far back history goes, so v2 looks it up in all of GH Archive: a one-time backfill reads two columns of every event since 2011 (146.6 GiB) to find each account's first public event. November 2025 is still loaded as a hidden warm-up month, because "retained" and "churned" need a previous month.
+"New" depends on how far back history goes, so v2 looks it up in all of GH Archive: a one-time backfill reads two columns of every event since 2011 (146.6 GiB) to find each account's first public event. September 2024 is still loaded as a hidden warm-up month, because "retained" and "churned" need a previous month.
 
 ## How it works (v2)
 
 ```
-githubarchive.day.20*  (public, ~3.6M events/day)        githubarchive.year.2011 … month.202510
+githubarchive.day.20*  (public, ~5.2M events/day)        githubarchive.year.2011 … month.202510
    │  4 columns, incremental: one run reads 1 to 2 day tables     │  2 columns, once by hand (sql/02, 146.6 GiB)
    ▼                                                              ▼
 base_user_day        155M rows, user × day, insert_overwrite   user_first_seen   first event per account, all years
@@ -78,7 +80,7 @@ and for the Depth page, [docs/dashboard-depth-page.md](docs/dashboard-depth-page
 - **Exact rolling distinct counts without a row explosion.** Each active day adds +1 to a user's window and removes it 7 or 28 days later (or at their next active day); a running sum gives exact WAU and MAU in one pass. The L28 histogram uses the same idea one level deeper: at each change point a user moves from one bucket to another, so a running sum per bucket gives every day's histogram without expanding 155M user-days into 4.3B rows.
 - **Tested, not assumed.** `dbt build` runs 71 tests: keys are unique and not null at every model's stated grain; states and ranges are valid; tiers add up to the event total; and five business rules hold (active this month = active last month + new + resurrected - churned; DAU ≤ WAU ≤ MAU; the L28 histogram sums to MAU every day; every cohort is 100% at month 0; a "new" user's first event falls in that month). A data-quality test fails any day whose DAU is more than 50% off its trailing week, which is how a GH Archive collection gap would show up. [`sql/checks.sql`](sql/checks.sql) matches account counts against a direct count from GH Archive.
 - **Guardrails in config.** Each dbt target has `maximum_bytes_billed` (5 GiB dev, 10 GiB prod), so a bad query fails instead of billing; the full refresh runs in monthly batches to stay under it. Dev tables expire after 7 days.
-- **Data quality caught before it became a chart.** GH Archive's daily volume collapses after July 2026 and heavy automated accounts crowd out everyone else from July 9, so the window stops at June 30; October 2025 has a near-empty day, so it starts in November. See [docs/decisions.md](docs/decisions.md).
+- **A broken source, caught and measured.** GH Archive's daily total looked steady in 2026, but the event mix, a missing weekend dip and independent star counts showed it was losing most events: 1.7% of stars captured in late June 2026. v2 moved to the last months before the break. See [why v2 uses Sep 2024 to Apr 2025](docs/source-gap/README.md).
 
 ## Versions
 

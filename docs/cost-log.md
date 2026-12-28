@@ -120,3 +120,29 @@ backfill (~32), were not. Running the backfill first would have kept v2 near 26%
 Logical storage is now ~28 GiB, over the 10 GiB free tier: about $0.35 a month at $0.02/GiB. base_user_day compresses
 5x (logical 9.2 vs physical 1.9 GiB), so switching the dataset to physical storage billing would bring it back under
 the free tier. Dropping the unused v1 `user_day` saves 2.8 GiB.
+
+## Bot heuristic pilot, June 2026 (2026-12-28)
+Only the first query reads GH Archive; the rest read its temporary copy (`cadence_dev.bot_pilot_events_202606`, expires after 7 days) or prod tables. `sql/04` and `sql/05` are on branch `analysis/bot-features`.
+
+| Query | Billed | Notes |
+| --- | --- | --- |
+| June 2026 event copy (type, account, repo, time) from `githubarchive.month.202606` | 3.70 GiB | 112.2M events, dry run 3.70 GiB |
+| Stars table, account features, star totals (first draft) | 3.67 + 4.57 + 0.01 GiB | the features draft was replaced by `sql/04` |
+| Events by type, June | 2.87 GiB | |
+| Events by type per month, then per day, Nov 2025 to Jun 2026 | 5.05 + 5.05 GiB | base_user_day |
+| `sql/04` account features | 4.35 GiB | 1,261,895 accounts |
+| `sql/05` stars | 4.06 GiB | 310,023 stars |
+| **Total** | **33.3 GiB** | |
+
+### Push-only check (2026-12-28)
+| Query | Billed | Notes |
+| --- | --- | --- |
+| Push, create and delete times, 22 to 26 June, from the June copy | 0.48 GiB | compared with GitHub's own last-push times |
+| Active accounts on any event vs pushes only, by month | 4.87 GiB | base_user_day, dim_users |
+
+## Source gap and new window (2026-12-28)
+| Query | Billed | Notes |
+| --- | --- | --- |
+| Events by day and type, Sep 2024 to Apr 2025, GH Archive (`type` only) | 14.70 GiB | dry run 14.70 GiB |
+| Stars per repo per day, 21 sample days, GH Archive (`type`, `repo.id`) | 2.07 GiB | for a comparison with GitHub's star dates that its API did not allow |
+| Dry run only: base_user_day's four columns, Sep 2024 to Apr 2025 | (50.16 GiB) | 5.7 to 6.9 GiB a month |

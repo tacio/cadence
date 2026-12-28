@@ -14,9 +14,10 @@ clean-targets: [target, dbt_packages]
 
 vars:
   # The loaded window. The first month is a warm-up: lifecycle states need the previous month,
-  # so marts hide it. Data after 2026-06-30 is unusable (see docs/decisions.md).
-  window_start: "2025-11-01"
-  window_end: "2026-06-30"
+  # so marts hide it. GH Archive loses events from June 2025 on, so newer data is not used
+  # (see docs/source-gap/README.md).
+  window_start: "2024-09-01"
+  window_end: "2025-04-30"
   # Incremental models reload the last loaded day plus this many days before it (late-arriving data).
   lookback_days: 1
   # dim_users flags an account as a likely bot above this many public events in one UTC day.
