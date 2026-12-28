@@ -133,3 +133,9 @@ Only the first query reads GH Archive; the rest read its temporary copy (`cadenc
 | `sql/04` account features | 4.35 GiB | 1,261,895 accounts |
 | `sql/05` stars | 4.06 GiB | 310,023 stars |
 | **Total** | **33.3 GiB** | |
+
+### Push-only check (2026-12-28)
+| Query | Billed | Notes |
+| --- | --- | --- |
+| Push, create and delete times, 22 to 26 June, from the June copy | 0.48 GiB | compared with GitHub's own last-push times |
+| Active accounts on any event vs pushes only, by month | 4.87 GiB | base_user_day, dim_users |
