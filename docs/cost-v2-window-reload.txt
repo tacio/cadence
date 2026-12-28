@@ -1,0 +1,13 @@
+v2 reload to Sep 2024 to Apr 2025, run 2026-12-28 (GiB billed, from INFORMATION_SCHEMA.JOBS_BY_USER)
+
+Step                                                              GiB
+Backup, base_user_day to base_user_day_2026 (copy job)           0.00
+Load, 8 monthly batches: base_user_day, int_user_activity_daily  86.47   (50.16 of it is the dry-run size of the GH Archive read)
+dbt test on those two tables, dbt build of the rest, 82 steps    51.54
+Rerun of 1 test, sql/checks.sql, KPI reads, 30 Nov issue events   3.40
+Issue-only accounts, November 2024                                1.03
+dbt docs and metadata reads                                       0.11
+Total                                                           142.55   (approved stop: 150)
+
+Not run: analyses/bot_cutoff.sql on the new window (dry run 4.67 GiB). The project's daily query quota was reached first.
+Not run: issue-only accounts for all 8 months (dry run 7.84 GiB). It would have passed the 150 GiB stop.
