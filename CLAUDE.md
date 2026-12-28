@@ -5,7 +5,7 @@ Every GitHub account is treated as a "user" of GitHub, and the project measures 
 startup growth team would: DAU, WAU, MAU, stickiness, and new / retained / resurrected / churned users.
 
 Current version: **v2**. Hypothesis: incremental, partition-aware models cover the full usable window
-(Nov 2025 to Jun 2026) plus an all-years first-seen history for under 25% of the free 1 TiB
+(Sep 2024 to Apr 2025) plus an all-years first-seen history for under 25% of the free 1 TiB
 (v1 held: dbt moved the logic with 0 rows changed). Later versions: CI (v3), Terraform (v4).
 
 ## Layout
@@ -29,7 +29,7 @@ approves every query that costs money, and writes the "What I learned" section.
 - Stop and ask if a query would scan more than 20 GiB.
 - Never `select *`. Never read `payload` or `other` unless the brief says so.
 - Never build metrics on commit counts (payload commit fields were removed in Oct 2025). Use event counts.
-- GH Archive is incomplete from Aug 2026 on (see docs/decisions.md). Do not use data after 2026-06-30 without a brief that addresses it.
+- GH Archive has been losing events since 2025-05-24 (see docs/source-gap/README.md). Do not use data after 2025-05-23 without a brief that addresses it.
 
 ## SQL style
 Lowercase keywords, CTEs over subqueries, one CTE per logical step, explicit column lists,

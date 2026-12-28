@@ -1,5 +1,5 @@
 -- Data quality: DAU stays within +-50% of its trailing 7-day mean.
--- GH Archive has collection gaps (a near-empty day in Oct 2025, a ~97% drop from Aug 2026); this test
+-- GH Archive has collection gaps (days with missing hours, and a ~97% drop from Aug 2026); this test
 -- stops such a day from reaching the dashboard as a fake growth story.
 with
 

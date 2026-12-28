@@ -1,7 +1,8 @@
 -- 02_user_first_seen.sql: one-time all-years backfill of each account's first public event.
 -- Grain: one row per GitHub account (actor_id) with at least one public event before 2025-11-01.
--- Source: GH Archive year tables 2011 to 2024 plus month tables Jan to Oct 2025. From Nov 2025 on,
--- dim_users takes first activity from base_user_day (the incremental dbt model), so the two never overlap.
+-- Source: GH Archive year tables 2011 to 2024 plus month tables Jan to Oct 2025. The history
+-- covers the whole v2 window (Sep 2024 to Apr 2025); dim_users keeps the earlier of this date and the first
+-- active day in base_user_day, so a window that starts after Oct 2025 also works.
 --
 -- This is the most expensive query in the project, so it runs once, by hand, after a dry run
 -- (cost estimate in docs/cost-log.md). It reads only two columns: actor.id and created_at.

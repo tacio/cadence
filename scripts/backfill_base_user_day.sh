@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Load base_user_day (and int_user_activity_daily) month by month, from window_start to window_end.
 #
-# Why batches: one full refresh of Nov 2025 to Jun 2026 scans ~34 GiB of GH Archive in a single query,
-# over the prod target's maximum_bytes_billed (10 GiB). Each month is ~4.3 GiB. The first month is a
+# Why batches: one full refresh of Sep 2024 to Apr 2025 scans ~50 GiB of GH Archive in a single query,
+# over the prod target's maximum_bytes_billed (10 GiB). Each month is 5.7 to 6.9 GiB. The first month is a
 # --full-refresh (creates the table); every later month is a normal incremental run whose load_end moves
 # forward, so it only reads the new days (plus the one-day lookback).
 #

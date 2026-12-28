@@ -120,3 +120,44 @@ backfill (~32), were not. Running the backfill first would have kept v2 near 26%
 Logical storage is now ~28 GiB, over the 10 GiB free tier: about $0.35 a month at $0.02/GiB. base_user_day compresses
 5x (logical 9.2 vs physical 1.9 GiB), so switching the dataset to physical storage billing would bring it back under
 the free tier. Dropping the unused v1 `user_day` saves 2.8 GiB.
+
+## Bot heuristic pilot, June 2026 (2026-12-28)
+Only the first query reads GH Archive; the rest read its temporary copy (`cadence_dev.bot_pilot_events_202606`, expires after 7 days) or prod tables. `sql/04` and `sql/05` are on branch `analysis/bot-features`.
+
+| Query | Billed | Notes |
+| --- | --- | --- |
+| June 2026 event copy (type, account, repo, time) from `githubarchive.month.202606` | 3.70 GiB | 112.2M events, dry run 3.70 GiB |
+| Stars table, account features, star totals (first draft) | 3.67 + 4.57 + 0.01 GiB | the features draft was replaced by `sql/04` |
+| Events by type, June | 2.87 GiB | |
+| Events by type per month, then per day, Nov 2025 to Jun 2026 | 5.05 + 5.05 GiB | base_user_day |
+| `sql/04` account features | 4.35 GiB | 1,261,895 accounts |
+| `sql/05` stars | 4.06 GiB | 310,023 stars |
+| **Total** | **33.3 GiB** | |
+
+### Push-only check (2026-12-28)
+| Query | Billed | Notes |
+| --- | --- | --- |
+| Push, create and delete times, 22 to 26 June, from the June copy | 0.48 GiB | compared with GitHub's own last-push times |
+| Active accounts on any event vs pushes only, by month | 4.87 GiB | base_user_day, dim_users |
+
+## Source gap and new window (2026-12-28)
+| Query | Billed | Notes |
+| --- | --- | --- |
+| Events by day and type, Sep 2024 to Apr 2025, GH Archive (`type` only) | 14.70 GiB | dry run 14.70 GiB |
+| Stars per repo per day, 21 sample days, GH Archive (`type`, `repo.id`) | 2.07 GiB | for a comparison with GitHub's star dates that its API did not allow |
+| Dry run only: base_user_day's four columns, Sep 2024 to Apr 2025 | (50.16 GiB) | 5.7 to 6.9 GiB a month |
+
+### Reload of v2 onto Sep 2024 to Apr 2025
+| Step | Billed |
+| --- | --- |
+| Backup of the 2026 months, `base_user_day` to `base_user_day_2026` (copy job) | 0 |
+| 8 monthly batches: base_user_day (50.16 GiB of it from GH Archive) and int_user_activity_daily | 86.47 GiB |
+| Tests on those two tables, dbt build of the rest (82 steps) | 51.54 GiB |
+| One test rerun, sql/checks.sql, KPI reads, issue events on 30 Nov 2024 | 3.40 GiB |
+| Issue-only accounts, November 2024 | 1.03 GiB |
+| dbt docs and metadata | 0.11 GiB |
+| **Total** | **142.55 GiB** (approved stop: 150) |
+
+Checks: 1,245,610,089 events loaded, equal to the day-table count on all 242 days; all tests pass; the hand check matches
+on both days (770,128 and 791,967 accounts). **v2 total: 465 GiB, 45% of the free tier, $0** (306 + 16.8 + 142.6;
+the bot pilot is counted apart). The reload hit the ~0.2 TiB daily quota at the end of the day.
