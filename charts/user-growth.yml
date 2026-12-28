@@ -10,65 +10,78 @@ variables:
     input: select
     options: {query: months, column: month}
 
+# The three all_ queries read BigQuery once, without the month, and their rows are cached. The others filter those rows
+# in the dashboard's own DuckDB, so choosing a month never waits for BigQuery.
 queries:
-  # Grain: one row per month, for the dropdown. The first month is left out because it has no month to compare with.
-  months:
-    sql: |
-      select kpi.month
-      from {{ ref('mart_kpi_monthly') }} as kpi
-      where kpi.month > (select min(first_month.month) from {{ ref('mart_kpi_monthly') }} as first_month)
-      order by kpi.month desc
-
-  # Grain: one row, the last selected month with its change against the month before.
-  kpis:
-    sql: |
-      with
-
-      months as (
-        select
-          month,
-          mau_28d_month_end,
-          avg_dau,
-          avg_stickiness,
-          quick_ratio,
-          lag(mau_28d_month_end) over (order by month) as prev_mau,
-          lag(avg_dau) over (order by month) as prev_dau,
-          lag(avg_stickiness) over (order by month) as prev_stickiness,
-          lag(quick_ratio) over (order by month) as prev_quick_ratio
-        from {{ ref('mart_kpi_monthly') }}
-        where {{ filter('month', through, '<=') }}
-      )
-
-      select
-        mau_28d_month_end as mau,
-        avg_dau,
-        avg_stickiness as stickiness,
-        quick_ratio,
-        mau_28d_month_end / prev_mau - 1 as mau_change,
-        avg_dau / prev_dau - 1 as dau_change,
-        avg_stickiness / prev_stickiness - 1 as stickiness_change,
-        quick_ratio / prev_quick_ratio - 1 as quick_ratio_change
-      from months
-      order by month desc
-      limit 1
+  # Grain: one row per month, with the month before beside it.
+  all_months: |
+    select
+      month,
+      mau_28d_month_end,
+      avg_dau,
+      avg_stickiness,
+      quick_ratio,
+      lag(mau_28d_month_end) over (order by month) as prev_mau,
+      lag(avg_dau) over (order by month) as prev_dau,
+      lag(avg_stickiness) over (order by month) as prev_stickiness,
+      lag(quick_ratio) over (order by month) as prev_quick_ratio
+    from {{ ref('mart_kpi_monthly') }}
+    order by month
 
   # Grain: one row per day from the first complete 28-day window.
-  daily: |
+  all_days: |
     select
       kpi.metric_date,
+      dim.month_start,
       kpi.mau,
       kpi.wau,
       kpi.dau
     from {{ ref('mart_kpi_daily') }} as kpi
     join {{ ref('dim_date') }} as dim on dim.date_day = kpi.metric_date
     where kpi.mau is not null
-      and {{ filter('dim.month_start', through, '<=') }}
     order by kpi.metric_date
 
   # Grain: one row per month per lifecycle state. Churned is negative in the mart.
-  lifecycle: |
+  all_lifecycle: |
     select month, lifecycle_state, users
     from {{ ref('mart_lifecycle_monthly') }}
+    order by month, lifecycle_state
+
+  # Grain: one row per month, for the dropdown. The first month is left out because it has no month to compare with.
+  months:
+    sql: |
+      select month
+      from {{ queries.all_months.cache }}
+      where prev_mau is not null
+      order by month desc
+
+  # Grain: one row, the last selected month with its change against the month before.
+  kpis: |
+    select
+      mau_28d_month_end as mau,
+      avg_dau,
+      avg_stickiness as stickiness,
+      quick_ratio,
+      mau_28d_month_end / prev_mau - 1 as mau_change,
+      avg_dau / prev_dau - 1 as dau_change,
+      avg_stickiness / prev_stickiness - 1 as stickiness_change,
+      quick_ratio / prev_quick_ratio - 1 as quick_ratio_change
+    from {{ queries.all_months.cache }}
+    where {{ filter('month', through, '<=') }}
+    order by month desc
+    limit 1
+
+  # Grain: one row per day.
+  daily: |
+    select metric_date, mau, wau, dau
+    from {{ queries.all_days.cache }}
+    where {{ filter('month_start', through, '<=') }}
+    order by metric_date
+
+  # Grain: one row per month per lifecycle state.
+  lifecycle: |
+    select month, lifecycle_state, users
+    from {{ queries.all_lifecycle.cache }}
     where {{ filter('month', through, '<=') }}
     order by
       month,
