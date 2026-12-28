@@ -6,7 +6,7 @@ Page 1 of the Data Studio dashboard, rebuilt as [`charts/user-growth.yml`](../ch
 **Keep dbt Charts only if both are true:**
 
 1. The hosted page can be public on the free plan. The pricing page doesn't say.
-2. A filter change on the hosted page takes about a second or less.
+2. A filter change on the hosted page takes about a second or less, and the page doesn't go blank.
 
 If either fails, delete `charts/`, `dbt_charts.yml` and this file, and use Dash ([study](dashboard-tools/README.md)).
 
@@ -18,7 +18,10 @@ With stand-in data in the same tables, on one machine:
 - The month filter updates all four tiles and both charts.
 - A filter change took 0.7 seconds with stored query results. With the default labels on the lines it took 3 to 4 seconds, so the chart uses a legend.
 
-Not tested: the queries on BigQuery, and the hosted version.
+The page also runs on the real BigQuery tables (2026-12-28). On this local server it goes blank for over a second on each filter change,
+because `dct serve` reloads the whole page. The dbt Charts source code says the hosted version updates the page in place instead.
+
+Not tested: the numbers against Data Studio, and the hosted version.
 
 ## 1. See it with real data
 
