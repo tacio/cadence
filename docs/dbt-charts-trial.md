@@ -31,6 +31,9 @@ uv pip install -p .venv/bin/python "dbt-charts[bigquery]~=1.0"   # without uv, s
 .venv/bin/dct serve
 ```
 
+If uv says no version matches because of `exclude-newer`, your uv setup skips recent releases, and 1.0.0 came out on 2026-12-22.
+Allow this one package by adding `--exclude-newer-package dbt-charts=2026-12-23` to that command, or wait until 2027-01-01.
+
 Without uv, run `.venv/bin/python -m ensurepip` and then `.venv/bin/python -m pip install "dbt-charts[bigquery]~=1.0"`.
 
 BigQuery bills at least 10 MB per table read, so a view that isn't stored yet costs about 50 MB of the free 1 TiB.
