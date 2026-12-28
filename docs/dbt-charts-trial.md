@@ -27,6 +27,7 @@ git fetch origin && git switch feat/dbt-charts-trial   # until the pull request 
 export GCP_PROJECT=<your project id>
 export DO_NOT_TRACK=1                      # dct sends anonymous usage statistics unless this is set
 uv pip install -p .venv/bin/python "dbt-charts[bigquery]~=1.0"   # without uv, see below
+.venv/bin/dbt deps                         # installs exactly the packages the project lists
 .venv/bin/dbt parse --target prod          # dct reads table names from this
 .venv/bin/dct validate --warehouse charts  # BigQuery dry run, not billed
 .venv/bin/dct serve
