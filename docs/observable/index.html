@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="generator" content="Observable Framework v1.13.4">
+<title>GitHub user activity | GH Cadence</title>
+
+<link rel="preload" as="style" href="./_import/style.2817de59.css">
+<link rel="stylesheet" type="text/css" href="./_import/style.2817de59.css">
+<link rel="modulepreload" href="./_observablehq/client.5eb43d60.js">
+<link rel="modulepreload" href="./_observablehq/runtime.13bc3751.js">
+<link rel="modulepreload" href="./_observablehq/stdlib.099e91c9.js">
+<link rel="modulepreload" href="./_import/components/calendar.1311a1c2.js">
+<link rel="modulepreload" href="./_import/components/charts.12d9cfef.js">
+<link rel="modulepreload" href="./_import/components/dom.b8d9f43f.js">
+<link rel="modulepreload" href="./_node/@observablehq/plot@0.6.19/index.eb8ec293.js">
+<link rel="modulepreload" href="./_node/d3@7.9.2/index.c8f1bfbe.js">
+<link rel="modulepreload" href="./_node/d3-array@3.2.5/index.8fbc5974.js">
+<link rel="modulepreload" href="./_node/d3-axis@3.0.1/index.230361f7.js">
+<link rel="modulepreload" href="./_node/d3-brush@3.0.1/index.47c91d7a.js">
+<link rel="modulepreload" href="./_node/d3-chord@3.0.2/index.eb4e9764.js">
+<link rel="modulepreload" href="./_node/d3-color@3.1.1/index.1a4cec25.js">
+<link rel="modulepreload" href="./_node/d3-contour@4.0.3/index.90e1cbdf.js">
+<link rel="modulepreload" href="./_node/d3-delaunay@6.0.6/index.3a8a98a0.js">
+<link rel="modulepreload" href="./_node/d3-dispatch@3.0.2/index.de780204.js">
+<link rel="modulepreload" href="./_node/d3-drag@3.0.1/index.0bd3a3e6.js">
+<link rel="modulepreload" href="./_node/d3-dsv@3.0.2/index.8ca694c6.js">
+<link rel="modulepreload" href="./_node/d3-ease@3.0.2/index.fa63cb8e.js">
+<link rel="modulepreload" href="./_node/d3-fetch@3.0.2/index.71021dcc.js">
+<link rel="modulepreload" href="./_node/d3-force@3.0.1/index.edc635f2.js">
+<link rel="modulepreload" href="./_node/d3-format@3.1.3/index.ded23b25.js">
+<link rel="modulepreload" href="./_node/d3-geo@3.1.2/index.dcf4bb71.js">
+<link rel="modulepreload" href="./_node/d3-hierarchy@3.1.3/index.58ac6bd0.js">
+<link rel="modulepreload" href="./_node/d3-interpolate@3.0.2/index.afa1c510.js">
+<link rel="modulepreload" href="./_node/d3-path@3.1.1/index.5336189a.js">
+<link rel="modulepreload" href="./_node/d3-polygon@3.0.2/index.e95ac2a7.js">
+<link rel="modulepreload" href="./_node/d3-quadtree@3.0.2/index.0a2abf0d.js">
+<link rel="modulepreload" href="./_node/d3-random@3.0.2/index.f3ff3057.js">
+<link rel="modulepreload" href="./_node/d3-scale@4.0.3/index.94768510.js">
+<link rel="modulepreload" href="./_node/d3-scale-chromatic@3.1.1/index.a4700d2a.js">
+<link rel="modulepreload" href="./_node/d3-selection@3.0.1/index.33231c3e.js">
+<link rel="modulepreload" href="./_node/d3-shape@3.2.1/index.9d41cee7.js">
+<link rel="modulepreload" href="./_node/d3-time@3.1.1/index.03ee5af2.js">
+<link rel="modulepreload" href="./_node/d3-time-format@4.1.1/index.88bcefb7.js">
+<link rel="modulepreload" href="./_node/d3-timer@3.0.2/index.94cd3d41.js">
+<link rel="modulepreload" href="./_node/d3-transition@3.0.2/index.96e34de7.js">
+<link rel="modulepreload" href="./_node/d3-zoom@3.0.1/index.65de6a8b.js">
+<meta name="description" content="Daily, weekly and monthly active users of GitHub, October 2024 to April 2025, from GH Archive.">
+<script type="module">
+
+import {define} from "./_observablehq/client.5eb43d60.js";
+import {registerFile} from "./_observablehq/stdlib.099e91c9.js";
+
+registerFile("./data/dashboard.json", {"name":"./data/dashboard.json","mimeType":"application/json","path":"./_file/data/dashboard.3e49b9ca.json","lastModified":1798497485178,"size":35818});
+registerFile("./fonts/mona-sans-latin-wdth-normal.woff2", {"name":"./fonts/mona-sans-latin-wdth-normal.woff2","mimeType":"font/woff2","path":"./_file/fonts/mona-sans-latin-wdth-normal.28e03736.woff2","lastModified":1798497342091,"size":99620});
+
+define({id: "3e9b1599", inputs: ["FontFace","FileAttachment"], outputs: ["calendar","calendarTable","monthPicker","charts","font","data"], body: async (FontFace,FileAttachment) => {
+const [{calendar, calendarTable, monthPicker}, charts] = await Promise.all([import("./_import/components/calendar.1311a1c2.js"), import("./_import/components/charts.12d9cfef.js")]);
+
+// Framework's page shell has no language and blocks zooming on phones, so fix both.
+document.documentElement.lang = "en";
+document.querySelector("meta[name=viewport]").content = "width=device-width, initial-scale=1";
+
+// Framework can't bundle a font from the stylesheet, so the page adds it here.
+const font = new FontFace("Mona Sans", `url(${FileAttachment("./fonts/mona-sans-latin-wdth-normal.woff2").href})`, {weight: "200 900", stretch: "75% 125%"});
+document.fonts.add(font);
+font.load();
+
+const data = FileAttachment("./data/dashboard.json").json();
+return {calendar,calendarTable,monthPicker,charts,font,data};
+}});
+
+define({id: "39d09805", inputs: ["monthPicker","data","Generators"], outputs: ["picker","month"], body: (monthPicker,data,Generators) => {
+const picker = monthPicker(data.monthly.map((d) => d.month));
+const month = Generators.input(picker);
+return {picker,month};
+}});
+
+define({id: "31656d2b", mode: "inline", inputs: ["calendar","data","picker","display"], body: async (calendar,data,picker,display) => {
+display(await(
+calendar(data.daily, picker)
+))
+}});
+
+define({id: "cb031aec", mode: "inline", inputs: ["picker","display"], body: async (picker,display) => {
+display(await(
+picker
+))
+}});
+
+define({id: "ab72efe0", mode: "inline", inputs: ["charts","data","month","display"], body: async (charts,data,month,display) => {
+display(await(
+charts.tiles(data.monthly, month)
+))
+}});
+
+define({id: "f9d51295", mode: "inline", inputs: ["resize","charts","data","month","display"], body: async (resize,charts,data,month,display) => {
+display(await(
+resize((width) => charts.reach(data.daily, month, width))
+))
+}});
+
+define({id: "b6f9aece", mode: "inline", inputs: ["charts","data","display"], body: async (charts,data,display) => {
+display(await(
+charts.reachTable(data.daily)
+))
+}});
+
+define({id: "e50d9218", mode: "inline", inputs: ["charts","display"], body: async (charts,display) => {
+display(await(
+charts.lifecycleLegend()
+))
+}});
+
+define({id: "f877bcf4", mode: "inline", inputs: ["resize","charts","data","month","display"], body: async (resize,charts,data,month,display) => {
+display(await(
+resize((width) => charts.lifecycle(data.lifecycle, month, width))
+))
+}});
+
+define({id: "2934eaa5", mode: "inline", inputs: ["charts","data","display"], body: async (charts,data,display) => {
+display(await(
+charts.lifecycleTable(data.lifecycle)
+))
+}});
+
+define({id: "72625e22", mode: "inline", inputs: ["charts","data","month","display"], body: async (charts,data,month,display) => {
+display(await(
+charts.retention(data.retention, month)
+))
+}});
+
+define({id: "9757d182", mode: "inline", inputs: ["resize","charts","data","month","display"], body: async (resize,charts,data,month,display) => {
+display(await(
+resize((width) => charts.depth(data.l28, month, width))
+))
+}});
+
+define({id: "2e45900f", mode: "inline", inputs: ["charts","data","month","display"], body: async (charts,data,month,display) => {
+display(await(
+charts.depthTable(data.l28, month)
+))
+}});
+
+define({id: "03ba8610", mode: "inline", inputs: ["charts","data","month","display"], body: async (charts,data,month,display) => {
+display(await(
+charts.bots(data.accounts, month)
+))
+}});
+
+define({id: "9d795684", mode: "inline", inputs: ["charts","data","month","display"], body: async (charts,data,month,display) => {
+display(await(
+charts.botsTable(data.accounts, month)
+))
+}});
+
+</script>
+</head>
+<body>
+<div id="observablehq-center">
+<main id="observablehq-main" class="observablehq">
+<div class="observablehq observablehq--block"><!--:3e9b1599:--></div>
+<div class="observablehq observablehq--block"><!--:39d09805:--></div>
+<header class="hero">
+<h1>GitHub works Monday to Friday</h1>
+<p class="deck">About 740,000 users are active on an average weekday, and 26% fewer on a Saturday or Sunday. Each square is one day, from October 2024 to April 2025.</p>
+<div><observablehq-loading></observablehq-loading><!--:31656d2b:--></div>
+</header>
+<div class="filter"><observablehq-loading></observablehq-loading><!--:cb031aec:--></div>
+<section class="now" aria-live="polite"><observablehq-loading></observablehq-loading><!--:ab72efe0:--></section>
+<section>
+<h2>The holidays cost over half a million users, and spring brought back more</h2>
+<p>Monthly active users fell to 5.19M in mid-January and reached 6.43M at the end of March. Each line counts the users active in the last 28 days, 7 days or single day.</p>
+<div><observablehq-loading></observablehq-loading><!--:f9d51295:--></div>
+<div><observablehq-loading></observablehq-loading><!--:b6f9aece:--></div>
+</section>
+<section class="pair">
+<div>
+<h2>About 3 million users leave every month, and as many arrive</h2>
+<p>Retained users were also active the month before. Resurrected users came back after a gap. Churned users, below the line, were active the month before and then were not.</p>
+<div><observablehq-loading></observablehq-loading><!--:e50d9218:--></div>
+<div><observablehq-loading></observablehq-loading><!--:f877bcf4:--></div>
+<div><observablehq-loading></observablehq-loading><!--:2934eaa5:--></div>
+</div>
+<div>
+<h2>Fewer than one new user in four comes back the next month</h2>
+<p>Share of each month's new users who were active again one or more months later. After two months the loss slows down.</p>
+<div><observablehq-loading></observablehq-loading><!--:72625e22:--></div>
+</div>
+</section>
+<section class="pair">
+<div>
+<h2>Almost half of all users show up on a single day</h2>
+<p>Users active in the 28 days to the end of the chosen month, by how many of those days they were active.</p>
+<div><observablehq-loading></observablehq-loading><!--:9757d182:--></div>
+<div><observablehq-loading></observablehq-loading><!--:2e45900f:--></div>
+</div>
+<div>
+<h2>Two accounts in a thousand make over 40% of the activity</h2>
+<p>These are bots, and every other chart on this page leaves them out. An account counts as a bot because of its name, or because it made over 500 events in one day.</p>
+<div><observablehq-loading></observablehq-loading><!--:03ba8610:--></div>
+<div><observablehq-loading></observablehq-loading><!--:9d795684:--></div>
+</div>
+</section>
+<footer>
+<p>Source: <a href="https://www.gharchive.org" target="_blank" rel="noopener noreferrer">GH Archive</a>, public events only, days in UTC. The data ends in April 2025 because GH Archive has been <a href="https://github.com/tacio/cadence/blob/main/docs/source-gap/README.md" target="_blank" rel="noopener noreferrer">losing events since 24 May 2025</a>.</p>
+<p>Built from the dbt models in <a href="https://github.com/tacio/cadence" target="_blank" rel="noopener noreferrer">tacio/cadence</a>. This page is a trial; the current dashboard is <a href="https://tacio.github.io/cadence/dashboard/" target="_blank" rel="noopener noreferrer">here</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
