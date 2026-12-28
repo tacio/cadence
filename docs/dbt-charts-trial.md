@@ -25,11 +25,13 @@ Not tested: the queries on BigQuery, and the hosted version.
 ```bash
 export GCP_PROJECT=<your project id>
 export DO_NOT_TRACK=1                      # dct sends anonymous usage statistics unless this is set
-.venv/bin/pip install "dbt-charts[bigquery]~=1.0"
+uv pip install -p .venv/bin/python "dbt-charts[bigquery]~=1.0"   # without uv, see below
 .venv/bin/dbt parse --target prod          # dct reads table names from this
 .venv/bin/dct validate --warehouse charts  # BigQuery dry run, not billed
 .venv/bin/dct serve
 ```
+
+Without uv, run `.venv/bin/python -m ensurepip` and then `.venv/bin/python -m pip install "dbt-charts[bigquery]~=1.0"`.
 
 BigQuery bills at least 10 MB per table read, so a view that isn't stored yet costs about 50 MB of the free 1 TiB.
 
