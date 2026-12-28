@@ -1,15 +1,19 @@
--- Grain: one row per UTC day of the loaded window.
+-- Grain: one row per UTC day of the loaded window. Human users only (bots removed in dim_users).
 -- DAU = distinct users active that day.
 -- WAU = distinct users active in the 7 days ending that day (rolling).
 -- MAU = distinct users active in the 28 days ending that day (rolling).
 -- Stickiness = DAU / MAU.
+-- Contributor DAU / MAU count only days with a contributor action (push, PR, review, issue, comment ...),
+-- so "MAU vs contributor MAU" separates reach from depth.
 --
--- How the rolling distinct counts stay cheap and exact:
--- an active day "switches a user on" for the next N days. If the same user is active again
--- before those N days end, the next active day takes over. So each user-day contributes
--- +1 on its date and -1 on min(date + N, next active date). A running sum of those deltas
--- over the calendar is exactly the number of distinct users active in the trailing N days,
--- without expanding 82M user-days into 2.3B rows.
+-- Rolling counts use the +1/-1 running-sum method from v0 (see macros/rolling_active_deltas.sql):
+-- exact, and linear in the number of user-days.
+{%- set metrics = [
+  {'name': 'wau', 'days': 7, 'source': 'all_days'},
+  {'name': 'mau', 'days': 28, 'source': 'all_days'},
+  {'name': 'contributor_mau', 'days': 28, 'source': 'contributor_days'},
+] %}
+
 with
 
 calendar as (
@@ -17,55 +21,62 @@ calendar as (
   from {{ ref('dim_date') }}
 ),
 
-user_days as (
+all_days as (
   select
     user_id,
     activity_date,
     lead(activity_date) over (partition by user_id order by activity_date) as next_active_date
-  from {{ ref('stg_gharchive__user_day') }}
+  from {{ ref('int_human_activity_daily') }}
+),
+
+contributor_days as (
+  select
+    user_id,
+    activity_date,
+    lead(activity_date) over (partition by user_id order by activity_date) as next_active_date
+  from {{ ref('int_human_activity_daily') }}
+  where is_contributor_day
 ),
 
 deltas as (
-  select activity_date as metric_date, 1 as wau_delta, 1 as mau_delta
-  from user_days
-
-  union all
-
-  select least(date_add(activity_date, interval 7 day), coalesce(next_active_date, date '9999-12-31')), -1, 0
-  from user_days
-
-  union all
-
-  select least(date_add(activity_date, interval 28 day), coalesce(next_active_date, date '9999-12-31')), 0, -1
-  from user_days
+  {%- for metric in metrics %}
+  {{ rolling_active_deltas(metric.source, metric.days, metric.name) }}
+  {{ 'union all' if not loop.last }}
+  {%- endfor %}
 ),
 
 rolling as (
   select
-    metric_date,
-    sum(sum(wau_delta)) over (order by metric_date) as wau,
-    sum(sum(mau_delta)) over (order by metric_date) as mau
+    metric_date
+    {%- for metric in metrics %},
+    sum(sum(if(metric = '{{ metric.name }}', delta, 0))) over (order by metric_date) as {{ metric.name }}
+    {%- endfor %}
   from deltas
   group by metric_date
 ),
 
-dau as (
-  select activity_date as metric_date, count(*) as dau
-  from {{ ref('stg_gharchive__user_day') }}
+daily as (
+  select
+    activity_date as metric_date,
+    count(*) as dau,
+    countif(is_contributor_day) as contributor_dau
+  from {{ ref('int_human_activity_daily') }}
   group by activity_date
 )
 
 select
   calendar.metric_date,
-  dau.dau,
+  daily.dau,
+  daily.contributor_dau,
   -- a rolling window is only complete once it no longer reaches before the first loaded day
-  if(calendar.metric_date >= date_add(date '{{ var("window_start") }}', interval 6 day), rolling.wau, null) as wau,
-  if(calendar.metric_date >= date_add(date '{{ var("window_start") }}', interval 27 day), rolling.mau, null) as mau,
+  {%- for metric in metrics %}
+  if(calendar.metric_date >= date_add(date '{{ var("window_start") }}', interval {{ metric.days - 1 }} day), rolling.{{ metric.name }}, null) as {{ metric.name }},
+  {%- endfor %}
   if(
     calendar.metric_date >= date_add(date '{{ var("window_start") }}', interval 27 day),
-    safe_divide(dau.dau, rolling.mau),
+    safe_divide(daily.dau, rolling.mau),
     null
   ) as stickiness
 from calendar
-left join dau using (metric_date)
+left join daily using (metric_date)
 left join rolling using (metric_date)

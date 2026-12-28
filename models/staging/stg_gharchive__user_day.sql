@@ -1,9 +1,11 @@
--- Grain: one row per user per UTC active day.
--- Staging is a 1:1 cleanup of the source: rename to the project's vocabulary (actor -> user), no logic.
--- Materialized as a view, so it stores nothing and costs nothing until a downstream model reads it.
+-- Grain: one row per user per UTC active day (all accounts, bots included).
+-- Staging is a 1:1 cleanup of the raw model: rename to the project's vocabulary (actor -> user), no logic.
+-- A view: it stores nothing, and BigQuery pushes a reader's activity_date filter down to
+-- base_user_day's partitions (which require one).
 select
   activity_date,
   actor_id as user_id,
   login,
-  event_count
-from {{ source('gharchive', 'user_day') }}
+  event_count,
+  event_types
+from {{ ref('base_user_day') }}

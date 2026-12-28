@@ -1,0 +1,33 @@
+version: 2
+
+seeds:
+  - name: event_type_tiers
+    description: >
+      Business taxonomy of GH Archive event types. Contributor actions change code or discussion;
+      light actions are stars, forks and housekeeping. Kept as a seed, not in SQL, so a product
+      decision ("does a fork count as contributing?") is a one-line CSV change and never a reload from GH Archive.
+    columns:
+      - name: event_type
+        description: GH Archive `type` value. Primary key.
+        data_tests: [unique, not_null]
+      - name: activity_tier
+        description: contributor or light.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [contributor, light]
+      - name: description
+        description: What the event means, in plain words.
+
+  - name: known_bots
+    description: >
+      Automation accounts whose login does not end in [bot], so the suffix rule misses them.
+      Curated from the busiest accounts on sample days; dim_users also flags any account over the
+      daily event threshold.
+    columns:
+      - name: login
+        description: GitHub login, matched case-insensitively. Primary key.
+        data_tests: [unique, not_null]
+      - name: reason
+        description: What the account automates.
