@@ -1,0 +1,7 @@
+type: postgres
+host: pg
+port: 5432
+user: postgres
+password: ${BENCH_PASSWORD}
+database: postgres
+sslmode: disable

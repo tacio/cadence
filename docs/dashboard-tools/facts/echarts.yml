@@ -1,0 +1,92 @@
+tool: Apache ECharts
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "ECharts has no connector. Rows are loaded in your own code with Google's client library (for example @google-cloud/bigquery for Node.js, createQueryJob then getQueryResults) at build time or in a server, then passed to setOption."
+  source: https://raw.githubusercontent.com/googleapis/nodejs-bigquery/main/samples/query.js
+what_it_is: "An open source JavaScript charting library from the Apache Software Foundation. It draws charts from an option object inside a web page; the page, layout, data loading and hosting are built by the user."
+license: "Apache License 2.0"
+first_public_release: "2013"
+latest_release: {version: "6.1.0", date: "2026-05-18", source: "https://github.com/apache/echarts-doc/blob/master/en/changelog.md"}
+visuals:
+  kpi_with_delta: {built_in: false, note: "No KPI or stat-tile chart type or component was found in the docs or the example list. A tile with a change value is written in HTML/CSS, or composed from title, graphic or gauge elements."}
+  multi_line: {built_in: true, note: "series type line, with a category or time axis; official example line-stack has five series."}
+  stacked_with_negative: {built_in: true, note: "series type bar with the stack option; official example bar-negative stacks Income with negative Expenses. That example is horizontal; columns come from swapping the axis types."}
+  cohort_table_with_values: {built_in: true, note: "series type heatmap on two category axes, with visualMap for color and label.show for the value in each cell; official example heatmap-cartesian. Empty cells use '-', which allows a triangle. No dedicated cohort chart."}
+  ordered_histogram_28: {built_in: true, note: "series type bar on a category axis keeps the given order. Data binned in dbt needs no transform; official example bar-histogram bins raw data with the separate echarts-stat extension."}
+portfolio_case:
+  edition: "Open source library in a self-built static page; BigQuery results saved as data files at build time; any static host"
+  usd_per_month: 0
+  price_note: "Library is free. Static hosting, CI minutes and BigQuery query costs are separate generic costs."
+  services_to_run: 0
+  services_note: "Static files on a managed host need no running service. A scheduled CI job is needed to refresh the data. A live-query design would add one server."
+  public_link: yes_no_limits
+  public_link_note: "A normal public web page: no login, sleep or viewer cap from the library. Data is as fresh as the last build, which can be scheduled. Filters work in the browser if the author builds them."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0
+    per_user_filters: 0
+    note: "ECharts has no users or permissions. The two half points come only from a generic access proxy in front of separate pages or sites (for example Cloudflare Access, free up to 50 users), not from the tool. A static page sends the same data files to everyone, so the last two points need a server."
+company_case:
+  edition: "Open source library in a self-built, served web app with own sign-in and authorization code"
+  usd_per_month: 0
+  price_note: "License: 55 people x $0 = $0. ECharts has no paid edition or vendor hosting. Not included: app server, BigQuery, build time, and an identity provider or proxy. Example of the latter: Cloudflare Zero Trust is free up to 50 users, then $7 per user, so 55 x $7 = $385 a month."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "No tier has permissions. Every point needs the owner's own code for sign-in and checks (or a generic proxy for the first two), so each counts as half. Row-level security means filtering in the server's query, or BigQuery policies with per-user credentials."
+agent_support:
+  mcp_server: true
+  agent_skill: false
+  llm_docs: true
+  note: "MCP: apache/echarts-mcp, described in its README as a project that 'shows how to implement an MCP server'. It returns an image URL for one chart, supports 8 series types (bar, line, pie, scatter, funnel, tree, treemap, sunburst; no heatmap) and by default needs a Baidu cloud storage account. It does not build dashboards or interactive pages. Docs for LLMs: the project's website repository has en/llms.txt with links to Markdown option and API files. Skill: none found in the project's repositories or a web search. AGENTS.md in the main repo is for contributors to the library, not for users."
+facts_for_judged_criteria:
+  interactivity: "Built in: tooltips, legend toggling, dataZoom, visualMap range filter, brush, toolbox, and click events. echarts.connect links interactions such as tooltips and zoom across charts in a group. There is no page-level filter control (dropdown, date picker): the author writes the control and calls setOption on each chart. The dataset 'filter' transform filters rows by configuration."
+  text_in_git: "The dashboard is the author's own HTML and JavaScript or TypeScript source, with charts as option objects (JSON-like, some with functions). There is no separate project file or UI state. File length and readability depend on the author. Data snapshots or bundles, if committed, add generated files."
+  dbt_integration: "None from the project. The library sees only the rows it is given. The author's query code names warehouse tables, or could read table names from dbt's manifest with a custom script. It appears in dbt lineage only through a hand-written exposure."
+  ci_checks: "No command validates a dashboard and its queries. TypeScript types for options (EChartsOption, ComposeOption) let tsc catch wrong option shapes and missing component imports. Charts can be rendered in Node.js to an SVG string without a browser, which a self-made test can use. Queries need a separate self-made check, such as a BigQuery dry run."
+  agent_loop: "Everything is code and npm packages, with no UI step. Server-side rendering outputs SVG without a browser (or PNG with node-canvas) from the command line on Linux; a whole page needs a headless browser for a screenshot. Errors come from tsc, Node or the browser console; a mistaken option is not guaranteed to raise an error. LLM-readable option docs exist."
+  default_look: "Seen in 1-default-theme.png (official v6 default theme, nine charts) and three example thumbnails: white background, bold centered dark titles, thin light-gray horizontal gridlines, small gray sans-serif labels, legend centered below, and a palette of blue, lime green, dark slate, orange and light blue. Heatmap: white-to-blue cells with a number in each and a color slider below. In line-stack.png the legend overlaps the x-axis line and labels; that example sets its own grid margins. In 1-default-theme.png some treemap labels are truncated. Images show single charts; the library has no default dashboard page."
+  design_control: "Page layout, type and components are the author's own HTML and CSS. Charts have options for axes, labels, colors, grid position, tooltips (including custom HTML) and rich text, plus registered themes, runtime theme switching, graphic elements and a custom series with a renderItem function. The repository ships about 35 theme files, including one that restores the v5 look."
+  recognition: "An Apache top-level project, first released on GitHub in 2013. A 2026 analysis of 6,877 data engineer postings lists Power BI 14%, Tableau 11%, Looker 9%, dbt 24% and BigQuery 14%; it names no charting library and neither ECharts nor JavaScript. A self-built page shows front-end and data-serving work."
+images_seen:
+  - 1-default-theme.png
+  - line-stack.png
+  - heatmap-cartesian.png
+  - bar-negative.png
+limits_and_drawbacks:
+  - "Chart library only: no page layout, filter controls, data connector, scheduling, sign-in or permissions; the owner builds and maintains these (https://github.com/apache/echarts)."
+  - "No built-in KPI tile (https://github.com/apache/echarts-examples)."
+  - "Inputs are not sanitized; tooltip.formatter and some other options accept raw HTML, so untrusted text can cause cross-site scripting (https://github.com/apache/echarts-handbook/blob/master/contents/en/best-practices/security.md)."
+  - "Version 6.0.0 changed the default theme and default component positions, a breaking change that alters existing charts unless the v5 theme is loaded (https://github.com/apache/echarts-doc/blob/master/en/changelog.md)."
+  - "The full minified build in the repository is about 1.1 MB before compression; smaller bundles need explicit imports of each chart and component (https://github.com/apache/echarts/tree/master/dist)."
+  - "Accessibility descriptions (aria) are off by default (https://github.com/apache/echarts-handbook/blob/master/contents/en/best-practices/aria.md)."
+  - "Server-side rendering cannot support some interactions and needs a fixed width and height (https://github.com/apache/echarts-handbook/blob/master/contents/en/how-to/cross-platform/server.md)."
+unverified:
+  - "Exact month of the first public release; the v6 release note (2025) says 'twelve years ago'."
+  - "Whether https://echarts.apache.org/en/llms.txt is served live; the file was read in the website's repository, not on the site."
+  - "Share of data engineer postings that name ECharts; the one analysis read does not list it."
+  - "Absence of an official agent skill: none was found, but the project has not stated that there is none."
+  - "No code was run, so rendering, type checking and the MCP server were not tested."
+sources:
+  - https://github.com/apache/echarts
+  - https://github.com/apache/echarts-doc/blob/master/en/changelog.md
+  - https://github.com/apache/echarts-doc/blob/master/en/api/echarts.md
+  - https://github.com/apache/echarts-doc/blob/master/build/build-llms.js
+  - https://raw.githubusercontent.com/apache/echarts-website/asf-site/en/llms.txt
+  - https://github.com/apache/echarts-mcp
+  - https://github.com/apache/echarts-examples
+  - https://github.com/apache/echarts-handbook/blob/master/contents/en/basics/release-note/v6-feature.md
+  - https://github.com/apache/echarts-handbook/blob/master/contents/en/basics/import.md
+  - https://github.com/apache/echarts-handbook/blob/master/contents/en/concepts/data-transform.md
+  - https://github.com/apache/echarts-handbook/blob/master/contents/en/how-to/data/dynamic-data.md
+  - https://github.com/apache/echarts-handbook/blob/master/contents/en/how-to/cross-platform/server.md
+  - https://github.com/apache/echarts-handbook/blob/master/contents/en/best-practices/security.md
+  - https://github.com/apache/echarts-handbook/blob/master/contents/en/best-practices/aria.md
+  - https://raw.githubusercontent.com/googleapis/nodejs-bigquery/main/samples/query.js
+  - https://raw.githubusercontent.com/dbt-labs/docs.getdbt.com/current/website/docs/docs/build/exposures.md
+  - https://www.cloudflare.com/plans/sase-zero-trust.md
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

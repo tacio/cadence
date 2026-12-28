@@ -1,0 +1,59 @@
+tool: Google Data Studio
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Full vendor web app; transfer size not measured or published in the pages read, so heavy by rule. Data Studio keeps query results in memory by default (BigQuery sources: 12 hours). The first view after that period, or of a new query, does go to BigQuery. Hosted by Google; no sleep or cold start of a server is described in the pages read. A Google repository records one eight-page report still blank at 40 seconds and rendered by 70 seconds on a cold load (2026-07-27, one environment, Viewer's Credentials)."
+  filter_response:
+    class: 3
+    shows_progress: false
+    note: "Google's freshness page says a changed date range or filter creates a new query, fetched from the data source even within the freshness period; a query already run is served from memory until the period expires. The cache is on by default. An optional extract (up to 100 MB) would answer from a snapshot, but is not the default. shows_progress is false because it is unconfirmed, not because a source says there is no sign; see unverified."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    note: "Google supplies all five. Refresh: the first view after the freshness period sends new queries (BigQuery default 12 hours; choices from 1 minute to 12 hours)."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Same free edition, app and default cache as the portfolio case."
+  filter_response:
+    class: 3
+    shows_progress: false
+    note: "Same free edition and behavior as the portfolio case; the progress sign is unconfirmed here too."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "Sign-in uses Google accounts. Sharing with people, Google Groups or a domain, and row filtering by viewer email, are configured in the product. The first-round facts found no per-user filters or components; this part counts what is supplied, not permission depth."
+drawbacks:
+  - "One eight-page report was still blank at 40 seconds and rendered by 70 seconds on a cold load; returning to it took up to 10 seconds and a second page up to 18 seconds (one environment, 2026-07-27, not an SLA). https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/blob/main/dashboards/looker_studio/docs/rendering-and-viewport-support.md"
+  - "A user with BigQuery tables reported on 2026-11-04 that data retrieval and chart rendering took significantly longer than usual; no times given and no reply on the copy read. https://discuss.google.dev/t/is-anyone-else-experiencing-slow-data-and-chart-loading-in-looker-studio/411080.md"
+  - "Google lists dataset performance, amount of data queried, query complexity and network latency as causes of slow reports, and suggests extracts, longer freshness or BI Engine. https://docs.cloud.google.com/looker/docs/studio/improve-performance?authuser=2"
+unverified:
+  - "shows_progress: unknown, so recorded as false, the less favorable value. Google's repository document mentions a loading indicator on a report page, but no source read says whether one appears after a filter change. If confirmed, both cases should be true."
+  - "heavy_page: page size unknown; true follows the rubric's rule for a vendor app of unknown size."
+  - "cold_start: false is inferred from Google hosting the service; no page read states it."
+  - "queries_warehouse: false follows from the default cache. A rarely visited public report will often be opened after the 12 hours have passed, and then BigQuery is queried first. Whether the cache is shared between viewers was not confirmed."
+  - "That only the affected charts query again after a filter change is inferred; the freshness page does not describe queries per chart."
+  - "The performance page was read as a stored copy from 2026-10-22 and the freshness page as one from 2026-12-19."
+sources:
+  - https://docs.cloud.google.com/data-studio/manage-data-freshness.md
+  - https://docs.cloud.google.com/looker/docs/studio/improve-performance?authuser=2
+  - https://discuss.google.dev/t/is-anyone-else-experiencing-slow-data-and-chart-loading-in-looker-studio/411080.md
+  - https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/blob/main/dashboards/looker_studio/docs/rendering-and-viewport-support.md
+  - https://docs.cloud.google.com/data-studio/filter-by-email-address
+  - https://docs.cloud.google.com/data-studio/invite-others-to-your-reports

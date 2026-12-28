@@ -1,0 +1,31 @@
+tool: Hex
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Vendor app of unknown page size, so counted as heavy. An app opens on stored published results by default ('Run from scratch on load' is off). If they are older than the staleness timeout, a refresh starts in the background and ignores the SQL cache. Python runs in a kernel on Hex's servers, not in the browser."}
+  filter_response: {class: 3, shows_progress: false, note: "Auto-rerun is on by default: changing an input runs only the downstream cells. Assumes the month is a parameter in the SQL cells, so each new month queries BigQuery; the SQL result cache is on by default (60 minutes unless changed). A build that filters an already loaded dataframe in the kernel could avoid the warehouse. An app session needs a server kernel; on Community it stops after 5 idle minutes. shows_progress is false because no evidence was found either way."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, note: "All supplied by the vendor. Community has no scheduled runs; refresh counts 1 because stale results refresh by themselves when the app is viewed (default on, all plans)."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: false, browser_runtime: false, note: "Same as the portfolio case. If row-level logic uses hex_user_email, the app must be set to run from scratch on each open, which waits for a kernel and can query the warehouse; that is not the default and is not counted here."}
+  filter_response: {class: 3, shows_progress: false, note: "Same behavior as the portfolio case. App session kernels stop after 15 idle minutes, a limit that cannot be changed. shows_progress is false because no evidence was found either way."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 0.5, note: "Team edition. Scheduled runs are included. Sign-in and sharing by user or group are supplied; row-level and per-user differences need owner-written logic on hex_user_email, so permissions counts half."}
+drawbacks:
+  - "Published app kernels stop after 15 idle minutes, 5 on Community (https://learn.hex.tech/docs/explore-data/projects/environment-configuration/project-kernels)"
+  - "The automatic background refresh ignores cached SQL results, so it always queries the warehouse (https://learn.hex.tech/docs/share-insights/apps/app-run-settings)"
+  - "With auto-rerun turned off, the viewer presses Run and the entire project runs (https://learn.hex.tech/docs/share-insights/apps/app-run-settings)"
+  - "Queries whose text depends on a changing variable, such as a current timestamp, are not cached (https://learn.hex.tech/docs/explore-data/cells/sql-cells/query-caching)"
+  - "hex_user_email is not applied to cached results on first load; the app must run from scratch (https://learn.hex.tech/tutorials/develop-logic/dynamic-apps-using-hex-user-email)"
+unverified:
+  - "Page weight: no measurement found; less favorable value used"
+  - "shows_progress: the three pages read do not describe what an app viewer sees while cells run; less favorable value used in both cases, which costs a point. The kernel page describes Starting and Running status indicators, but not whether app viewers see them"
+  - "cold_start false is inferred from published results being shown first; the docs do not say outright that they appear without a kernel"
+  - "How long a kernel takes to start, and so the delay on a first filter change after a quiet period: not documented on the page read"
+  - "Filter class 3 assumes a SQL parameter; the caching page does not describe caching per parameter value"
+  - "Whether the defaults behave the same for anonymous visitors, and whether Community includes Share to web"
+  - "User reports of slowness: searches returned review pages (G2) that were not read, so none are cited"
+sources:
+  - https://learn.hex.tech/docs/share-insights/apps/app-run-settings
+  - https://learn.hex.tech/docs/explore-data/cells/sql-cells/query-caching
+  - https://learn.hex.tech/docs/explore-data/projects/environment-configuration/project-kernels
+  - https://learn.hex.tech/tutorials/develop-logic/dynamic-apps-using-hex-user-email
+  - https://hex.tech/pricing/

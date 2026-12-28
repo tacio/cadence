@@ -1,0 +1,98 @@
+tool: Evidence
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Official direct connector (connection.yaml type: bigquery, key file or Application Default Credentials); queries run live against BigQuery"
+  source: https://github.com/evidence-dev/evidence/blob/main/docs/direct-connectors/bigquery.mdx
+what_it_is: "Reports written as Markdown files with SQL and tag-style chart components, rendered by a CLI/server. The current open source version (Evidence Core, announced 2026-08-26) replaced an earlier static-site version; Evidence Studio is the vendor's paid hosted platform."
+license: "MIT (Evidence Core and CLI); Evidence Studio is a proprietary hosted service"
+first_public_release: "2021-11"
+latest_release: {version: "0.18.0", date: "2026-12-24", source: "https://hub.docker.com/v2/repositories/evidencedev/serve/tags?page_size=6"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "big_value with comparison={compare_vs=\"prior period\" or \"prior year\"}, delta, down_is_good, optional sparkline"}
+  multi_line: {built_in: true, note: "line_chart with series=, or several metrics"}
+  stacked_with_negative: {built_in: true, note: "bar_chart stacks by default (stacked=true). No docs example shows a negative series. Read from source: the component passes ECharts a plain stack id without a stack strategy and leaves the axis minimum automatic; ECharts' default strategy stacks same-sign values, so negatives go below zero. Not rendered to check."}
+  cohort_table_with_values: {built_in: true, note: "table with dimension + pivot + measure viz=\"color\" prints the value in each colored cell; color_scale, color_stops and midpoint can be set. There is also a heatmap component. No cohort-specific component or example."}
+  ordered_histogram_28: {built_in: true, note: "histogram with bin_count, or bar_chart with x_sort / order for pre-aggregated ordered buckets"}
+portfolio_case:
+  edition: "Evidence Core (MIT), self-hosted from the official Docker image evidencedev/serve with authentication disabled"
+  usd_per_month: 0
+  price_note: "No license fee. Generic container hosting (docs cover Vercel, Render, Fly.io, Railway) and BigQuery query costs are extra. The hosted alternative, Evidence Studio Team, is 2,500 USD a month."
+  services_to_run: 1
+  services_note: "One container running evidence serve. It is a live server, not static files: the docs index page still says Core builds to a static site, but the CLI reference has no build command and the migration guide says there is no build and queries re-run on page load."
+  public_link: yes_no_limits
+  public_link_note: "Works by setting EVIDENCE_AUTH_DISABLED=true and EVIDENCE_ALLOWED_HOSTS to the public hostname; Evidence itself then adds no login, sleep or filter limit. The vendor documents this mode only for trusted private networks, and the server prints a warning that every page and the query API are open to anyone. The default is HTTP Basic Auth. On hosts that scale to zero (Render free tier, Vercel) the first request after idle has a cold start."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0
+    per_user_filters: 0
+    note: "Self-hosted Evidence has only one shared Basic Auth login or no login. The two half points come from outside the tool: separate containers with different settings, and an authenticating proxy that admits groups per service. The docs state that a self-hosted deployment serves every signed-in user the same reports and does not read the user's identity from the proxy."
+company_case:
+  edition: "Evidence Studio Enterprise (vendor-hosted)"
+  usd_per_month: null
+  price_note: "Quote only, annual contract. Enterprise is used because row-level access rules are not in Team. Team for comparison: 2,500 USD a month flat with unlimited users, so 5 authors + 50 viewers = 2,500 USD."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "Groups and page/folder access through access.yaml: Team and up. Row-level rules: Enterprise only; with BigQuery they use one service account per role plus BigQuery row access policies. Per-user content: pages list only what the viewer can open (evidence.pages), and components fed by row-level data or the if component change with the viewer's rows (the second part is inferred from the docs, not a documented example). Public and private is half: no anonymous publishing was found in the Studio docs, so a public dashboard needs a separate self-hosted container. External viewers are Enterprise only."
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "Docs MCP (no login, https://evidence.studio/mcp) and Studio MCP (needs a Studio account). llms.txt and llms-full.txt are published. The only published skill found is evidence-migrate, text in the migration guide for converting legacy projects; there is no general report-building skill. evidence init also writes an AGENTS.md and a CLAUDE.md into each project."
+facts_for_judged_criteria:
+  interactivity: "Tooltips on charts (tooltip_fields adds rows). Dropdowns, date ranges, sliders, button groups and a filter bar can each feed several components through filters=[...]. Cross-filtering by clicking a mark was added on 2026-12-24. In self-hosted mode each query runs live against BigQuery."
+  text_in_git: "Pages are Markdown files with SQL blocks and component tags; theme.yaml, access.yaml, metrics and connection.yaml are text too. The files are the source of truth when self-hosted. In Studio a GitHub repo can be linked and pull requests get checks and a preview."
+  dbt_integration: "No dbt integration for reports was found in the repo docs: no ref(), manifest import or exposure generation. Reports query warehouse tables, so dbt-built BigQuery tables are readable by name. evidence lineage covers Evidence projects, not dbt. The only dbt mention found is an optional connection from the Studio agent to dbt's own MCP server. A hand-written dbt exposure is possible on the dbt side."
+  ci_checks: "evidence validate checks all pages and theme.yaml and exits 1 on errors, with JSON output. With a warehouse connection it also checks tables, columns and SQL; without one, or if reading the warehouse metadata fails, it falls back to syntax-only checks, reports that in the mode field, and does not fail for it. Studio adds pull request status checks (Markdown and access.yaml) and a preview link for linked GitHub repos."
+  agent_loop: "One command-line binary for Linux, macOS and Windows: init, query, tables, describe, docs, validate (path, line, rule id), dev. With connection.yaml no Studio account or browser login is needed. No screenshot command was found, so looking at the page needs a separate browser tool against evidence dev."
+  default_look: "Seen in cards.png, nocards.png and cross-filtering-poster.png: white or very light grey page, sans-serif type with a bold title, thin grey horizontal gridlines, the y-axis title set inline at the top gridline, one teal or blue series color. Tables have thin row lines, right-aligned numbers and a tinted total column. Cards mode adds white boxes with thin rounded borders. KPI tiles in the poster are a small label above a bold number. The two cards images are example reports and may predate the current default fonts."
+  design_control: "theme.yaml sets colors, palettes, scales, base font size, radius, density, shadow, gridlines and table styling. Theme fonts are limited to three bundled families. Rows, stacks and percent widths set the layout. custom_echart takes an ECharts config, and html blocks take custom HTML, CSS and JavaScript in a sandbox with an allowlist of hosts. Svelte components from the legacy version are not supported."
+  recognition: "Open source since 2021 and described by the vendor as code-based BI. A search for job postings naming it returned only the company's own openings and other vendors' roles; no posting share was measured."
+images_seen:
+  - cards.png
+  - nocards.png
+  - cross-filtering-poster.png
+limits_and_drawbacks:
+  - "With authentication disabled, /api/query accepts SQL text from any visitor and runs it with the server's BigQuery identity; the route has no query allowlist. The owner must limit it with a narrow service account and BigQuery quotas. Source: cli/src/routes/api/query/+server.ts and the warning in cli/cli/server.ts"
+  - "Self-hosting has no user accounts, per-page access, row-level security, SQL models, web editor or Studio MCP. Source: docs/self-host/index.mdx"
+  - "The hosted platform starts at 2,500 USD a month; no free Studio plan is listed, only a 30-day trial. Source: https://www.evidence.dev/cloud"
+  - "The rewrite is not compatible with the legacy version: component syntax changed, and templated pages, custom Svelte components and box plots are unsupported. An evidence migrate command converts part of a project. Source: docs/migration-guide.mdx"
+  - "The last legacy npm release on the latest tag is 40.1.8 of 2026-02-06. Source: https://registry.npmjs.org/@evidence-dev/evidence"
+  - "Current versions are below 1.0 (0.18.0). Source: Docker Hub tags"
+  - "Studio supports GitHub as its only git provider. Source: docs/features/version-control.mdx"
+unverified:
+  - "Whether Evidence Studio can publish a page to anonymous visitors: nothing found in the docs or on the pricing page"
+  - "Rendering of a stacked bar chart with a negative series: read from source code, not seen"
+  - "Whether BigQuery's own result cache or anything else limits repeat query cost in self-hosted mode; no result cache setting was found in the docs"
+  - "First public release is taken from the npm package creation date (2021-11-08); an earlier release elsewhere was not checked"
+  - "Enterprise price"
+  - "Share of data engineer job postings naming Evidence"
+sources:
+  - https://www.evidence.dev/cloud
+  - https://evidence.dev/blog/evidence-core
+  - https://github.com/evidence-dev/evidence
+  - https://github.com/evidence-dev/evidence/blob/main/docs/direct-connectors/bigquery.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/self-host/index.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/self-host/authentication.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/publishing.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/migration-guide.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/features/page-level-access-control.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/features/row-level-security.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/features/themes.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/features/cross-filtering.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/features/version-control.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/guides/access-aware-navigation.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/cli/commands.mdx
+  - https://github.com/evidence-dev/evidence/tree/main/docs/components
+  - https://github.com/evidence-dev/evidence/blob/main/docs/mcp/docs.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/mcp/studio.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/docs/changelog.mdx
+  - https://github.com/evidence-dev/evidence/blob/main/cli/cli/validate.ts
+  - https://github.com/evidence-dev/evidence/blob/main/cli/src/routes/api/query/+server.ts
+  - https://raw.githubusercontent.com/apache/echarts/master/src/processor/dataStack.ts
+  - https://registry.npmjs.org/@evidence-dev/evidence
+  - https://hub.docker.com/v2/repositories/evidencedev/serve/tags?page_size=6

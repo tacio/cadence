@@ -1,0 +1,15 @@
+tool: Grafana
+scores:
+  interactivity: {score: 3, confidence: high, reason: "Panels have tooltips, but the public link does not support template variables, so visitors get no dropdown filters and at most a time range picker."}
+  text_in_git: {score: 4, confidence: medium, reason: "Dashboards are JSON or YAML files that Git Sync keeps in both directions with a pull request workflow, free for up to 20 resources, but the files mix layout, query and option settings and are not shown to be short or easy to read."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No official dbt integration was found and Grafana queries warehouse tables by name, so the only link to lineage is an exposure written by hand in dbt."}
+  ci_checks: {score: 4, confidence: medium, reason: "Documented lint and validate commands check dashboard definitions and lint exits with an error code, but no documented command runs every panel's SQL."}
+  agent_loop: {score: 4, confidence: medium, reason: "The gcx CLI on Linux can pull, lint, validate, push, query BigQuery and save a PNG, but it needs a running Grafana, a token and an image renderer set up first."}
+  default_look: {score: 3, confidence: low, reason: "The dark panels sit in a clean, consistent grid, but the many saturated colors look generic and two of the three images are too blurred to judge type and labels."}
+  design_control: {score: 3, confidence: high, reason: "There are many per-panel options, light and dark themes, and flexible grids, but the page frame stays Grafana's and custom branding needs Enterprise."}
+  recognition: {score: 3, confidence: medium, reason: "It is widely known, with 78,605 GitHub stars, but the cited analysis of data engineer postings does not name it and lists only the related skills of monitoring and observability."}
+fact_problems:
+  - "portfolio_case row_level is given a full point, but the file lists as unverified whether Google sign-in with forwarded OAuth can be configured on Cloud Free."
+  - "row_level is given a full point in both cases, but the rows are decided by BigQuery policies and not by Grafana, and the file lists the combination as inferred, not documented."
+  - "per_user_filters is given half a point for a hand-written query on the user's login, but the file lists this as inferred with no official example read."
+  - "agent_loop says the PNG step needs the Grafana Image Renderer, but the file does not say whether Cloud Free, the portfolio edition with 0 services, provides one."

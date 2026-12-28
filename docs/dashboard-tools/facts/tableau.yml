@@ -1,0 +1,96 @@
+tool: Tableau
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Official Google BigQuery (JDBC) connector in Tableau Desktop, Cloud, Server and Prep (OAuth; service-account JSON file on Desktop only). The free Tableau Public edition used for the portfolio case cannot connect to BigQuery directly: BigQuery is not among its listed sources, and Public supports extracts only, no live connections. It needs a file or Google Sheets copy of the tables."
+  source: https://help.tableau.com/current/pro/desktop/en-us/examples_googlebigquery_jdbc.htm
+what_it_is: "Proprietary BI suite from Salesforce: a Windows/macOS authoring app (Tableau Desktop), hosted sharing (Tableau Cloud), a self-hosted server, and Tableau Public, a free site for published visualizations. Workbooks are built mainly by dragging fields in a UI and are stored as XML (.twb) or a package (.twbx)."
+license: "proprietary"
+first_public_release: "2010 or earlier (search results show a Tableau 5.1 release post dated 2010-02-11; exact first year not confirmed)"
+latest_release: {version: "2026.3", date: "2026-10-23", source: "https://www.tableau.com/support/releases/desktop/2026.3"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Official template files kpi-text and insights__kpi exist. The vendor's KPI guide describes a text tile with a comparison line; the change against the previous period is a calculated field the author writes."}
+  multi_line: {built_in: true, note: "Line mark with a dimension on Color; bundled multi-line template."}
+  stacked_with_negative: {built_in: true, note: "Bar mark with a dimension on Color; bundled stacked-column and diverging-stacked-bar templates. That these match one series below zero in a time-based stacked column was inferred from the templates, not tested."}
+  cohort_table_with_values: {built_in: true, note: "Highlight table: two dimensions on rows and columns, measure on Color and Text. The vendor's skill guide says no dedicated template exists for it, so an agent has to build it by editing fields or XML. No drawn shapes needed."}
+  ordered_histogram_28: {built_in: true, note: "Bar mark on a bin field; bundled histogram template. The dbt table could also supply the 28 buckets as an ordinary dimension."}
+portfolio_case:
+  edition: "Tableau Public (free), hosted by Tableau. It cannot connect to BigQuery directly; the summary tables must be supplied as a file or a Google Sheet"
+  usd_per_month: 0
+  price_note: "Free, but without a direct BigQuery connection: Public accepts extracts only, no live connections, and BigQuery is not a listed source. Limits are 15 million rows per workbook and 10 GB of storage. The paid route with a direct BigQuery connection is Tableau Cloud Standard, one Creator at 75 USD a month billed annually (900 USD a year), but no page read confirms that Cloud can show a dashboard to visitors without a login."
+  services_to_run: 0
+  services_note: "Nothing to host with a manual file export and republish. The Google Sheets route refreshes in Tableau Public by itself every 24 hours, but copying BigQuery to the sheet would add 1 scheduled job."
+  public_link: yes_with_limits
+  public_link_note: "The FAQ says a published viz is accessible by anyone on the internet. Counted as limited for the zero-service file route, where data is a manual snapshot until the author republishes. With a Google Sheet, Public refreshes the data every 24 hours, so the manual-snapshot limit does not apply, but a scheduled BigQuery-to-Sheets copy is then needed (services 1 instead of 0)."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "The FAQ says published workbooks and data are not private and are freely accessible to anyone. A viz can be hidden from the author profile, but anyone with the URL can still open it, so hiding is not counted as private. The author can switch off downloads. The FAQ answers read describe no roles, groups, row-level security or per-user features; those three zeros rest on that absence."
+company_case:
+  edition: "Tableau Cloud Standard, role-based licenses"
+  usd_per_month: 1125
+  price_note: "5 Creators x 75 = 375; 50 Viewers x 15 = 750; total 1,125 USD a month, billed annually (13,500 a year). Annual contract only, at least one Creator. If 4 of the 5 authors used Explorer licenses: 75 + 4 x 42 + 750 = 993, but Explorer authoring limits were not checked. Enterprise: 5 x 115 + 50 x 35 = 2,325. Capacity-based viewer blocks are also sold; no price is published."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "No page read ties any of the four to a tier above Standard. (1) Personal Space for private workbooks beside shared projects; this is sharing inside the company, and anonymous public access on Cloud was not confirmed. (2) User and group permission rules on workbooks. (3) Manual or dynamic user filters using USERNAME() or ISMEMBEROF() work without Data Management; centrally enforced data policies need a Data Management license, which is included in Enterprise. (4) Dynamic zone visibility shows or hides dashboard zones from a calculation; the vendor gives ISMEMBEROF('Executives') as role-based visibility. Points 3 and 4 use a formula inside the tool, with sign-in handled by Tableau, so they are counted as full points; a stricter reading would count them as half."
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP: tableau/tableau-mcp, marked Tableau Supported; hosted at mcp.tableau.com for Cloud, or self-hosted. Skills: tableau/tableau-ai-utilities has SKILL.md folders for Tableau Studio and for MCP clients, including Claude and Codex formats. LLM docs: that repository holds llms.txt files, and the MCP docs site generates an llms.txt. The hosted and web MCP tools work with Cloud or Server; no support for Tableau Public was found."
+facts_for_judged_criteria:
+  interactivity: "The product has filters, dashboard actions, parameters, set actions, tooltips and dynamic zones, and one filter or action can drive several sheets. In release 2026.3 tooltip opacity became adjustable. The Public FAQ answers read mention no interactivity limits for visitors. Visitors can download the workbook and data by default; the author can turn this off."
+  text_in_git: "A .twb workbook is XML and can be committed; .twbx is a zip package. Tableau publishes an XSD for 2026.1 to 2026.3 (first published February 2026). Files saved by Tableau can contain feature-prefixed duplicate elements that must be stripped before XSD validation. A nearly empty vendor template .twb is 103 lines. The 2026.3 feature page read does not mention git; Cloud has its own revision history, with revision notes since 2026.3."
+  dbt_integration: "dbt platform can create downstream exposures from Tableau Cloud or Server workbooks and show them in dbt Catalog; it needs a dbt Enterprise plan and does not support dashboards built on custom SQL. A dbt Semantic Layer connector exists (dbt Starter plan or higher, live connection only). With open source dbt, exposures are written by hand in YAML and Tableau reads warehouse tables. None of the integrations is documented for Tableau Public."
+  ci_checks: "XSD validation of a .twb runs with any XML validator but does not guarantee that the workbook opens, and does not check calculations or connections. Since Cloud June 2026 / Server 2026.2, REST endpoints validate a workbook both structurally and semantically (Validate Workbook); these need a Cloud or Server site. No official single CI command was found, and no statement that validation runs the queries."
+  agent_loop: "With Cloud or Server, an agent can write .twb XML, publish it through the REST API or MCP (validation errors are returned before upload) and fetch a rendered image of a view. The richer authoring tools drive a running Tableau Studio/Desktop app through a local API, and Desktop is listed for Windows and macOS only. Tableau Studio needs a Creator license with Tableau+, Cloud+ or Server+ (quote only). No documented API for publishing to Tableau Public was found. The vendor's own skill notes report template and dashboard-building tool failures in some cases."
+  default_look: "Seen: superstore.png (vendor sample dashboard) and economy-view.png (single view), both from the official MCP docs. Superstore: white page, thin light-weight title, a row of 7 plain KPI numbers without cards or deltas, a filled map in blue and orange, a grey filter panel, and small-multiple area charts in blue and orange with thin grey rules. Economy view: bars in a red-to-grey scale above blue step lines, five country panels, rotated year labels, legend at right. Both are finished vendor samples, so they do not show an unstyled new worksheet."
+  design_control: "Floating or tiled zones, containers, fonts, colors, number formats, tooltips and separate phone layouts are configurable, and marks can be layered to build custom charts. Dashboard and viz extensions add custom web code. Dark mode for viewing is listed as coming soon. The Tableau Public site frame around the visualization is not controlled by the author (not confirmed from a page)."
+  recognition: "Named in 11% of 6,877 active data engineer postings on InterviewStack.io (May 2026; Power BI 14%, Looker 9%) and in 12.2% of 943 Glassdoor US data engineer postings (365 Data Science; Power BI 8.6%)."
+images_seen:
+  - superstore.png
+  - economy-view.png
+limits_and_drawbacks:
+  - "The free Tableau Public edition cannot connect to BigQuery directly: it supports extracts only, no live connections, and does not list BigQuery (https://help.tableau.com/current/pro/desktop/en-us/public_faq.htm and https://www.tableau.com/products/techspecs)."
+  - "Everything published to Tableau Public is open to anyone; a hidden viz still opens from its URL, and data is downloadable by default (https://help.tableau.com/current/pro/desktop/en-us/public_faq.htm)."
+  - "Tableau Public is limited to 15 million rows per workbook and 10 GB of storage (https://help.tableau.com/current/pro/desktop/en-us/public_faq.htm)."
+  - "The free Tableau Desktop Free Edition connects to databases but cannot publish work online or connect to Cloud or Server (https://www.tableau.com/en-gb/pricing/individual)."
+  - "Cloud plans are annual contracts only; Cloud+ and Tableau+ are quote only (https://www.tableau.com/pricing/cloud)."
+  - "Tableau Studio and Tableau Agent authoring need the quote-only editions (https://www.tableau.com/2026-3-november-features and https://www.tableau.com/pricing/cloud)."
+  - "Tableau Desktop is listed for Windows and macOS only (https://www.tableau.com/products/techspecs)."
+  - "Workbooks saved by Tableau can fail the official XSD until prefixed elements are removed, and .twbx is not covered (https://github.com/tableau/tableau-document-schemas)."
+  - "User filters can be bypassed if a viewer may save or download the workbook, so permissions must also be set (https://help.tableau.com/current/online/en-us/rls_options_overview.htm)."
+unverified:
+  - "The shared WebFetch budget ran out twice. One page (the Tableau Public FAQ, a stored copy from 2026-12-26) was read in the second pass; pages on saving to Public, Cloud embedding, site roles and product history could not be opened."
+  - "Tableau Public: the FAQ says anyone on the internet can view, but does not separately state that no login is needed. Whether visitors see a cookie notice is not confirmed; the FAQ only says authors must sign in often without consent to functional cookies."
+  - "Whether Tableau Public can read a BigQuery Connected Sheet, which might avoid a separate copy job."
+  - "The FAQ says the paid Desktop Professional Edition can save to Tableau Public and that Public accepts extracts; whether this works with an extract made from BigQuery was not confirmed."
+  - "Whether Tableau Cloud allows anonymous viewing; help pages on embedding without credentials were found by search but not read."
+  - "Exact year of the first public release; the 2010 date comes from search result listings, not an opened page."
+  - "Release dates of 2026.3.1, 2026.3.2 and 2026.3.3, which exist as release pages; 2026.3 is the newest release with a confirmed date."
+  - "Whether an Explorer license is enough for an author, and whether any permission feature is limited in the Standard edition."
+  - "The pricing page was a stored copy from 2026-12-26."
+sources:
+  - https://help.tableau.com/current/pro/desktop/en-us/public_faq.htm
+  - https://www.tableau.com/blog/5-1-release
+  - https://www.tableau.com/pricing/cloud
+  - https://www.tableau.com/blog/tableau-agentic-analytics-pricing-updates
+  - https://www.tableau.com/en-gb/pricing/individual
+  - https://help.tableau.com/current/pro/desktop/en-us/examples_googlebigquery_jdbc.htm
+  - https://www.tableau.com/2026-3-november-features
+  - https://www.tableau.com/support/releases/desktop/2026.3
+  - https://www.tableau.com/products/techspecs
+  - https://help.tableau.com/current/online/en-us/rls_options_overview.htm
+  - https://tableau.github.io/tableau-mcp/docs/intro
+  - https://github.com/tableau/tableau-mcp
+  - https://github.com/tableau/tableau-document-schemas
+  - https://github.com/tableau/tableau-ai-utilities
+  - https://github.com/dbt-labs/docs.getdbt.com/blob/current/website/docs/docs/platform-integrations/downstream-exposures-tableau.md
+  - https://github.com/dbt-labs/docs.getdbt.com/blob/current/website/docs/docs/platform-integrations/semantic-layer/tableau.md
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9
+  - https://365datascience.com/career-advice/data-engineer-job-outlook-2025/

@@ -1,0 +1,12 @@
+tool: Vizro
+scores:
+  interactivity: {score: 5, confidence: high, reason: "Hover tooltips come with Plotly, and a configured filter acts by default on every component on the page that has the column, with cross-filtering and drill-through also available and working on the public link."}
+  text_in_git: {score: 5, confidence: high, reason: "The dashboard is a Python file, or YAML/JSON plus a small Python file, and no UI editor holds a separate copy."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No dbt integration was found and it only reads warehouse tables through Python, so the one link to dbt is an exposure written by hand on the dbt side."}
+  ci_checks: {score: 3, confidence: high, reason: "Building the dashboard raises Pydantic errors on bad configuration, but there is no documented validate command and checking queries and charts in CI needs a self-made script."}
+  agent_loop: {score: 5, confidence: high, reason: "It runs from the command line with readable errors, and the official build skill documents Playwright page walks, console checks and screenshots, including on Linux and in CI containers."}
+  default_look: {score: 4, confidence: medium, reason: "Type, spacing and the dark palette work together even in the starter example, but that example shows raw column names as axis titles and a gallery example has clipped KPI cards and scroll bars."}
+  design_control: {score: 4, confidence: high, reason: "Layouts, themes, CSS, all Plotly options and custom components are open to change, but the docs say the layout of navigation and controls is fixed."}
+  recognition: {score: 2, confidence: low, reason: "It has the McKinsey name, 3,831 stars and a Plotly and Dash base, but the only postings found naming it were McKinsey's own and their text was not read."}
+fact_problems:
+  - "Permissions, both cases: public_and_private and roles_or_groups are recorded as 1 each, but the note says both come from Cloud Run Identity-Aware Proxy with one service per dashboard; the rubric counts a point from a generic host or proxy as half, so each should be 0.5 and the total 2, not 3."

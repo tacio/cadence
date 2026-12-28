@@ -1,0 +1,19 @@
+criterion,group,type,portfolio,company
+charts,Features,measured,6.4,6.4
+interactivity,Features,judged,5.6,5.6
+first_load,Speed,measured,7,4
+filter_response,Speed,measured,6,7
+price,Cost and effort,measured,7.2,4.8
+services,Cost and effort,measured,4.8,3.2
+build_effort,Cost and effort,measured,7,9
+text_in_git,Governance,judged,4,5.6
+dbt_integration,Governance,judged,4,6.4
+ci_checks,Governance,judged,3.2,4.8
+permissions,Governance,measured,4.8,11.2
+agent_loop,AI-readiness,judged,7.2,7.2
+agent_support,AI-readiness,measured,4.8,4.8
+default_look,Visual appeal,judged,6.4,4
+design_control,Visual appeal,judged,5.6,4
+maturity,Maturity and liveness,measured,8,12
+public_link,Portfolio fit,measured,4,0
+recognition,Portfolio fit,judged,4,0

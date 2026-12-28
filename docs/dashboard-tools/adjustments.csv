@@ -1,0 +1,70 @@
+slug,field,recorded,used,reason
+tableau,portfolio_case.edition,Tableau Public,"Tableau Cloud Standard, one Creator",Tableau Public cannot connect to BigQuery so it fails the gate; the cheapest edition that passes is one Creator license
+tableau,portfolio_case.usd_per_month,0,75,Follows from the edition above
+tableau,portfolio_case.public_link,yes_with_limits,no,No page read confirms login-free viewing on Tableau Cloud
+tableau,portfolio_case.permissions.roles_or_groups,0,1,Follows from the edition above
+tableau,portfolio_case.permissions.row_level,0,1,Follows from the edition above
+tableau,portfolio_case.permissions.per_user_filters,0,1,Follows from the edition above
+tableau,company_case.permissions.public_and_private,1,0,Public means viewable without login; not confirmed on Tableau Cloud (Looker and Omni were counted the same way)
+ag-charts,portfolio_case.permissions.public_and_private,0.5,0,A public static page has no access control; a proxy would be a different setup from the one priced
+ag-charts,portfolio_case.permissions.roles_or_groups,0.5,0,Same static page rule
+echarts,portfolio_case.permissions.public_and_private,0.5,0,Same static page rule
+echarts,portfolio_case.permissions.roles_or_groups,0.5,0,Same static page rule
+observable-plot,portfolio_case.permissions.public_and_private,0.5,0,Same static page rule
+observable-plot,portfolio_case.permissions.roles_or_groups,0.5,0,Same static page rule
+recharts,portfolio_case.permissions.public_and_private,0.5,0,Same static page rule
+recharts,portfolio_case.permissions.roles_or_groups,0.5,0,Same static page rule
+visivo,portfolio_case.permissions.public_and_private,0.5,0,Same static page rule
+visivo,portfolio_case.permissions.roles_or_groups,0.5,0,Same static page rule
+bruin-dac,portfolio_case.permissions.public_and_private,0.5,0,Same static page rule
+bruin-dac,portfolio_case.permissions.roles_or_groups,0.5,0,Same static page rule
+evidence,portfolio_case.permissions.public_and_private,0.5,0,The priced setup has authentication switched off; a proxy would be a different setup
+evidence,portfolio_case.permissions.roles_or_groups,0.5,0,Same as above
+vizro,portfolio_case.permissions.public_and_private,1,0.5,Comes from a generic Google Cloud proxy and not from the tool
+vizro,portfolio_case.permissions.roles_or_groups,1,0.5,Comes from a generic Google Cloud proxy and not from the tool
+vizro,company_case.permissions.public_and_private,1,0.5,Comes from a generic Google Cloud proxy and not from the tool
+vizro,company_case.permissions.roles_or_groups,1,0.5,Comes from a generic Google Cloud proxy and not from the tool
+voila,company_case.permissions.public_and_private,1,0.5,Comes from a third-party launcher (jhub-apps) and not from the tool
+voila,company_case.permissions.roles_or_groups,1,0.5,Comes from a third-party launcher (jhub-apps) and not from the tool
+vizro,company_case.usd_per_month,13,0,Generic server cost is left out for every tool
+panel,company_case.usd_per_month,53,0,Generic server cost is left out for every tool
+marimo,portfolio_case.public_link,yes_no_limits,yes_with_limits,Python downloads into the browser before filters respond (Panel was counted the same way)
+shiny,portfolio_case.public_link,yes_no_limits,yes_with_limits,Python downloads into the browser before filters respond (Panel was counted the same way)
+hex,portfolio_case.public_link,null,no,No page says that the free plan includes web sharing; see open_points.csv
+hex,portfolio_case.permissions.public_and_private,1,0,Depends on the same open point
+hex,portfolio_case.permissions.roles_or_groups,null,0,Not confirmed; see open_points.csv
+hex,first_public_release,null,2021-10,Series A announcement of 2021-10-20 describes a product in use (businesswire.com/news/home/20211020005706)
+sigma,first_public_release,not confirmed,2018-11,Launch reported 2018-11-13 (bigdatawire.com/2018/11/13/cloud-data-warehouse-gets-new-analytics-interface)
+dash,speed.portfolio_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.portfolio_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.company_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.portfolio_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.portfolio_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+vizro,speed.company_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.portfolio_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.portfolio_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+streamlit,speed.company_case.filter_response.class,2,4,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+panel,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+marimo,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+shiny,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+quarto,speed.company_case.first_load.queries_warehouse,true,false,"Same reading for all code tools: small tables are kept in server memory, the pattern the tool's docs show"
+dash,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.77 MB measured in the speed test
+dash,speed.company_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.77 MB measured in the speed test
+metabase,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.81 MB measured in the speed test
+metabase,speed.company_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.81 MB measured in the speed test
+evidence,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.56 MB measured in the speed test
+streamlit,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: 1.55 MB measured in the speed test
+malloy-publisher,speed.portfolio_case.first_load.heavy_page,true,false,Under the 2 MB line: about 1.6 MB compressed in its facts file
+d3,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+echarts,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+ag-charts,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+anychart,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+observable-plot,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+recharts,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+observable-framework,speed.company_case.first_load.cold_start,true,false,"Company servers are assumed to be always on, as for the other self-hosted tools"
+observable-framework,speed.company_case.first_load.queries_warehouse,true,false,Same in-memory server as the build-your-own stack
+visivo,speed.portfolio_case.first_load.browser_runtime,false,true,"Charts wait for an 8 MB database engine to download, the same wait as a language runtime"
+visivo,speed.company_case.first_load.browser_runtime,false,true,"Charts wait for an 8 MB database engine to download, the same wait as a language runtime"

@@ -1,0 +1,5 @@
+# dbt Charts project (https://docs.dbtcharts.com). Boards live in charts/ and read the dbt marts with ref().
+sources:
+  cadence:
+    type: dbt_profile
+    target: prod   # the marts in the `cadence` dataset, as in profiles.example.yml

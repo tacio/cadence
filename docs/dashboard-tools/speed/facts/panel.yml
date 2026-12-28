@@ -1,0 +1,74 @@
+tool: Panel (HoloViz)
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: true
+    note: "`panel convert --to pyodide-worker` on a static host. The visitor's browser downloads Pyodide 314.0.7 (npm package: about 3.6 MB wasm, 0.3 MB loader, 2.5 MB standard library, gzip sizes) and then installs Python wheels: Panel about 25 MB (1.12.0 wheel without its tests folder, as the build script makes it), Bokeh about 1 MB (JavaScript removed), HoloViews 6 MB, hvPlot 0.25 MB, pandas about 8 MB, plus NumPy and smaller packages. That is over 45 MB on a first visit, before browser caching. Bokeh, Panel and Material UI JavaScript add about 1.5 MB. A pre-rendered copy of the page is shown by default while this loads, but its widgets do not drive the Python code until the runtime is ready. Data is packed at build time, so the warehouse is not queried; static files have no cold start."
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: "After start-up, a month filter runs the bound Python functions in a web worker in the browser, on data packed with the app, and only the bound charts update. The current page template (pn.ui.Page) shows a linear busy bar by default and the older templates a spinner. Per-chart loading indicators are off by default."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "BigQuery: glue code with Google's Python client in the build job. Charts: hvPlot/HoloViews, separate packages of the same HoloViz project. Filters and layout: ready-made widgets, cards, grids and page templates; the link from a filter to a chart is a short Python function with pn.bind. Refresh: a CI schedule the owner adds. Hosting: a static host such as GitHub Pages."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "`panel serve` on Cloud Run with one always-on instance, so no cold start. Python stays on the server. JavaScript: Bokeh, widgets, tables and WebGL bundles, Panel, Tabulator and the Material UI bundle add up to about 1.5 MB compressed (sizes inside the PyPI wheels; the server gzips by default), plus fonts, CSS and chart data. A Plotly chart would add about 1.45 MB, ECharts about 0.36 MB. app.py runs again for each page load, so data loaded in it is queried from BigQuery before the first chart unless the author adds pn.cache or a scheduled task."
+  filter_response:
+    class: 4
+    shows_progress: true
+    note: "A filter change goes over a WebSocket to the visitor's Python session on the server, which filters a DataFrame held in memory, and only the charts bound to that filter update. This assumes the app loads the small summary tables once per session or through pn.cache, the pattern in the Panel tutorials. If the author instead runs a query inside the bound function without pn.cache, each change queries BigQuery (class 2). pn.ui.Page shows a linear busy bar by default."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    sign_in: 1
+    permissions: 0.5
+    note: "Refresh: built-in pn.state.schedule_task (interval or cron) and pn.cache with a time-to-live. Hosting: a container host. Sign-in: built-in OAuth providers, set by configuration. Permissions: Panel supplies the authorize_callback hook, guest endpoints and user info; the rules, including row-level ones, are Python code the owner writes."
+drawbacks:
+  - "The docs say fetching the Python runtime and packages for a converted app 'can be very slow depending on your internet connection'. https://github.com/holoviz/panel/blob/main/doc/how_to/wasm/convert.md"
+  - "Open issue from 2024-08: a converted app took about 30 s to load with pyodide-worker and about 21 s with pyodide (Panel 1.4.4, one reporter). A maintainer put the gap down to one-by-one package installs. The current worker template installs them in one call. https://github.com/holoviz/panel/issues/7061"
+  - "On Cloud Run the WebSocket is cut at the request timeout (5 minutes by default, 60 at most), which the docs say leads to an unresponsive UI. https://github.com/holoviz/panel/blob/main/doc/how_to/deployment/gcp.md"
+  - "Each visitor has a live Python session on the server; the docs advise several processes, threads or async code to keep the app responsive with many users at once. https://github.com/holoviz/panel/blob/main/doc/how_to/concurrency/index.md"
+unverified:
+  - "No load or filter time was measured. Sizes are package sizes from PyPI and npm; the CDN was not reachable, so the wheels it serves were not measured."
+  - "The pandas size is the 3.1.2 Pyodide wheel on PyPI (cp312), not the 3.0.2 build that Pyodide 314.0.7 lists; the NumPy size was not found."
+  - "Company heavy_page: about 1.5 MB of JavaScript was counted, but the full transfer with fonts, CSS and data is unknown and may land on either side of 2 MB. The less favorable value was used."
+  - "Company filter class 4 depends on how the app is written; Panel has no query layer of its own and its result cache is opt-in."
+  - "The busy bar in the converted version is inferred from the source code and was not seen running."
+  - "filters_and_layout is counted as 1 although the filter-to-chart link is a small function; 0.5 would be the stricter reading."
+sources:
+  - https://github.com/holoviz/panel/blob/main/doc/how_to/wasm/convert.md
+  - https://github.com/holoviz/panel/blob/main/panel/io/convert.py
+  - https://github.com/holoviz/panel/blob/main/panel/_templates/pyodide_worker.js
+  - https://github.com/holoviz/panel/blob/main/scripts/build_pyodide_wheels.py
+  - https://github.com/holoviz/panel/blob/main/panel/io/server.py
+  - https://github.com/holoviz/panel/blob/main/panel/config.py
+  - https://github.com/holoviz/panel/blob/main/panel/template/base.py
+  - https://github.com/holoviz/panel/blob/main/doc/how_to/caching/memoization.md
+  - https://github.com/holoviz/panel/blob/main/doc/tutorials/basic/caching.md
+  - https://github.com/holoviz/panel/blob/main/doc/how_to/callbacks/schedule.md
+  - https://github.com/holoviz/panel/blob/main/doc/how_to/deployment/gcp.md
+  - https://github.com/holoviz/panel/blob/main/doc/how_to/concurrency/index.md
+  - https://github.com/holoviz/panel/issues/7061
+  - https://pypi.org/pypi/panel/json
+  - https://pypi.org/pypi/bokeh/json
+  - https://pypi.org/pypi/panel-material-ui/json
+  - https://pypi.org/pypi/holoviews/json
+  - https://pypi.org/pypi/hvplot/json
+  - https://pypi.org/pypi/pandas/json
+  - https://registry.npmjs.org/pyodide/314.0.7

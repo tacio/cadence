@@ -1,0 +1,12 @@
+tool: Panel (HoloViz)
+scores:
+  interactivity: {score: 4, confidence: medium, reason: "Hover tooltips are on by default and one widget can drive several charts, but filters are wired in code and in the static portfolio version respond only after a potentially very slow Python runtime download."}
+  text_in_git: {score: 5, confidence: high, reason: "A Python file holding layout, queries and chart options is the source of truth, with no UI-held state and no export step."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No dbt support was found and the app only reads warehouse tables through a client library, so the only link to dbt is an exposure written by hand on the dbt side."}
+  ci_checks: {score: 4, confidence: medium, reason: "Beyond documented pytest and Playwright tests that the owner writes, the HoloViz skill ships lint scripts that exit 1 on findings, but no single command validates the app's queries."}
+  agent_loop: {score: 5, confidence: high, reason: "Lint, serve with reload, Python tracebacks, headless screenshots and the static convert step all run from the command line without a person clicking."}
+  default_look: {score: 3, confidence: medium, reason: "The images show clean but generic Material-style pages with uneven spacing and large blank areas, the classic template looks plainer with boxed Bokeh plots and a visible toolbar, and no unstyled image of the current Page component was available."}
+  design_control: {score: 5, confidence: high, reason: "Per-component styling, theme configuration, CSS on any component, custom Jinja2 templates and custom JavaScript or React components let the owner change anything on the page, with chart detail set by the chosen chart library."}
+  recognition: {score: 3, confidence: medium, reason: "Panel is not named in the 6,877-posting analysis, but it has 5,857 GitHub stars and an app written in it gives some proof of Python, which 71% of those postings list."}
+fact_problems:
+  - "agent_support.mcp_server is recorded as true, but the rubric counts official support only, and the file itself says it is not stated whether HoloViz calls panel-live-server official."

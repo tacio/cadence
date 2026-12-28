@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bench</title>
+<style>
+  body { font: 16px system-ui; margin: 32px; }
+  b { display: block; font-size: 40px; }
+  #chart { height: 420px; }
+</style>
+<select id="month"></select>
+<p>Average DAU<b id="kpi"></b></p>
+<div id="chart"></div>
+<script src="echarts.min.js"></script>
+<script type="module">
+  const rows = await (await fetch("daily.json")).json();
+  const select = document.getElementById("month");
+  const months = [...new Set(rows.map((r) => r.month))].reverse();
+  select.innerHTML = months.map((m) => `<option>${m}</option>`).join("");
+  const chart = echarts.init(document.getElementById("chart"));
+
+  function draw() {
+    const some = rows.filter((r) => r.month === select.value);
+    const mean = some.reduce((a, r) => a + Number(r.dau), 0) / some.length;
+    document.getElementById("kpi").textContent = Math.round(mean).toLocaleString("en");
+    chart.setOption({
+      tooltip: { trigger: "axis" },
+      legend: {},
+      xAxis: { type: "category", data: some.map((r) => r.event_date) },
+      yAxis: {},
+      series: ["dau", "wau", "mau"].map((name) => ({ name, type: "line", data: some.map((r) => Number(r[name])) })),
+    });
+  }
+
+  select.onchange = draw;
+  draw();
+</script>

@@ -1,0 +1,111 @@
+tool: Quarto dashboards
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "No own connector. Python or R cells run at render time, so results load with Google's google-cloud-bigquery client or the bigrquery package. The Quarto dashboard docs have no BigQuery page.", source: "https://raw.githubusercontent.com/googleapis/python-bigquery/main/README.rst"}
+what_it_is: "An open source publishing system with a dashboard output format. A .qmd text file or Jupyter notebook holding markdown headings and Python, R, Julia or Observable JS cells is rendered to a static HTML dashboard, or optionally to a Shiny app that needs a server."
+license: "MIT (COPYING.md)"
+first_public_release: "2022-07"  # v1.0; tag v1.0.36 is dated 2022-07-22. Pre-1.0 tags go back to v0.1.100, 2021-02-24. The dashboard format came in v1.4, 2024-01-24.
+latest_release: {version: "1.11.10", date: "2026-12-21", source: "https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/download/_download.json"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Quarto's own value box has title, icon, color and value only; no delta field is documented. Plotly's documented Indicator trace has a delta mode with reference, colors and symbols, and Plotly is a documented library for Quarto dashboards. The official Stock Explorer example shows the change as a separate value box with code-chosen icon and color."}
+  multi_line: {built_in: true, note: "Through a chart library; the dashboard docs use Plotly px.line with a color series."}
+  stacked_with_negative: {built_in: true, note: "Through Plotly: barmode='relative' stacks bars with negative values below the axis."}
+  cohort_table_with_values: {built_in: true, note: "Through Plotly: px.imshow(text_auto=True) prints values in colored heatmap cells. The triangle comes from empty cells in the data; no cohort component exists."}
+  ordered_histogram_28: {built_in: true, note: "Through Plotly: bar chart with categoryorder 'array', or a numeric axis, on pre-counted data."}
+portfolio_case:
+  edition: "Quarto CLI (open source), static dashboard published to GitHub Pages from GitHub Actions"
+  usd_per_month: 0
+  price_note: "MIT-licensed CLI. The Quarto docs also list Quarto Pub (free, public sites, 100 MB per site and a soft 10 GB a month bandwidth limit) and the free tier of Posit Connect Cloud. BigQuery query cost is not included."
+  services_to_run: 0
+  services_note: "Static files on a hosted service. Data refresh needs a workflow that renders again with BigQuery credentials; no server process. Choosing Shiny interactivity instead adds a Shiny host."
+  public_link: yes_no_limits
+  public_link_note: "Static HTML at username.github.io/repo, with no login or sleeping app. Data is as of the last render, which a CI workflow can repeat automatically. Client-side Observable JS filters work on a static host; Shiny inputs do not."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "The static output has no user model. Any access control comes from the host; Quarto Pub is public only. Netlify is described in the docs as supporting authentication (not priced here)."
+company_case:
+  edition: "Posit Connect (self-managed, commercial), Basic tier, with the dashboard as a Shiny-backed Quarto document where rows differ by user"
+  usd_per_month: null
+  price_note: "Quote only: the Posit pricing pages read show no price and say to talk to sales. Basic is described as 'up to 50 consumers' on the product page and 'up to 10 developers and 50 viewers' on the general pricing page, so 5 authors + 50 viewers is at the stated limit; how authors count is not stated. Lower-cost alternative with fewer documented points: Posit Connect Cloud Advanced starts at $249 a month for 5 seats, and every authenticated person needs a seat, so 55 seats = $249 + 50 extra seats at a tiered price not found. Its documented points are public/private sharing and role-based access (2 of 4)."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 0.5, per_user_filters: 0.5, note: "Posit Connect sets viewers per content item: 'all' (any visitor), 'logged_in', or 'acl' (named users and groups). Row-level and per-user components count as half: the author writes the check in Shiny code from session user and groups, and static Quarto output cannot do it. No source read ties users and groups to a dearer tier; viewer identity delegation (running as the viewer) is listed under Enhanced. Connect Cloud documents say visitor identity is not available in documents such as Quarto."}
+agent_support:
+  mcp_server: false
+  agent_skill: true
+  llm_docs: true
+  note: "Skill: quarto-authoring in posit-dev/skills (Posit's repository); its text says it is based on Quarto 1.9.36 and its task list has no dashboard entry, while a separate brand-yml skill covers dashboards. LLM docs: the quarto.org source sets llms-txt: true, which generates llms.txt and a markdown copy of each page. MCP: none for Quarto in the docs repository; servers found in search are third party. Posit's deploy-to-connect skill refers to a Connect MCP server for publishing, not authoring."
+facts_for_judged_criteria:
+  interactivity: "Plotly and Altair charts are JavaScript based and work without a server; itables and DT tables sort and search. Filters on a static site are written in Observable JS: inputs in a sidebar or toolbar feed reactive cells, and a global sidebar spans pages. Data goes from Python to these cells with ojs_define(). A Python Plotly chart does not react to such inputs; the chart has to be drawn in Observable JS or a client-side widget. The docs call Shiny 'much more flexible and capable' than client-only interactivity, but it needs a server."
+  text_in_git: "The source is a plain-text .qmd file: YAML header, markdown headings for pages, rows and columns, and code cells. Jupyter .ipynb is also accepted. Rendered output can be kept out of git, or committed under docs/ or _freeze/ depending on the publishing route."
+  dbt_integration: "No dbt integration found in the docs repository. The dashboard queries warehouse tables from Python or R code. Appearing in dbt lineage would take a hand-written exposure in the dbt project."
+  ci_checks: "Official GitHub Actions exist for setup, render and publish. Rendering runs every cell, including queries, and an execution error halts the document unless error: true is set, so a render step in a pull request fails on broken code or SQL. No separate command that validates dashboard queries or data without rendering was found. With freeze, stored results are used and code may not run in CI. Observable JS cells run in the browser, so their runtime errors are not covered by code execution at render."
+  agent_loop: "quarto render and quarto preview run from the command line, with Linux used in the official CI examples, and output is an HTML file. Cell errors stop the render. No dashboard screenshot command was found in the CLI docs; looking at the page needs a separate headless browser. Agent skill and llms.txt are available."
+  default_look: "gapminder.png (no theme set in the source shown): blue-grey navigation bar with title and author, white page, cards with thin grey borders, rounded corners and light grey title strips. The Plotly charts keep Plotly's own default: pale blue plot area, white gridlines, blue/red/green/purple/orange series; raw column names as axis titles (gdpPercap, lifeExp), and overlapping x-axis tick labels in the faceted chart. customer-churn-dashboard.png and stock-explorer-dashboard.png are official examples; the stock one is styled (yeti theme plus custom.scss), and the churn one uses custom.scss and a logo. They show a row of three value boxes with a large icon, small title and large number, then chart cards and striped tables."
+  design_control: "25 Bootswatch themes, custom Sass over more than 1,400 Bootstrap variables, CSS rules, and _brand.yml for shared colors, fonts and logo. Layout is by nested rows, columns, tabsets, sidebars and toolbars with width and height attributes. Chart detail is set in the chart library, and chart styling is separate from the page theme unless coded. Output is HTML, so custom HTML and JavaScript can be added."
+  recognition: "Made by Posit (formerly RStudio), and described by its project as scientific and technical publishing. GitHub stars 6,308 on 2026-12-27. No count of data engineer postings naming Quarto was found."
+images_seen:
+  - gapminder.png
+  - customer-churn-dashboard.png
+  - stock-explorer-dashboard.png
+limits_and_drawbacks:
+  - "Shiny-based interactivity needs a server; static hosts only support client-side interactivity (https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/index.qmd)."
+  - "In static documents Python cells run only at render time, so data stays as of the last render (https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/shiny-python/index.qmd)."
+  - "Matplotlib and R raster charts need figure sizes set by hand to fit their cards (https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/data-display.qmd)."
+  - "The documented value box options are title, icon, color and value; a comparison needs another component or code (https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/data-display.qmd)."
+  - "Running code in CI requires the package environment and database credentials to be set up there (https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/publishing/ci.qmd)."
+  - "Posit Connect prices are not published on the pages read (https://posit.co/pricing/individual-products)."
+  - "On Posit Connect Cloud, visitor identity is not available in Quarto documents and visitor groups are always empty (https://docs.posit.co/connect-cloud/user/manage/visitor_information.html)."
+unverified:
+  - "Posit Connect price for 5 authors and 50 viewers, and whether 55 named users fit the Basic tier."
+  - "Price of extra seats on Posit Connect Cloud Advanced, and Basic and Enhanced prices; the plans page returned no content."
+  - "Whether a Quarto document with server: shiny gets visitor identity on Connect Cloud. The docs give it to Shiny apps but not to Quarto documents."
+  - "Whether every Posit Connect tier includes groups and access lists; the SDK documents them without naming a tier."
+  - "Whether the pre-1.0 tags from 2021-02 onward count as public releases; 2022-07 (v1.0) is recorded."
+  - "Whether an official Connect MCP server is generally available; it is only mentioned in Posit's deployment skill."
+  - "Share of data engineer postings that name Quarto."
+sources:
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/index.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/data-display.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/deployment.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/theming.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/inputs.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/index.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/observable.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/dashboards/interactivity/shiny-python/index.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/interactive/ojs/data-sources.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/output-formats/_theme-options.md
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/authoring/brand.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/computations/execution-options.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/projects/code-execution.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/publishing/github-pages.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/publishing/ci.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/publishing/quarto-pub.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/publishing/posit-connect-cloud.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/publishing/rstudio-connect.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/websites/website-llms.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/_quarto.yml
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/download/_download.json
+  - https://raw.githubusercontent.com/quarto-dev/quarto-cli/main/COPYING.md
+  - https://raw.githubusercontent.com/quarto-dev/quarto-actions/main/render/README.md
+  - https://raw.githubusercontent.com/jjallaire/stock-explorer-dashboard/main/dashboard.qmd
+  - https://raw.githubusercontent.com/jjallaire/customer-churn-dashboard/main/dashboard.qmd
+  - https://raw.githubusercontent.com/quarto-dev/quarto-web/main/docs/blog/_archive/posts/2024-01-24-1.4-release/index.qmd
+  - https://github.com/quarto-dev/quarto-cli/tags
+  - https://raw.githubusercontent.com/posit-dev/skills/main/README.md
+  - https://raw.githubusercontent.com/posit-dev/skills/main/quarto/quarto-authoring/SKILL.md
+  - https://raw.githubusercontent.com/posit-dev/skills/main/connect/deploy-to-connect/SKILL.md
+  - https://raw.githubusercontent.com/posit-dev/posit-sdk-py/main/src/posit/connect/content.py
+  - https://raw.githubusercontent.com/posit-dev/posit-sdk-py/main/src/posit/connect/permissions.py
+  - https://raw.githubusercontent.com/rstudio/shiny/main/man/session.Rd
+  - https://raw.githubusercontent.com/googleapis/python-bigquery/main/README.rst
+  - https://raw.githubusercontent.com/r-dbi/bigrquery/main/README.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/indicator.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/heatmaps.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/bar-charts.md
+  - https://posit.co/pricing
+  - https://posit.co/pricing/individual-products
+  - https://posit.co/blog/introducing-posit-connect-cloud-advanced-plan
+  - https://docs.posit.co/connect-cloud/user/account/plans.html
+  - https://docs.posit.co/connect-cloud/whats-new/posts/2026-06-05-self-service-advanced-plan.html
+  - https://docs.posit.co/connect-cloud/user/manage/visitor_information.html

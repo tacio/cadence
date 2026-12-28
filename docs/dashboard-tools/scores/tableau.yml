@@ -1,0 +1,15 @@
+tool: Tableau
+scores:
+  interactivity: {score: 5, confidence: medium, reason: "Tooltips, filters, parameters and actions are built in and one filter can drive several sheets, and the Tableau Public FAQ mentions no visitor limits, though that rests on absence rather than a test."}
+  text_in_git: {score: 3, confidence: high, reason: "A .twb is XML that can be committed and has a published XSD, but it is generated and noisy (a nearly empty template is 103 lines, saved files hold duplicate prefixed elements) and .twbx is a zip."}
+  dbt_integration: {score: 3, confidence: high, reason: "Automatic exposures need dbt Enterprise with Tableau Cloud or Server, so open source dbt with Tableau Public leaves only hand-written exposures over warehouse tables."}
+  ci_checks: {score: 3, confidence: medium, reason: "A self-made script can run XSD validation, or call the Validate Workbook REST endpoints on a Cloud or Server site, but there is no single documented command and no statement that queries are run."}
+  agent_loop: {score: 3, confidence: medium, reason: "With paid Cloud or Server an agent can write XML, publish through an API with validation errors and fetch a rendered image, but no publishing API was found for Tableau Public and the richer authoring tools need a Windows or macOS app."}
+  default_look: {score: 3, confidence: low, reason: "The two images are clean and legible with a restrained blue and orange palette, but the plain KPI row, boxed rules and rotated year labels look generic, and both are finished vendor samples rather than unstyled defaults."}
+  design_control: {score: 4, confidence: medium, reason: "Floating zones, fonts, colors, tooltips, phone layouts, layered marks and custom-code extensions go well beyond themes, but dark mode is not available yet and the Tableau Public frame is reported as outside the author's control."}
+  recognition: {score: 5, confidence: high, reason: "It is named in 11% and 12.2% of data engineer postings in two separate samples, on a par with Power BI."}
+fact_problems:
+  - "company_case.permissions.public_and_private is counted as a full 1, but the note says anonymous public access on Cloud was not confirmed; the rubric's point is public and private dashboards side by side, so this point is not proven."
+  - "bigquery.pass is true for the product, but the portfolio edition (Tableau Public) cannot connect to BigQuery and needs a file or Google Sheets copy, so the gate result does not hold for the edition that gets the portfolio scores."
+  - "visuals.stacked_with_negative is marked built_in: true, but its note says this was inferred from templates and not tested."
+  - "Both images are finished vendor samples, so they are weak evidence for default_look, which the rubric defines as the look before any styling."

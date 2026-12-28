@@ -1,0 +1,35 @@
+tool: Streamlit
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: true, browser_runtime: false, note: "The full Streamlit browser app loads on every page. Gzipped sizes from the 1.69.0 PyPI wheel: 0.51 MB of JavaScript before any chart, about 1.02 MB with ECharts, 1.32 MB with ECharts, st.line_chart and st.bar_chart (Vega-Lite), 1.93 MB with Plotly only. The text font adds 0.17 MB and the icon font 0.37 MB. That is roughly 1.2 to 2.5 MB depending on chart library; heavy_page is true because a full application framework loads, not because every page passes 2 MB. The script queries BigQuery on the first visit; the cache (st.cache_data) has to be added by the author. Community Cloud puts an app to sleep after 12 hours without traffic, and the visitor must click a button to wake it. Python runs on the server, not in the browser."}
+  filter_response: {class: 2, shows_progress: true, note: "By default the whole Python script reruns on the server at each widget change. Without st.cache_data the queries run again too. With st.cache_data the rerun answers from server memory, and st.fragment can limit the rerun to part of the page; both are short additions by the author, not defaults. Old elements stay visible and fade, a running icon appears at the top right, and cached functions show a spinner by default."}
+  services: 0
+  parts: {bigquery_connection: 0.5, charts: 1, filters_and_layout: 0.5, scheduled_refresh: 1, hosting: 1, note: "BigQuery: the official tutorial uses Google's client library, a service account key in secrets and a short query function. Charts: built-in chart and metric functions. Filters: widgets and layout blocks are supplied, but the author writes the code that applies each filter to the data. Refresh: st.cache_data(ttl=...) reloads data when it is viewed after the time the author sets. Hosting: Community Cloud is run by the tool's vendor."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: true, browser_runtime: false, note: "Streamlit in Snowflake, container runtime. The same framework loads, inside Snowflake's own pages, whose extra weight is unknown. Data is queried on the first run unless the author adds a cache; the container runtime supports st.cache_data shared between viewers. Viewers share one live app, so a normal visit joins a running server, but the app suspends after three days without viewers and the next visit waits for the container to start."}
+  filter_response: {class: 2, shows_progress: true, note: "Same script rerun as in the portfolio case. st.cache_data can hold results in server memory for all viewers, but the author must add it."}
+  services: 0
+  parts: {bigquery_connection: 0.5, charts: 1, filters_and_layout: 0.5, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 1, note: "BigQuery: either an external access integration plus client code, or a copy of the tables into Snowflake. Refresh covers what the app reads when viewed; a copy into Snowflake would need its own schedule. Sign-in: Snowflake accounts. Permissions: Snowflake role grants and row access policies are configured, not written, but row access policies only cover data stored in Snowflake, and showing different components per user is the author's Python code."}
+drawbacks:
+  - "Streamlit's performance guide says the script reruns from top to bottom on every widget interaction by default, and that slow code early in the script leaves users with a faded page until it finishes (https://docs.streamlit.io/develop/concepts/design/performance)"
+  - "The BigQuery tutorial says that without st.cache_data the query runs every time the app reruns, for example on a widget interaction (https://docs.streamlit.io/develop/tutorials/databases/bigquery)"
+  - "Community Cloud apps sleep after 12 hours without traffic (https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)"
+  - "In Snowflake, the container runtime app suspends after three days without viewers. The alternative warehouse runtime starts a separate app per viewer, loads more slowly, and does not share a cache between sessions (https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments)"
+unverified:
+  - "Page weight is computed from the static JavaScript imports in the package, compressed with gzip; it was not measured in a browser. CSS, images and small chunks loaded on demand are not counted."
+  - "Community Cloud and Snowflake may add their own page wrapper; its size is unknown."
+  - "How long an app takes to wake on Community Cloud or to start in a Snowflake container was not found."
+  - "The Snowflake external access page does not mention BigQuery or say whether it covers the container runtime. A direct BigQuery connection there is inferred; row access policies would not apply to it."
+  - "bigquery_connection and filters_and_layout are set to 0.5 in both cases because the author writes glue code; the rubric does not name Streamlit's case."
+  - "permissions is 1 in the company case because role and row rules are configured; it would be 0.5 if data stays only in BigQuery, since row rules would then be code."
+  - "A company cold start is the less favorable reading: it happens only after three quiet days, not on a normal working day."
+sources:
+  - https://pypi.org/project/streamlit/1.69.0/
+  - https://docs.streamlit.io/develop/concepts/design/performance
+  - https://docs.streamlit.io/develop/concepts/architecture/caching
+  - https://docs.streamlit.io/develop/concepts/architecture/app-chrome
+  - https://docs.streamlit.io/develop/quick-reference/release-notes/2024
+  - https://docs.streamlit.io/develop/tutorials/databases/bigquery
+  - https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app
+  - https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments
+  - https://docs.snowflake.com/en/developer-guide/streamlit/features/sleep-timer
+  - https://docs.snowflake.com/en/developer-guide/streamlit/features/external-access

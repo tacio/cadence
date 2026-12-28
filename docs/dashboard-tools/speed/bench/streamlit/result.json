@@ -1,0 +1,7 @@
+{
+  "tool": "Streamlit",
+  "runs": 5,
+  "page_mb": 1.55,
+  "first_chart_s": 1.08,
+  "filter_s": 0.14
+}

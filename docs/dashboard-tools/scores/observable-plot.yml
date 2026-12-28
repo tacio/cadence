@@ -1,0 +1,14 @@
+tool: Observable Plot
+scores:
+  interactivity: {score: 3, confidence: high, reason: "Tooltips, crosshair and pointer highlights are built in, but there are no filter controls, so filters that update several charts must be hand-built, and brushing and zooming are not available yet."}
+  text_in_git: {score: 5, confidence: high, reason: "The whole dashboard is hand-written JavaScript or TypeScript, HTML and CSS with short chart definitions and no UI-made or exported file, so a diff shows what changed."}
+  dbt_integration: {score: 2, confidence: medium, reason: "Plot has no ref() or dbt metadata and the query script names warehouse tables, which fits the 1 anchor, but a hand-written exposure can put the page in dbt lineage, which lifts it partway to 3."}
+  ci_checks: {score: 3, confidence: high, reason: "No command validates a dashboard or its queries, but type checks, a build, a query dry-run script and snapshot tests can fail a pull request if the owner sets them up."}
+  agent_loop: {score: 4, confidence: medium, reason: "An agent can write, type-check and build on Linux from the command line with no UI step, but seeing the result needs a separate headless browser and Plot has no validate or screenshot command."}
+  default_look: {score: 3, confidence: medium, reason: "The images show clean, legible charts with small sans-serif labels, but the default line chart is all one color with no grid, heatmap text loses contrast on dark cells, and the page look is not supplied."}
+  design_control: {score: 5, confidence: high, reason: "The page is the owner's own HTML and CSS, and chart scales, margins, axes, fonts, marks and the SVG itself can all be changed."}
+  recognition: {score: 2, confidence: low, reason: "It shows JavaScript and front-end skills rather than core data engineering ones, and the facts contain no job-posting data or other evidence that it is known in the field."}
+fact_problems:
+  - "portfolio_case.permissions gives two half points for a generic access proxy, but the stated edition is GitHub Pages on the Free plan, where the note itself says those points are not available; the points belong to a different host than the one priced."
+  - "company_case.usd_per_month is 0 for the license only, while the rubric's price criterion covers license or hosting-plan price and the note says server, container and sign-in costs are left out."
+  - "default_look rests on three single-chart images, two of them styled through options and possibly older than the current default palette, so evidence for the unstyled look is thin."

@@ -1,0 +1,35 @@
+tool: Qlik Cloud Analytics
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: true, browser_runtime: false, note: "Vendor app; the total transfer of the full client was not measured, so heavy_page follows the unknown-size rule. Partial evidence from Qlik's open-source npm packages, gzipped: stardust 7.10.0 292 KB, and standalone builds of line chart 467 KB, bar chart 411 KB, KPI 497 KB, pivot table 403 KB (about 2.1 MB together; smaller SystemJS builds exist, for example line 174 KB and bar 118 KB). Data is loaded into the app by a scheduled reload, so BigQuery is not queried on a visit (Direct Query is an optional alternative). A community answer says the engine for an app shuts down 2 minutes after the last session ends, and the next first visitor waits for an engine to be assigned and the app to load into memory."}
+  filter_response: {class: 4, shows_progress: true, note: "The browser sends the selection to Qlik's engine, which recalculates from the in-memory app. Qlik help says each object on the sheet is recalculated unless that state is already cached; the page does not reload and BigQuery is not queried. In Qlik's open-source renderer (nebula.js Cell.jsx), a chart still recalculating after 2 seconds is dimmed and shows a progress indicator with a Cancel button."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, note: "Official BigQuery connector, built-in charts, filter panes and sheets, scheduled reloads and vendor hosting are all configured, not coded. Premium edition; anonymous access is part of the vendor's hosting."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: true, browser_runtime: false, note: "Vendor app; the total transfer of the full client was not measured, so heavy_page follows the unknown-size rule. Partial evidence from Qlik's open-source npm packages, gzipped: stardust 7.10.0 292 KB, and standalone builds of line chart 467 KB, bar chart 411 KB, KPI 497 KB, pivot table 403 KB (about 2.1 MB together; smaller SystemJS builds exist, for example line 174 KB and bar 118 KB). Data is loaded into the app by a scheduled reload, so BigQuery is not queried on a visit (Direct Query is an optional alternative). A community answer says the engine for an app shuts down 2 minutes after the last session ends, and the next first visitor waits for an engine to be assigned and the app to load into memory."}
+  filter_response: {class: 4, shows_progress: true, note: "The browser sends the selection to Qlik's engine, which recalculates from the in-memory app. Qlik help says each object on the sheet is recalculated unless that state is already cached; the page does not reload and BigQuery is not queried. In Qlik's open-source renderer (nebula.js Cell.jsx), a chart still recalculating after 2 seconds is dimmed and shows a progress indicator with a Cancel button."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 1, note: "Official BigQuery connector, built-in charts, filter panes and sheets, scheduled reloads and vendor hosting are all configured, not coded. Sign-in with Qlik accounts or a company identity provider, and spaces, roles and Section Access, come with Premium; group-based row reduction needs an identity provider other than Qlik's own."}
+drawbacks:
+  - "Qlik help: sheets with many charts wait on nearly every selection, because each object is recalculated unless cached; large tables, complex expressions and complex data models are also listed as causes of slowness (https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Apps/app-performance.htm)"
+  - "Qlik help: Direct Query speed depends on the source, and in-memory apps are recommended over it (same page)"
+  - "Community: the first visitor after a quiet period waits longer while an engine is assigned and the app loads into memory (https://community.qlik.com/t5/App-Development/How-Qlik-Cloud-Handles-RAM-and-Cache/td-p/2512425)"
+  - "Community: one user reported sheets taking 5 minutes or more to load; app size not stated and no confirmed cause; a reply suspected unconnected tables in the data model (https://community.qlik.com/t5/Visualization-and-Usability/qlik-cloud-slow-when-opening-sheets-its-takes-5m-or-more-to-load/td-p/2108344)"
+unverified:
+  - "Total page weight of the hosted Qlik Cloud client; the npm sizes cover only the chart renderer and some charts, and it was not confirmed which builds the hosted client serves"
+  - "cold_start rests on one community answer whose author is not identified as Qlik staff; no Qlik help page confirming the 2-minute shutdown was read. The less favorable value is used, and the wait for an app this small was not measured"
+  - "That the hosted client shows the same progress indicator as the open-source nebula.js renderer; nothing was run. Updates shorter than 2 seconds show no indicator in that code"
+  - "That the separate anonymous tenant behaves the same as a normal tenant for loading and filtering"
+  - "That a company identity provider is included in Premium; inferred from the Section Access help page, which refers to identity providers other than Qlik. Qlik accounts alone already give vendor-supplied sign-in"
+sources:
+  - https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Apps/app-performance.htm
+  - https://community.qlik.com/t5/App-Development/How-Qlik-Cloud-Handles-RAM-and-Cache/td-p/2512425
+  - https://community.qlik.com/t5/Visualization-and-Usability/qlik-cloud-slow-when-opening-sheets-its-takes-5m-or-more-to-load/td-p/2108344
+  - https://github.com/qlik-oss/nebula.js/blob/main/apis/nucleus/src/components/Cell.jsx
+  - https://github.com/qlik-oss/nebula.js/blob/main/apis/nucleus/src/components/LongRunningQuery.jsx
+  - https://registry.npmjs.org/@nebula.js/stardust/-/stardust-7.10.0.tgz
+  - https://registry.npmjs.org/@nebula.js/sn-line-chart/-/sn-line-chart-2.19.0.tgz
+  - https://registry.npmjs.org/@nebula.js/sn-bar-chart/-/sn-bar-chart-2.19.0.tgz
+  - https://registry.npmjs.org/@nebula.js/sn-kpi/-/sn-kpi-2.7.0.tgz
+  - https://registry.npmjs.org/@nebula.js/sn-pivot-table/-/sn-pivot-table-7.91.0.tgz
+  - https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Connectors_ODBC/GoogleBigQuery/Create-GBQ-Connection.htm
+  - https://help.qlik.com/en-us/cloud-services/Subsystems/Hub/Content/Sense_Hub/Spaces/managing-managed-spaces.htm

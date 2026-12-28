@@ -1,0 +1,35 @@
+tool: Voila
+portfolio_case:    # Voici static export on a free static host
+  first_load: {heavy_page: true, queries_warehouse: false, cold_start: false, browser_runtime: true, note: "Voici runs the notebook in the visitor's browser, so a WebAssembly Python kernel and its packages load first. All JS and CSS in the voici-core 0.10.0 wheel is about 2.0 MB gzipped (223 files, not all loaded on each page); plotly.min.js 7.3.0 adds about 1.4 MB. Size reference for a Python runtime: the pyodide 314.0.8 npm package has a 3.6 MB gzipped wasm file plus a 2.5 MB standard library, before pandas. Voici's default kernel is xeus-python, whose size was not measured. Data is a file made at build time; a static host does not sleep."}
+  filter_response: {class: 5, shows_progress: false, note: "The Python kernel in the browser recomputes from data already loaded, and the widget callback updates the charts it is wired to; no server call. The built-in spinner covers start-up and first run only. No busy sign for a later callback was found in the templates or packages; the owner can add one."}
+  services: 0
+  parts: {bigquery_connection: 0.5, charts: 0.5, filters_and_layout: 0.5, scheduled_refresh: 0.5, hosting: 0.5, note: "BigQuery: Google's Python client in a build step that writes a data file. Charts: Plotly, a separate library. Filters: ipywidgets controls with hand-written callbacks; layout from notebook order or the gridstack template. Refresh: a CI schedule the owner adds. Hosting: a static host."}
+company_case:      # Voila server behind The Littlest JupyterHub with jhub-apps
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: true, browser_runtime: false, note: "By default each visit starts a new kernel and runs the whole notebook, including its BigQuery queries, behind a spinner before anything shows. Preheated kernels and progressive rendering are options, both off by default and not usable together. The JupyterHub idle culler, on by default, stops an app after 1 hour idle unless keep_alive is set (off by default). All JS chunks in the Voila 0.5.14 base template are about 1.9 MB gzipped, plus about 1.4 MB for plotly.min.js."}
+  filter_response: {class: 4, shows_progress: false, note: "A widget callback runs in the visitor's own server kernel, on data frames loaded at start, and updates only the outputs it is wired to; the notebook is not rerun. If the author writes a callback that queries BigQuery instead, Voila adds no cache (class 2). The built-in spinner covers the first render only; no busy sign for callbacks was found."}
+  services: 1
+  parts: {bigquery_connection: 0.5, charts: 0.5, filters_and_layout: 0.5, scheduled_refresh: 1, hosting: 0.5, sign_in: 0.5, permissions: 0.5, note: "Refresh: the notebook queries BigQuery again on each visit. Hosting: the company's own server. Sign-in: JupyterHub, a separate ready-made product. Permissions: jhub-apps shares an app with users and groups; row-level rules need notebook code. Other parts as in the portfolio case."}
+drawbacks:
+  - "Voila docs: a new kernel per connection 'would lead to a long waiting time before the widgets can be displayed'. https://github.com/voila-dashboards/voila/blob/main/docs/customize.md"
+  - "Voila docs: a kernel per visitor can raise memory use; culling idle kernels is an option. Same page."
+  - "Preheated kernels do not work with prelaunch_hook or progressive rendering. Same page."
+  - "Open issue on start-up time of the Pyodide kernel, an alternative to Voici's default kernel: many packages are downloaded and installed before use. https://github.com/jupyterlite/pyodide-kernel/issues/14"
+unverified:
+  - "No load or filter time was measured; the tool was not run."
+  - "Total Voici transfer size with xeus-python, pandas and Plotly. The Pyodide figures are only a size reference."
+  - "Bundle sizes are sums of gzipped files in the published wheels, an upper bound for the tool's own JavaScript; part of it loads on demand."
+  - "shows_progress is false because no busy sign was found in the source; this was not checked in a browser."
+  - "Company filter class 4 assumes the notebook loads the small summary tables at start. With a query in each callback it would be class 2."
+  - "Company services counts one server running JupyterHub, jhub-apps and the Voila processes together. Separate machines would raise it."
+  - "Whether Plotly FigureWidget callbacks behave the same in Voici."
+sources:
+  - https://github.com/voila-dashboards/voila/blob/main/docs/customize.md
+  - https://github.com/voila-dashboards/voila/blob/main/voila/configuration.py
+  - https://github.com/voila-dashboards/voici/blob/main/README.md
+  - https://pypi.org/project/voila/0.5.14/
+  - https://pypi.org/project/voici-core/0.10.0/
+  - https://pypi.org/project/plotly/7.3.0/
+  - https://registry.npmjs.org/pyodide/latest
+  - https://github.com/jupyterhub/the-littlest-jupyterhub/blob/main/docs/topic/idle-culler.md
+  - https://github.com/nebari-dev/jhub-apps/blob/main/docs/src/content/docs/create-apps/general-app.md
+  - https://github.com/jupyterlite/pyodide-kernel/issues/14

@@ -1,0 +1,13 @@
+tool: Hex
+scores:
+  interactivity: {score: 4, confidence: medium, reason: "Chart tooltips are on by default and inputs, filters and chart selections rerun all downstream cells, but it is not confirmed that anonymous visitors on the Community plan get all of this."}
+  text_in_git: {score: 3, confidence: high, reason: "A project can be one YAML file in git, but only through a paid sync on Team or Enterprise, with upstream changes entering Hex by a manual click, so the hosted project stays the working copy."}
+  dbt_integration: {score: 3, confidence: medium, reason: "It imports descriptions, tests, status and freshness from dbt Cloud, but dbt Core gets only descriptions through persist_docs and no lineage or exposure support is mentioned."}
+  ci_checks: {score: 2, confidence: medium, reason: "The hex run command can execute a project from CI and catch errors, but no validation command was seen, and pull request changes reach Hex only after a manual pull, so CI would run the hosted project and not the proposed change."}
+  agent_loop: {score: 4, confidence: medium, reason: "Official MCP tools let an agent create projects and cells, run them, read output and fetch chart images, but Linux support for the CLI and a publish command were not confirmed."}
+  default_look: {score: 3, confidence: low, reason: "No screenshots were obtained, so this is the neutral score the brief prescribes."}
+  design_control: {score: 3, confidence: low, reason: "Charts have options for colors, axes, legends, labels and reference lines, but custom palettes need Team or Enterprise and layout and typography control were not confirmed."}
+  recognition: {score: 2, confidence: low, reason: "The searches found no job posting count that names Hex, so the facts give no evidence of recruiter recognition, though its absence was not measured either."}
+fact_problems:
+  - "portfolio_case.permissions.public_and_private is 1, but Share to web on Community is listed as not confirmed and public_link is null, so public dashboards on that edition are unproven and the point should be null or the edition question settled."
+  - "company_case.permissions.roles_or_groups is 1 although the file says the sharing page names no plan for groups; the same evidence gives null in the portfolio case."

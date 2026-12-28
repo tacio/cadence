@@ -1,0 +1,62 @@
+tool: Looker
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Full vendor web application; its transfer size is not published, so it counts as heavy. A result cache is on by default for one hour (persist_for or datagroups change this). The first visit after the cache expires does query BigQuery, unless a datagroup and a schedule keep the cache warm. Google hosts a provisioned instance; no sleep after idle time was found. Describes a signed-in visit, because this edition cannot open a dashboard to the public."
+  filter_response:
+    class: 3
+    shows_progress: false
+    note: "Each tile linked to the filter runs its own query. A changed filter value is a new query, so it goes to BigQuery unless the same query is still in the result cache (default one hour). After a change the reload icon becomes an Update button. No source read describes a loading sign on tiles, so shows_progress uses the less favorable value (see unverified). Applies to signed-in users; anonymous visitors cannot open a dashboard."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    note: "All supplied by Looker and hosted by Google. A LookML model must still be written before tiles can query a table. Refresh: live queries behind a cache timeout, or datagroups. Hosting is for signed-in users only; dashboards have no public URL."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Same application, default one-hour cache and Google hosting as in the portfolio case. With BigQuery OAuth per user, cached results are reused only for the same user, so more first visits reach BigQuery; a service account connection shares the cache."
+  filter_response:
+    class: 3
+    shows_progress: false
+    note: "Same behavior as in the portfolio case: one query per affected tile, result cache on by default, Update button after a filter change. Loading sign not confirmed."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "Sign-in is configured, not coded: Google OAuth, SAML and Workforce Identity Federation have documentation pages. Permissions: roles, folder access, access_filter and access grants are built in and configured in the admin pages and LookML."
+drawbacks:
+  - "Google's guide advises against dashboards with 25 or more queries, more than about 50 columns in a table and more than four merged-results tiles, and says pivots, post-query processing and many filter groups use memory or slow the browser. https://docs.cloud.google.com/looker/docs/best-practices/considerations-when-building-performant-dashboards"
+  - "The same guide advises not to use run on load for a dashboard meant to be filtered; with it off, a visitor must click Load before any data shows. https://docs.cloud.google.com/looker/docs/viewing-dashboards"
+  - "Forum report, title only seen: 1 s query execution but 10 s 'Processing' on one table tile. https://discuss.google.dev/t/dashboard-rendering-bottleneck-1s-query-execution-but-10s-processing-on-a-single-table-tile/351677"
+  - "Cached results are not shared between users on a BigQuery OAuth connection. https://docs.cloud.google.com/looker/docs/caching-and-datagroups"
+unverified:
+  - "shows_progress: not confirmed either way. The dashboard docs were only partly read (the last 20,000 characters of the page were not), and no source seen describes a loading sign. Set to false only because unknown values take the less favorable one."
+  - "heavy_page: the transfer size was not measured or found; true follows from the rule for vendor apps of unknown size."
+  - "cold_start: false is inferred from Google hosting a provisioned instance; no page read states that it never sleeps."
+  - "queries_warehouse: false rests on the one-hour default cache. On a rarely visited dashboard with default settings, most first visits would still query BigQuery."
+  - "That only the tiles linked to a changed filter rerun is inferred from filters applying to all or a subset of tiles, plus the cache rules."
+  - "Sign-in methods come from documentation page titles in search results; the pages were not read, and differences by edition were not checked."
+sources:
+  - https://docs.cloud.google.com/looker/docs/best-practices/considerations-when-building-performant-dashboards
+  - https://docs.cloud.google.com/looker/docs/viewing-dashboards
+  - https://docs.cloud.google.com/looker/docs/caching-and-datagroups
+  - https://docs.cloud.google.com/looker/docs/looker-core-user-authentication
+  - https://docs.cloud.google.com/looker/docs/looker-core-oauth-authentication
+  - https://docs.cloud.google.com/looker/docs/admin-panel-authentication-saml
+  - https://docs.cloud.google.com/looker/docs/looker-core-workforce-identity
+  - https://discuss.google.dev/t/dashboard-rendering-bottleneck-1s-query-execution-but-10s-processing-on-a-single-table-tile/351677

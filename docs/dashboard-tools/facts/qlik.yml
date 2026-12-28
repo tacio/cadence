@@ -1,0 +1,102 @@
+tool: Qlik Cloud Analytics
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Official Google BigQuery connector (user OAuth or service-account JSON key) that loads data into the app; Qlik also announced Direct Query for BigQuery"
+  source: https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Connectors_ODBC/GoogleBigQuery/Create-GBQ-Connection.htm
+what_it_is: "A proprietary hosted BI service. Authors build apps (load script, data model, sheets of charts) in the browser or through APIs and an MCP server; viewers explore them by making selections."
+license: "proprietary"
+first_public_release: "2014-07"   # Qlik Sense launch; the hosted edition came later
+latest_release:
+  version: "continuous SaaS release (no version number)"
+  date: "2026-12-21"
+  source: https://releasebot.io/updates/qlik/qlik-cloud
+visuals:
+  kpi_with_delta: {built_in: true, note: "KPI object takes one or two measures; the second shows smaller under the main value. Colors and symbols can be set by range limits. The author writes the previous-period or change expression; the help page describes no automatic period comparison or trend indicator."}
+  multi_line: {built_in: true, note: "Line chart: 1 date dimension with several measures; the Qlik authoring skill lists 1 to 3."}
+  stacked_with_negative: {built_in: true, note: "Bar chart stacks 1 dimension with 2 to 15 measures. An accepted community answer says positive and negative bars can be stacked through the appearance settings. The help pages read do not state how negatives are drawn (see unverified)."}
+  cohort_table_with_values: {built_in: true, note: "Pivot table with a background color expression; community posts show a ColorMix scale on a Sense pivot, with one poster reporting shading per column rather than over the whole table. A heatmap chart (2 dimensions, 1 measure) also exists."}
+  ordered_histogram_28: {built_in: true, note: "Bar chart sorted ascending by a numeric dimension suits pre-binned data. A separate histogram object also exists."}
+portfolio_case:
+  edition: "Premium, hosted by Qlik (cheapest edition with a published price that includes anonymous access)"
+  usd_per_month: 2750
+  price_note: "Starts at $2,750 a month for 50 GB, billed annually. Starter ($300) and Standard ($825) are not listed with anonymous access. A separate Qlik Anonymous Access subscription is documented (SMB base pack: 500 MB capacity, 25 concurrent sessions, 10 tenant users), but no price was found."
+  services_to_run: 0
+  services_note: "Hosted by Qlik; scheduled reloads run inside the service."
+  public_link: yes_no_limits
+  public_link_note: "No login or Qlik account is needed, by app link or embed, and visitors can explore the sheets. Documented under the Anonymous Access subscription: 15-minute anonymous session timeout, 50 apps open concurrently, 1 GB app size, up to 48 scheduled reloads a day per app, further use blocked once capacity is reached. Reporting, notes, alerts, Insight Advisor and visualization extensions are unavailable to anonymous users. Tenant must be in the Europe (Stockholm) region."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "Same edition as the company case; see the note there. A community answer says public apps sit in a separate anonymous tenant, included in Premium, while private apps stay in the main tenant."
+company_case:
+  edition: "Premium, hosted by Qlik"
+  usd_per_month: 2750
+  price_note: "Flat $2,750 a month from 50 GB, billed annually, unlimited users: 5 authors + 50 viewers = $2,750. Cheaper without public access: Standard, $825 a month from 25 GB, unlimited users. Starter is $300 for 10 users, so 55 users needs 45 extra at an unpublished price."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "Public and private: anonymous access is listed from Premium, in a separate tenant from the private one according to a community answer. Roles or groups: managed spaces (Standard and up) with eight roles, assignable to users or groups; Starter has personal and shared spaces. Row level: Section Access reduces rows per user; reduction by group is not available in Standard or with Qlik as the identity provider. Per user: Section Access OMIT hides named fields per user, and sheets can have show conditions. A documented community pattern for group-based show conditions needs a REST call and API key, and its author says it is not data security."
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "Hosted Qlik MCP server (generally available February 2026, in all editions; needs the Qlik MCP permission) has tools to create apps, edit load scripts, run reloads and add sheets, charts and filters. Starter includes up to 25 questions for use with Qlik MCP. github.com/qlik-oss/agentic-skills holds Qlik-contributed and community skills, installable in Claude Code, including qlik-dashboard-authoring. qlik.dev/llms.txt indexes Markdown versions of the developer docs."
+facts_for_judged_criteria:
+  interactivity: "Filter panes and selections apply across the charts of an app. Anonymous visitors can explore all shared sheets without login. Anonymous sessions time out after 15 minutes, and notes, reporting, Insight Advisor and extensions are not available to them. Custom tooltips exist, but are disabled on a bar chart whose dimensions use a show condition."
+  text_in_git: "The app lives in the Qlik tenant. qlik-cli 'app unbuild' exports the load script, dimensions, measures, variables, connections and objects to JSON and YAML plus config.yml, and 'app build' is the import command. A sheet exports as one JSON property tree with its charts nested under qChildren. Qlik also documents automation templates that commit the QVF binary, per-object JSON and the load script to GitHub."
+  dbt_integration: "No Qlik-made dbt connector, package or metadata import for analytics apps was found in the searches made; apps read the warehouse tables. A dbt exposure can be written by hand. Qlik has its own lineage view and an MCP lineage tool, which works at resource level with no field-level lineage."
+  ci_checks: "No single documented command that validates chart definitions was found. Qlik publishes an automation template that runs when a GitHub pull request opens: it reloads the app, checks that a measure returns an expected value, and comments on or approves the PR. The author builds and maintains that automation in Qlik Cloud."
+  agent_loop: "Through MCP an agent can create an app, replace the load script, start a reload, read the reload log, add and update charts, and read chart data back. The tool list names no tool that renders an image of a sheet. The skill notes say chart authoring must be enabled on the tenant, and list custom extensions and conditional formatting as not exposed through MCP. MCP cannot edit published sheets directly; they must be duplicated first. qlik-cli works from the command line."
+  default_look: "Not seen. No official screenshot of a default dashboard was found on a host that could be downloaded from, so the look is not described."
+  design_control: "Charts can be colored by single color, dimension, measure or expression. A styling panel per chart covers general and chart settings such as border and shadow. Axis range, label orientation, titles and legend are adjustable. Sheets use a grid with layout and tab containers. Custom themes and nebula.js extensions are supported, but anonymous visitors cannot see extensions."
+  recognition: "A May 2026 analysis of 6,877 data engineer postings on InterviewStack.io lists Power BI 14%, Tableau 11% and Looker 9%, and does not name Qlik, so its share was not measured there."
+images_seen: []
+limits_and_drawbacks:
+  - "Anonymous access is not listed below Premium, $2,750 a month billed annually; the separate Anonymous Access subscription has no published price found (https://www.qlik.com/us/pricing/data-analytics)"
+  - "Qlik's help says anonymous access is only available with a Qlik Anonymous Access subscription, while the pricing page lists it in Premium; a community answer reconciles them as a separate tenant included in Premium (https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Admin/subscription-options-anonymous.htm)"
+  - "Anonymous tenants are only in the Europe (Stockholm) region, and use is blocked once capacity is reached (same help page)"
+  - "Group-based row reduction is not available in Standard or with Qlik as the identity provider (https://help.qlik.com/en-us/cloud-services/Subsystems/Hub/Content/Sense_Hub/Scripting/Security/manage-security-with-section-access.htm)"
+  - "Sheet show conditions are not data security: users with edit rights can see hidden sheets (https://community.qlik.com/t5/Design/Sheet-and-Object-level-Access-Control-in-Qlik-Cloud/bc-p/2154185)"
+  - "Connection passwords are not exported by qlik-cli unbuild and must be handled by hand (https://qlik.dev/toolkits/qlik-cli/app/app-unbuild.md)"
+unverified:
+  - "That Premium's $2,750 price belongs to that plan was matched by data tier on the Qlik page and confirmed only by a third-party article (mammoth.io)"
+  - "Whether the documented Anonymous Access limits apply unchanged to the anonymous tenant included in Premium"
+  - "The price of the Anonymous Access subscription and of extra Starter users"
+  - "That stacked bars draw negative segments below zero: supported by community posts, not by a help page read"
+  - "Whether Section Access works for anonymous visitors or with Direct Query"
+  - "The latest release date comes from a third-party tracker (releasebot.io), not Qlik's own notes"
+  - "Qlik's share of data engineer job postings; the one analysis read does not name it"
+  - "The first release month and the MCP general availability date come from press-release titles and URL dates in search results, not from reading the releases"
+  - "Default appearance of dashboards; no screenshot could be viewed"
+sources:
+  - https://www.qlik.com/us/pricing/data-analytics
+  - https://help.qlik.com/en-US/cloud-services/Admin/subscription-options-analytics.htm
+  - https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Admin/subscription-options-anonymous.htm
+  - https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Introduction/qcs-specs-capacity-anonymous-access.htm
+  - https://community.qlik.com/t5/Move-to-Qlik-Cloud-Analytics/Clarification-Needed-Anonymous-Access-in-Qlik-Cloud-Capacity/td-p/2526243
+  - https://mammoth.io/blog/qlik-sense-pricing/
+  - https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Connectors_ODBC/GoogleBigQuery/Create-GBQ-Connection.htm
+  - https://community.qlik.com/t5/Product-Innovation/Databricks-and-Google-BigQuery-available-for-Direct-Query-in/bc-p/2054001
+  - https://help.qlik.com/en-us/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikMCP/Qlik-MCP-server-tools.htm
+  - https://github.com/qlik-oss/agentic-skills
+  - https://qlik.dev/llms.txt
+  - https://qlik.dev/toolkits/qlik-cli/app/app-unbuild.md
+  - https://community.qlik.com/t5/Official-Support-Articles/CI-CD-pipelines-for-Qlik-Sense-apps-with-automations-and-Github/tac-p/2433013
+  - https://help.qlik.com/en-us/cloud-services/Subsystems/Hub/Content/Sense_Hub/Scripting/Security/manage-security-with-section-access.htm
+  - https://help.qlik.com/en-us/cloud-services/Subsystems/Hub/Content/Sense_Hub/Spaces/managing-managed-spaces.htm
+  - https://community.qlik.com/t5/Design/Sheet-and-Object-level-Access-Control-in-Qlik-Cloud/bc-p/2154185
+  - https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/KPI/create-kpis.htm
+  - https://help.qlik.com/en-us/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/Bar-Chart/bar-chart.htm
+  - https://help.qlik.com/en-us/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/Bar-Chart/create-bar-charts.htm
+  - https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/change-appearance-of-visualization.htm
+  - https://community.qlik.com/t5/Visualization-and-Usability/representing-positive-and-negative-values-on-the-same-axis/m-p/2033239
+  - https://community.qlik.com/t5/App-Development/Customize-totals-in-stacked-bar-chart/td-p/2414076
+  - https://community.qlik.com/t5/App-Development/Table-Background-Colour-Scale-Expressions/m-p/1084128
+  - https://community.qlik.com/t5/New-to-Qlik-Analytics/Pivot-table-background-Cell-color-based-on-other-cell-values/td-p/1569517
+  - https://releasebot.io/updates/qlik/qlik-cloud
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9

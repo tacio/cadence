@@ -1,0 +1,35 @@
+tool: Metabase
+portfolio_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: false, browser_runtime: false, note: "A public link opens the full Metabase web application. No published size was found for version 66; a 2023 forum reply put the compressed assets at 1.4 to 1.5 MB (version 47). Each card then sends its query to BigQuery. Result caching exists in the free edition (Adaptive policy, stored in the application database) but no policy exists until an admin sets one. The self-hosted server is assumed to be always on; hosting that sleeps would add a Java server start."}
+  filter_response: {class: 2, shows_progress: true, note: "A changed filter is applied at once by default. Cards whose query parameters did not change keep their result; each other card sends a new query to BigQuery. There is no Metabase result cache until an admin sets a policy, hence class 2 and not 3. Changed cards are cleared and show a chart-shaped loading placeholder, plus a notice when a query is slow."}
+  services: 2
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 0.5, note: "Refresh is by live query on each view. The owner runs the Metabase server and its application database (PostgreSQL recommended)."}
+company_case:
+  first_load: {heavy_page: true, queries_warehouse: true, cold_start: false, browser_runtime: false, note: "Pro on Metabase Cloud, the hosted form of the edition in the first fact file. Same web application, size of version 66 not found. Pro adds cache policies per database, dashboard and question, and automatic cache refresh, but they must be set up. Automatic refresh is not available with row and column security; ordinary caching still works."}
+  filter_response: {class: 2, shows_progress: true, note: "Same behavior as the free edition: each affected card queries BigQuery, with no result cache until a policy is set. With automatic refresh turned on, up to ten of the most used filter combinations are kept ready."}
+  services: 0
+  parts: {bigquery_connection: 1, charts: 1, filters_and_layout: 1, scheduled_refresh: 1, hosting: 1, sign_in: 1, permissions: 1, note: "Hosted by the vendor on Metabase Cloud. Self-hosting Pro costs the same but would mean 2 services and hosting 0.5. Single sign-on and row and column security are included in Pro."}
+drawbacks:
+  - "The docs say a dashboard with more than 10 cards is likely to be slow, because opening it runs every card's query again, and advise splitting it (https://github.com/metabase/metabase/blob/master/docs/troubleshooting-guide/my-dashboard-is-slow.md)"
+  - "Without automatic refresh (Pro), the first visitor after a cached result expires waits for the query (https://github.com/metabase/metabase/blob/master/docs/configuring-metabase/caching.md)"
+  - "A 2023 user of version 47 reported about 30 seconds for the first load of an embedded page, mostly JavaScript download; a reply pointed to missing compression on the user's own proxy (https://discourse.metabase.com/t/metabase-iframe-is-slow-to-load/35469)"
+  - "A 2022 user of version 44 reported that changing one filter reloaded cards not connected to it (https://discourse.metabase.com/t/updating-dashboard-filter-causing-all-cards-to-re-fetch-data/22251). The current source skips cards whose query parameters did not change."
+unverified:
+  - "Page weight of version 66: the release file could not be downloaded here. heavy_page is true because a full application loads and its current size is unknown."
+  - "No cache by default is read from the source: caching counts as on only if a policy row exists, and the migration adds one only where the older caching setting was on. Not tried on a new install."
+  - "Whether a new Metabase Cloud instance comes with a cache policy already set. The less favorable value (none) is used."
+  - "That Metabase Cloud instances do not sleep; the Cloud docs read here do not mention sleep or cold starts."
+  - "BigQuery's own result cache may shorten repeated identical queries. It belongs to the warehouse and was not counted as a cache of the tool."
+  - "Filter and loading behavior is read from source and docs, not from a running dashboard."
+sources:
+  - https://github.com/metabase/metabase/blob/master/docs/configuring-metabase/caching.md
+  - https://github.com/metabase/metabase/blob/master/docs/dashboards/filters.md
+  - https://github.com/metabase/metabase/blob/master/docs/troubleshooting-guide/my-dashboard-is-slow.md
+  - https://github.com/metabase/metabase/blob/master/docs/cloud/limitations.md
+  - https://github.com/metabase/metabase/blob/master/src/metabase/cache/settings.clj
+  - https://github.com/metabase/metabase/blob/master/src/metabase/cache/db.clj
+  - https://github.com/metabase/metabase/blob/master/resources/migrations/custom_sql/fill_cache_config.pg.sql
+  - https://github.com/metabase/metabase/blob/master/frontend/src/metabase/dashboard/actions/data-fetching.ts
+  - https://github.com/metabase/metabase/blob/master/frontend/src/metabase/visualizations/components/Visualization/LoadingView/DashCardLoadingView.tsx
+  - https://discourse.metabase.com/t/metabase-iframe-is-slow-to-load/35469
+  - https://discourse.metabase.com/t/updating-dashboard-filter-causing-all-cards-to-re-fetch-data/22251

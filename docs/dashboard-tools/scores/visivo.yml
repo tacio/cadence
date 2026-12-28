@@ -1,0 +1,14 @@
+tool: Visivo
+scores:
+  interactivity: {score: 4, confidence: medium, reason: "Plotly charts and many input types that can update several charts work in the static bundle, but pivot and column-defined tables ignore inputs and filters only reach rows materialized by the last run."}
+  text_in_git: {score: 4, confidence: high, reason: "YAML files are the source of truth and can be split, but the example dashboard with 10 charts and one input takes a 303-line file, so the files are readable but not short."}
+  dbt_integration: {score: 3, confidence: medium, reason: "It imports models from the dbt manifest into its own ref and lineage, but no dbt exposure generation was found and the code appears to drop BigQuery profile keys such as keyfile and dataset."}
+  ci_checks: {score: 5, confidence: high, reason: "Documented commands validate definitions (compile), fail on broken queries (run exits 1) and check computed values (test exits 1), with a full GitHub Actions workflow in the docs."}
+  agent_loop: {score: 5, confidence: medium, reason: "An agent can edit YAML, compile, run, test and build from the command line on Linux and capture screenshots with headless Chromium, and only the optional MCP write path needs a person to commit; error message quality is not recorded."}
+  default_look: {score: 3, confidence: medium, reason: "The two images show clean white cards, light gridlines and a consistent palette, but empty space under plots, tight card titles, loosely placed legends and untitled KPI cards keep it generic."}
+  design_control: {score: 4, confidence: medium, reason: "Theme tokens, Plotly layout and trace properties, nested rows and raw HTML in Markdown go beyond basic theming, but no custom CSS or custom component option was found."}
+  recognition: {score: 2, confidence: low, reason: "The tool looks little known, with few third-party pages found and no job posting measurement, though a project in it shows some relevant YAML, SQL, git, CI and dbt practice."}
+fact_problems:
+  - "interactivity says charts are Plotly but never states that visitors get tooltips, which the rubric anchors ask about; the score assumes Plotly's hover tooltips."
+  - "public_link is yes_no_limits, yet the note says charts show no data for a visitor whose network blocks extensions.duckdb.org; this is a conditional limit a visitor could notice."
+  - "agent_support.llm_docs is true, but the unverified list says only the llms.txt source file was read and the live URL was not confirmed."

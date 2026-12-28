@@ -1,0 +1,72 @@
+tool: marimo
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: true
+    note: "WebAssembly export on a static host. Release 0.26.1: the 134 JavaScript and CSS files linked from index.html total about 2.4 MB gzipped, plus 1.4 MB if Plotly charts are used. The Pyodide 314.0.0 core adds about 6.3 MB compressed (3.5 MB interpreter, 2.5 MB standard library, 0.3 MB loader), then the marimo wheel (marimo-base is 2.3 MB) and the packages the notebook imports (Plotly wheel 9.7 MB, Altair 0.8 MB, a pandas browser wheel 8.1 MB). Total is above 11 MB before data packages. Data comes from files written in CI, so BigQuery is not queried. `--execute` embeds outputs as a preview, but cells run again in the browser and controls need the runtime."
+  filter_response:
+    class: 5
+    shows_progress: true
+    note: "Python in the browser reruns only the cells that depend on the filter, on data already loaded, with no server request. An hourglass icon shows while cells run, and waiting outputs are dimmed."
+  services: 0
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 1
+    scheduled_refresh: 0.5
+    hosting: 0.5
+    note: "BigQuery: a script in CI writes data files into public/. Charts: marimo supplies the KPI tile (mo.stat) and renders figures from a separate chart library such as Plotly or Altair. Filters, tabs, sidebar and grid layout are built in. Refresh: a CI schedule the owner adds. Hosting: GitHub Pages. marimo's own hosted service, molab, is not the edition scored."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Same front end, about 2.4 MB gzipped plus 1.4 MB for Plotly; Python stays on the server. Each new session starts its own kernel and runs the notebook, so the BigQuery query runs before the charts unless the author adds mo.cache or mo.persistent_cache. The server is assumed to stay on; a container host that scales to zero would add a cold start."
+  filter_response:
+    class: 4
+    shows_progress: true
+    note: "The server keeps query results in the session's memory and reruns only the cells that depend on the filter. This assumes the filter is applied to loaded data. If the filter value is used inside a query cell, each change queries BigQuery with no marimo cache by default, which would be class 2. An hourglass icon shows while cells run, and waiting outputs are dimmed."
+  services: 1
+  parts:
+    bigquery_connection: 0.5
+    charts: 0.5
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    sign_in: 0.5
+    permissions: 0
+    note: "BigQuery: Google's Python client or a SQLAlchemy engine in a cell; the editor has a form that generates the engine code. Refresh: each new session queries live. Hosting: the company's own server or container. Sign-in: the owner adds middleware to the ASGI app and connects a sign-in product. Permissions: hand-written checks; marimo only passes the signed-in user to the notebook."
+drawbacks:
+  - "Issue title seen in search results, page not read: WASM startup compiles every cell three times (https://github.com/marimo-team/marimo/issues/11998)."
+  - "Issue title seen in search results, page not read: Marimo very slow to start (https://github.com/marimo-team/marimo/issues/3580)."
+  - "Each session gets its own kernel in one server process; the docs recommend a larger server before more instances, and sticky sessions if there are several (https://github.com/marimo-team/marimo/blob/main/docs/guides/deploying/programmatically.md)."
+  - "The browser build has a 2 GB memory limit and no true CPU parallelism (https://github.com/marimo-team/marimo/blob/main/docs/guides/wasm.md)."
+unverified:
+  - "No load time in seconds was measured or found."
+  - "Sizes are gzip sizes computed from the published packages, not a recorded page visit. Files loaded on demand and the exact package versions in marimo's browser lock file were not checked, because the CDN and wasm.marimo.app were not reachable."
+  - "The pandas and marimo-base sizes are for the PyPI files; the copies served to the browser may differ."
+  - "Company filter class 4 depends on how the author writes the notebook."
+  - "Both issue pages could not be opened because of a fetch limit, so their state, cause and any fix are unknown."
+  - "Charts are recorded as 0.5 because the chart types come from a separate library, although marimo renders them without glue code."
+  - "BigQuery in the company case is recorded as 0.5, the less favorable reading, although a connection form exists."
+sources:
+  - https://pypi.org/pypi/marimo/json
+  - https://pypi.org/pypi/marimo-base/json
+  - https://pypi.org/pypi/plotly/json
+  - https://pypi.org/pypi/altair/json
+  - https://pypi.org/pypi/pandas/json
+  - https://registry.npmjs.org/pyodide/-/pyodide-314.0.0.tgz
+  - https://github.com/marimo-team/marimo/blob/main/frontend/src/core/wasm/worker/bootstrap.ts
+  - https://github.com/marimo-team/marimo/blob/main/frontend/src/components/editor/header/status.tsx
+  - https://github.com/marimo-team/marimo/blob/main/frontend/src/css/app/Cell.css
+  - https://github.com/marimo-team/marimo/blob/main/frontend/src/components/editor/connections/database/as-code.ts
+  - https://github.com/marimo-team/marimo/blob/main/docs/guides/wasm.md
+  - https://github.com/marimo-team/marimo/blob/main/docs/guides/exporting/webassembly_html.md
+  - https://github.com/marimo-team/marimo/blob/main/docs/guides/expensive_notebooks.md
+  - https://github.com/marimo-team/marimo/blob/main/docs/guides/reactivity.md
+  - https://github.com/marimo-team/marimo/blob/main/docs/guides/deploying/programmatically.md
+  - https://github.com/marimo-team/marimo/blob/main/docs/guides/deploying/authentication.md
+  - https://github.com/marimo-team/marimo/blob/main/docs/integrations/google_cloud_bigquery.md

@@ -1,0 +1,14 @@
+tool: Microsoft Power BI
+scores:
+  interactivity: {score: 5, confidence: high, reason: "Publish to web keeps the report interactive, with tooltips and slicers that filter the other visuals on the page; the documented exclusions (Q&A, data export) do not touch filters or tooltips."}
+  text_in_git: {score: 3, confidence: medium, reason: "PBIP saves reports as one JSON file per visual and models as TMDL text that can be the source, but the visual files mix positions, bindings and formatting under generated ids, and built-in workspace Git sync needs a paid capacity."}
+  dbt_integration: {score: 3, confidence: medium, reason: "It reads the tables dbt builds and appears in lineage only through a hand-written exposure; the dbt Semantic Layer connector is a preview that needs a paid dbt plan and DirectQuery, which publish to web does not support."}
+  ci_checks: {score: 4, confidence: medium, reason: "A documented Microsoft npm command validates report definitions and returns file and JSON paths, but no documented command that runs the visuals' queries was found."}
+  agent_loop: {score: 3, confidence: medium, reason: "Agents can edit, validate, publish and take screenshots from a command line with structured errors, but the publish-to-web code is a step in the service UI and headless rendering on Linux is unconfirmed."}
+  default_look: {score: 3, confidence: medium, reason: "Both images show clean, readable charts with consistent type and light gridlines, but generic bright colors, raw field-name titles, truncated labels and uneven empty space keep them from looking designed."}
+  design_control: {score: 4, confidence: medium, reason: "Free placement, JSON themes, custom fonts, conditional formatting and buildable custom visuals go beyond a fixed frame, but native visuals are limited to Microsoft's formatting options and the page is not HTML or CSS."}
+  recognition: {score: 5, confidence: high, reason: "It is named in 14% of 6,877 data engineer postings, ahead of Tableau and Looker in that sample, and in 8.6% of a second sample of 943."}
+fact_problems:
+  - "visuals.stacked_with_negative is marked built_in: true, while the file's own note and unverified list say that drawing a series below zero was not seen in any source."
+  - "permissions.per_user_filters gets a full point through object-level security, while the unverified list says that whether it works on Pro is not known; app audiences only show or hide whole reports, which fits point 2 rather than point 4."
+  - "public_link is yes_no_limits, but scheduled refresh stops after two months with no visits and it is unverified whether public-link visits count, so a visitor could meet stale data."

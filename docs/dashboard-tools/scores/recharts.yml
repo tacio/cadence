@@ -1,0 +1,11 @@
+tool: Recharts
+scores:
+  interactivity: {score: 3, confidence: high, reason: "Tooltips, brush, zoom and synced hover are supplied, but there is no filter component, so filters that update several charts are React state and controls the owner builds by hand."}
+  text_in_git: {score: 4, confidence: high, reason: "JSX/TSX files are the only source of truth and an example chart is about 25 lines, but a page also carries general React code, a package.json and a lockfile that a reviewer must read past."}
+  dbt_integration: {score: 3, confidence: medium, reason: "It has no dbt integration of its own and reads warehouse tables through the owner's query code, but it can appear in lineage through a hand-written exposure, which is the anchor for 3."}
+  ci_checks: {score: 3, confidence: high, reason: "Type checks, builds, unit tests and screenshots can fail a pull request, but no command validates a dashboard and its queries, so query checks need a self-made script."}
+  agent_loop: {score: 5, confidence: high, reason: "Editing, type checking, building and taking a screenshot all run from the command line on Linux with file-and-line errors and no UI step, although the owner sets up the screenshot step."}
+  default_look: {score: 1, confidence: medium, reason: "With no theme, stacked series are both solid black and both lines the same blue, so series cannot be told apart, and the labels use a dated serif browser font; the opt-in light theme fixes only the colors."}
+  design_control: {score: 5, confidence: high, reason: "Page layout, type and color are the owner's own HTML and CSS, and chart parts accept props or custom React components with SVG output, so anything on the page can be changed."}
+  recognition: {score: 2, confidence: low, reason: "No data engineer posting was confirmed to name it and related results were mostly frontend roles, though the surrounding repository can show SQL, dbt and CI work."}
+fact_problems: []

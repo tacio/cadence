@@ -1,0 +1,82 @@
+tool: Recharts
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "No connector of its own; charts take a JavaScript array. Rows come from Google's official Node.js client (@google-cloud/bigquery) in a build-time script (static) or a server route.", source: "https://github.com/googleapis/google-cloud-node/tree/main/handwritten/bigquery"}
+what_it_is: "An open source React chart library that draws SVG charts from JSX components. It is not a dashboard application: page layout, filters, data loading, hosting and sign-in are written by the owner."
+license: "MIT"
+first_public_release: "2015-08"
+latest_release: {version: "3.11.3", date: "2026-11-29", source: "https://registry.npmjs.org/recharts"}
+visuals:
+  kpi_with_delta: {built_in: false, note: "No KPI or stat component among the exports. A tile is ordinary HTML/React written by the owner; a small sparkline inside it can be a Recharts chart (TinyLineChart example)."}
+  multi_line: {built_in: true, note: "LineChart with several Line components; official SimpleLineChart and LineChartHasMultiSeries examples."}
+  stacked_with_negative: {built_in: true, note: "BarChart with stackOffset='sign' and a shared stackId; official BarChartStackedBySign example."}
+  cohort_table_with_values: {built_in: false, note: "No heatmap, table or pivot component in the source. Options are a hand-written HTML table with computed cell colors, or a ScatterChart/BarChart with a custom cell shape and labels."}
+  ordered_histogram_28: {built_in: true, note: "BarChart draws one bar per row in the order of the data array, so 28 pre-binned rows give 28 bars. No binning function; bins must be computed upstream (here in dbt)."}
+portfolio_case:
+  edition: "MIT library in a self-built static page (React build plus JSON written at build time), on a free static host such as GitHub Pages or Cloudflare Pages"
+  usd_per_month: 0
+  price_note: "The library is free and has no paid edition. GitHub Pages and the Cloudflare Pages free plan cost 0. A custom domain and BigQuery usage are separate and not counted."
+  services_to_run: 0
+  services_note: "Static files on a managed host. Data refresh needs a scheduled CI job that queries BigQuery and rebuilds; no server or database."
+  public_link: yes_no_limits
+  public_link_note: "A static page has no login and no sleep, and filters written in React work in the browser. Data is as fresh as the last build, which can be scheduled. GitHub Pages has a soft bandwidth limit of 100 GB a month and a 1 GB site size limit."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0
+    per_user_filters: 0
+    note: "Nothing comes from Recharts. The half points come from a generic proxy: a second site behind Cloudflare Access, whose policies allow or block users and groups, free up to 50 users. A plain GitHub Pages site alone gives 0 (private Pages need GitHub Enterprise Cloud). All rows in a static page's JSON reach every visitor who can open it, so there is no row-level or per-user control without a server."
+company_case:
+  edition: "MIT library in a served React app (for example a Node server) with sign-in, roles and data filtering written by the owner"
+  usd_per_month: 0
+  price_note: "License: 0 x 55 users = 0 USD. Generic server and identity provider costs are not counted. Optional generic proxy instead of self-written sign-in: Cloudflare Zero Trust pay-as-you-go, 7 USD x 55 users = 385 USD a month (the free plan stops at 50 users); it covers only the first two permission points."
+  permissions: {public_and_private: 0.5, roles_or_groups: 0.5, row_level: 0.5, per_user_filters: 0.5, note: "Recharts has no users, roles or permission features and no higher tier. Each point is possible only through code the owner writes in the app: sign-in, route checks, server-side query filters per user, and conditional rendering of React components."}
+agent_support:
+  mcp_server: false
+  agent_skill: false
+  llm_docs: false
+  note: "The repository has AGENTS.md (also shipped in the npm package) and .agents/skills (example, guide, typescript, vr-test and others), but these are for contributors who develop Recharts itself, not for people who build charts with it. No llms.txt or MCP text or file in the repository, which also holds the website source; the npm names @recharts/mcp and recharts-mcp do not exist. The Recharts skills found in a web search are from third parties."
+facts_for_judged_criteria:
+  interactivity: "Tooltip and Legend are components that the author adds to a chart. Brush selects a range, and ZoomAndPan adds wheel, pointer, keyboard and touch zoom. Charts with the same syncId share hover, brush and zoom position. There is no filter component: dropdowns and date pickers that update several charts are React state and HTML controls written by the owner. They run in the browser with no server."
+  text_in_git: "Charts are JSX/TSX source files, which are the only source of truth. An official stacked bar example is about 25 lines of chart code plus its data. Nothing is exported from a UI. A page also carries general React code, a package.json and a lockfile."
+  dbt_integration: "No dbt integration in the repository. The page reads warehouse tables through the owner's query code. It can appear in dbt lineage through a hand-written exposure in YAML (type dashboard or application, with depends_on ref())."
+  ci_checks: "No command that validates a dashboard and its queries. General code tools apply: the package ships TypeScript types, so tsc can fail on wrong props, and a build, unit tests, or Playwright screenshots can run in CI (the project tests itself with Vitest and Playwright). Query checks need a self-made script, such as a BigQuery dry run."
+  agent_loop: "Everything is files and command-line steps on Linux: edit TSX, run the type checker and the build, then take a screenshot with a headless browser such as Playwright. TypeScript and build errors are text with file and line. The screenshot step is set up by the owner. No UI step is needed. An @recharts/devtools package (0.0.20) exists for inspecting charts in the browser."
+  default_look: "Three official 700x433 test snapshots of single charts, not dashboards (Recharts has no default dashboard); the transparent page shows as a checkerboard. simple-line-default.png (no theme): two thin lines in the same blue with white point markers, gray axes and grid, serif browser font, legend at the bottom with both entries in the same blue; the last axis label is cut close to the right edge. stacked-by-sign-default.png (no theme, no fill set): both series are solid black, separated only by a hairline, and both legend swatches are black. stacked-by-sign-light-theme.png (built-in light theme added): blue and orange-brown series, dashed gray grid, visible zero line, legend text in the series colors, same serif font. No titles in any of them."
+  design_control: "Page layout, type and color are the owner's own HTML and CSS. Chart parts (ticks, labels, dots, bars, tooltip and legend content) accept props or custom React components, and the output is SVG. Since 3.11, RechartsThemeProvider applies a plain-object theme to all charts, with built-in light, dark, auto and empty themes and a 12-color palette documented as at least 4.5:1 contrast."
+  recognition: "A React chart library (not a BI tool) whose site lists shadcn/ui and others as users. Two searches for data engineer postings that name Recharts gave no result that was confirmed to name it; React and data visualization results were mostly frontend roles. The page can show SQL, dbt, CI and TypeScript work, since the pipeline code is in the same repository."
+images_seen:
+  - simple-line-default.png
+  - stacked-by-sign-default.png
+  - stacked-by-sign-light-theme.png
+limits_and_drawbacks:
+  - "Without a theme or explicit colors, bars are all black and lines all the same blue, so series cannot be told apart by color (official snapshots, https://github.com/recharts/recharts/tree/main/test-vr/__snapshots__/tests/www)."
+  - "The smallest chart adds about 85 to 97 KB of minified and gzipped JavaScript (https://github.com/recharts/recharts/blob/main/AGENTS.md)."
+  - "No heatmap, table or KPI component, so 2 of the 5 needed visuals are hand-built (https://github.com/recharts/recharts/blob/main/src/index.ts)."
+  - "No data loading, filters, page layout, sign-in or permissions; the owner writes and maintains them (https://github.com/recharts/recharts/blob/main/README.md)."
+  - "Large data needs care: the performance guide questions drawing 50,000 points in one chart and suggests aggregating or sampling (https://github.com/recharts/recharts/blob/main/www/src/components/GuideView/Performance/index.tsx)."
+  - "Requires React and several runtime dependencies, including Redux Toolkit and react-redux (https://registry.npmjs.org/recharts)."
+unverified:
+  - "Whether the live site recharts.github.io serves an llms.txt: the host is blocked here. The website source in the repository has none."
+  - "Text of the GitHub release notes for 3.11.x: the releases page could not be fetched. Version and date come from the npm registry, and theme facts from source comments marked 'since 3.11'."
+  - "Share of data engineer job postings that name Recharts. Search results were seen as titles only."
+  - "That Cloudflare's 'Zero Trust Network Access' line on the plans page covers Access policies in full on the free plan; the page does not use the name 'Access policies'."
+sources:
+  - https://github.com/recharts/recharts
+  - https://github.com/recharts/recharts/blob/main/README.md
+  - https://github.com/recharts/recharts/blob/main/AGENTS.md
+  - https://github.com/recharts/recharts/blob/main/DEVELOPING.md
+  - https://github.com/recharts/recharts/blob/main/src/index.ts
+  - https://github.com/recharts/recharts/blob/main/src/theme/lightTheme.ts
+  - https://github.com/recharts/recharts/blob/main/www/src/docs/exampleComponents/BarChart/BarChartStackedBySign.tsx
+  - https://github.com/recharts/recharts/blob/main/www/src/docs/exampleComponents/LineChart/SynchronizedLineChart.tsx
+  - https://github.com/recharts/recharts/blob/main/www/src/components/GuideView/Performance/index.tsx
+  - https://github.com/recharts/recharts/blob/main/www/src/docs/users/users.ts
+  - https://registry.npmjs.org/recharts
+  - https://registry.npmjs.org/@recharts/devtools
+  - https://github.com/googleapis/google-cloud-node/tree/main/handwritten/bigquery
+  - https://github.com/github/docs/blob/main/content/pages/getting-started-with-github-pages/github-pages-limits.md
+  - https://github.com/github/docs/blob/main/content/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site.md
+  - https://github.com/cloudflare/cloudflare-docs/blob/production/src/content/docs/cloudflare-one/access-controls/policies/index.mdx
+  - https://github.com/cloudflare/cloudflare-docs/blob/production/src/content/docs/pages/platform/limits.mdx
+  - https://www.cloudflare.com/plans/sase-zero-trust.md
+  - https://github.com/dbt-labs/docs.getdbt.com/blob/current/website/docs/docs/build/exposures.md

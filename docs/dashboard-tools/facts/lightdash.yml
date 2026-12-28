@@ -1,0 +1,100 @@
+tool: Lightdash
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Official warehouse connector; connects with a service account key, Google sign-in or application default credentials", source: "https://github.com/lightdash/mintlify-docs/blob/main/integrations/connect-project.mdx"}
+what_it_is: "A BI web application that builds its metrics layer from a dbt project (or its own YAML) and queries the warehouse directly. It comes as a self-hosted open source core, a hosted Cloud service, and licensed enterprise features."
+license: "MIT core; packages/backend/src/ee (embedding, MCP, custom roles, service accounts and others) is under the Lightdash Source Available License and needs an Enterprise subscription in production"
+first_public_release: "2021-05"
+latest_release: {version: "3.556.1", date: "2026-12-19", source: "https://github.com/lightdash/lightdash/blob/main/CHANGELOG.md"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Big value chart with a comparison to the previous row or to a period-over-period metric in the same row"}
+  multi_line: {built_in: true, note: "Line chart with several metrics or a group-by field"}
+  stacked_with_negative: {built_in: true, note: "Settled from source code, not from a rendered example. Stacked bars are a chart setting (layout stack, or a stack name per series in YAML). Lightdash passes the stack to ECharts 5.6.0 and sets no stackStrategy, so the ECharts default 'samesign' applies: negative values stack separately, below zero. Lightdash's bar styling code also finds the last negative segment of each stack and rounds its lower corners. The series values must be negative in the data. The docs have no example of it"}
+  cohort_table_with_values: {built_in: true, note: "Pivot table with color ranges; the table docs show a cohort retention example with values in the colored cells"}
+  ordered_histogram_28: {built_in: true, note: "No chart type named histogram; a bar chart over a precomputed bucket column, with x-axis sort. Numeric dimensions can also be binned in the UI"}
+portfolio_case:
+  edition: "Cloud Pro with the embedding add-on, hosted by Lightdash"
+  usd_per_month: 3000
+  price_note: "Cloud Pro is listed 'From $3000/month' and is the cheapest listed edition that can show a dashboard without a login. Embedding add-on: first 1,000 loads free, then $0.05 per load, or $790/month for 100k loads. Startups can get 50% off for a year. A 21-day trial exists. Alternative without a public link: the self-hosted open source edition is $0 for the license (plus server costs) with 4 services to run, and every dashboard viewer must log in. Adding the public link there needs a self-hosted Enterprise license, which is quote only; otherwise it means Cloud Pro from $3,000/month."
+  services_to_run: 0
+  services_note: "Cloud is hosted, and the link can be generated in the settings page, so no token server is needed. Self-hosting with the project's docker-compose file runs 4: app, Postgres, object storage (MinIO), headless browser (used for image and PDF exports)."
+  public_link: yes_no_limits
+  public_link_note: "There is no 'make public' switch. The settings page generates an embed URL holding a signed token, which the docs say can be opened directly as a 'temporary link' without a Lightdash account. The page offers expiries from 1 hour to 1 year; after that the link stops working and must be replaced. A single URL cannot be revoked. Filters work when the token enables them. Tokens signed by the owner's own code can set another expiry. Loads past the free 1,000 are billed. Self-hosted open source: no live public dashboard. Without a valid license key the embed services are not loaded, and the code's list of routes that answer without login has no dashboard route other than the embed ones. What it can share without login is a file: scheduled deliveries send images, PDFs or data files, with download links that expire after 3 days by default and 365 days at most."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "Embedded dashboards are chosen on an allow list while others stay in the app. Restricted spaces limit access to invited users and groups. sql_filter with user attributes gives row-level security. required_attributes hides fields and tables per user, and filter values can use attributes."
+company_case:
+  edition: "Cloud Pro with the embedding add-on"
+  usd_per_month: 3000
+  price_note: "$3,000 flat, unlimited users (no per-seat price): 5 authors + 50 viewers = $3,000. Public embed loads: first 1,000 free, then $0.05 each. The price is a 'from' price. Self-hosted open source is $0 and has groups, spaces and user attributes in its MIT code, so it reaches 3 of the 4 points (no public dashboards)."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 1, per_user_filters: 1, note: "Point 1 needs the embedding add-on (Cloud Pro or Enterprise). Points 2 to 4 (groups, restricted spaces, user attributes) carry no plan badge in the docs. Custom roles, direct sharing of single items, SAML, SCIM and SSO other than Google need Enterprise."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP server on all Cloud plans; self-hosted needs an Enterprise license. 'lightdash install-skills' installs four skills from the public repository. There is also a public docs MCP endpoint. Docs pages are served as .md files whose header points to https://docs.lightdash.com/llms.txt."
+facts_for_judged_criteria:
+  interactivity: "Chart tooltips (customizable), dashboard filters applied across tiles, date zoom, tabs, cross-filtering by clicking a value. In an embed, filters show only if the token enables them, and cross-filtering needs canAddFilters. Layout is responsive on phones."
+  text_in_git: "Charts and dashboards are YAML files, one per object, moved with 'lightdash download' and 'lightdash upload'. Example chart files in the repository are 63 to 90 lines. Git can be the source of truth; with sync on, UI edits become drafts that a reviewer can turn into a pull request. By default the app's database holds the content and git is a copy. Embed settings are not part of content as code."
+  dbt_integration: "Reads the dbt project: models become tables, and metrics and dimensions are defined in the models' YAML meta. 'lightdash generate-exposures' writes a dbt exposures file for charts and dashboards; it is a snapshot that must be regenerated. The CLI can deploy from a dbt project."
+  ci_checks: "'lightdash lint' checks YAML against JSON schemas and exits non-zero on errors. 'lightdash validate' finds references to missing fields, exits 1 on errors, and the docs give a GitHub Actions example with a preview project. The validator does not catch SQL that fails at run time; --validate-warehouse-columns checks model columns against the warehouse. validate and preview need a running Lightdash instance."
+  agent_loop: "CLI for macOS, Linux and WSL: lint, preview, upload, validate, sql, download. Lint errors give file and line. Previews are temporary projects with a URL. No CLI command that saves a dashboard image was found; the MCP server's render_chart draws charts only in clients that support MCP Apps. Needs a login token and an instance."
+  default_look: "Seen in mixed-dashboard.png: two white rounded tiles on light gray, bold black sans-serif titles, single blue bars, dashed gridlines, gray axis titles, wide padding. In pivot_rows_cohort_retention_light.png: dense table with thin borders and a blue color scale, values printed in cells, black top bar. lightdash_preview.png shows an older version of the explore page with a dark purple bar chart. No full multi-tile dashboard was seen."
+  design_control: "36-column tile grid, tabs, markdown tiles with inline HTML. Color palettes at organization, project, space, dashboard and chart level; axes, legend, labels, reference lines and tooltips per chart. Iframe embeds have only theme and background color overrides; font change needs the React SDK. Vega-Lite charts are supported; custom chart types and data apps (custom code) need Cloud or an Enterprise license."
+  recognition: "TechCrunch and BigDATAwire ran articles on its October 2024 funding round (titles seen in search results, articles not read). No count of job postings was made."
+images_seen:
+  - mixed-dashboard.png
+  - pivot_rows_cohort_retention_light.png
+  - lightdash_preview.png
+limits_and_drawbacks:
+  - "Viewing without a login needs embedding, a paid add-on on Cloud or an Enterprise license when self-hosted (embed docs, self-host/enterprise-features.mdx)"
+  - "The lowest Cloud price is $3,000 a month (https://lightdash.com/pricing)"
+  - "Public links are signed tokens that expire, and one URL cannot be revoked without invalidating all of them (embed/iframe.mdx)"
+  - "The validator does not report SQL errors that appear at run time (workflow/validating-your-content.mdx)"
+  - "Iframe embeds have no font or style override beyond theme and background color (embed/reference.mdx)"
+  - "The docs advise good knowledge of Docker and Kubernetes to self-host in production (self-host/lightdash-cloud-vs-self-hosted.mdx)"
+unverified:
+  - "Whether the 1,000 free embed loads reset each month; the pricing page does not say"
+  - "Whether every Cloud Pro account has user attributes and groups: the docs show no plan restriction, and the pricing page names row-level security without a plan"
+  - "A stacked chart with a series below zero was confirmed by reading the code; no rendered official example was seen"
+  - "The release date is from the changelog; the clone's release commit is dated 2026-12-27"
+  - "The llms.txt file was seen only as a link in a docs page header, not opened"
+  - "Share of job postings that name Lightdash"
+sources:
+  - https://github.com/lightdash/lightdash/blob/main/packages/visualization/src/cartesian/series.ts
+  - https://github.com/lightdash/lightdash/blob/main/packages/common/src/visualizations/helpers/styles/barChartStyles.ts
+  - https://github.com/apache/echarts/blob/5.6.0/src/processor/dataStack.ts
+  - https://github.com/lightdash/lightdash/blob/main/packages/backend/src/auth/operationAccess/publicRoutes.ts
+  - https://github.com/lightdash/lightdash/blob/main/packages/backend/src/ee/index.ts
+  - https://github.com/lightdash/mintlify-docs/blob/main/explore/configure-charts.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/explore/create-scheduled-deliveries.mdx
+  - https://lightdash.com/pricing
+  - https://docs.lightdash.com/embed/embed-dashboards.md
+  - https://github.com/lightdash/lightdash
+  - https://github.com/lightdash/lightdash/blob/main/LICENSE
+  - https://github.com/lightdash/lightdash/blob/main/packages/backend/src/ee/LICENSE
+  - https://github.com/lightdash/lightdash/blob/main/CHANGELOG.md
+  - https://github.com/lightdash/lightdash/blob/main/docker-compose.yml
+  - https://github.com/lightdash/lightdash/tree/main/skills/developing-in-lightdash
+  - https://github.com/lightdash/mintlify-docs/blob/main/embed/set-up-embedding.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/embed/iframe.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/embed/reference.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/self-host/enterprise-features.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/self-host/lightdash-cloud-vs-self-hosted.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/explore/spaces.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workspace-admin/user-attributes.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workspace-admin/manage-groups.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workspace-admin/custom-roles.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workspace-admin/appearance.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workflow/content-as-code.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workflow/validating-your-content.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workflow/cli/validate.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workflow/cli/lint.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workflow/cli/reference.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/workflow/install-agent-skills.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/agents/lightdash-mcp.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/visualizations/big-value.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/visualizations/bar-chart.mdx
+  - https://github.com/lightdash/mintlify-docs/blob/main/visualizations/table.mdx

@@ -1,0 +1,93 @@
+# null = not confirmed, not "no". What stays open is listed under `unverified`.
+tool: Hex
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Built-in BigQuery data connection using a service account JSON key (all plans) or per-user OAuth (Enterprise only)", source: "https://learn.hex.tech/docs/connect-to-data/data-connections/setup-guides/connect-to-bigquery"}
+what_it_is: "A proprietary hosted data workspace where projects made of SQL, Python and visual cells are published as web apps. It includes an AI agent and a command line tool."
+license: "proprietary"
+first_public_release: null
+latest_release: {version: "changelog entry of 2026-12-17 (Hex 4.0 announced 2026-11-10)", date: "2026-12-17", source: "https://learn.hex.tech/changelog"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Single value cell with Show comparison: value comparison, absolute change or percent change, and a setting for whether an increase is positive"}
+  multi_line: {built_in: true, note: "Line charts; a chart can have any number of line series, or be split by a color column (chart cells page)"}
+  stacked_with_negative: {built_in: null, note: "Stacked column charts are built in; the chart cells page does not say how negative values are handled"}
+  cohort_table_with_values: {built_in: null, note: "Pivot cells show values, and conditional formatting can be applied to pivot values in the Edit pivot panel. The page does not say whether that includes a color scale"}
+  ordered_histogram_28: {built_in: true, note: "Column chart on a pre-aggregated table: numeric axes sort ascending or descending, text axes take a custom order. A 28-bar example was not seen. A histogram type is also listed, without configuration details"}
+portfolio_case:
+  edition: "Community, hosted by Hex"
+  usd_per_month: 0
+  price_note: "Community is free, with up to 5 published apps and compute up to Small. Publishing and sharing apps is on all pricing plans. Share to web on Community is not confirmed. Next plan up: Professional, 36 USD per editor a month, up to 5 published apps. Scheduled runs start at Team, 75 USD per editor a month."
+  services_to_run: 0
+  services_note: "Hosted by the vendor; BigQuery itself is not counted"
+  public_link: null
+  public_link_note: "A public link exists: Share to web lets anyone with the link navigate to and interact with the project, and anonymous viewers without a Hex account are supported. Not confirmed: whether Community includes it. App run settings are on all plans: an app opens on published results and, with auto-refresh on, refreshes in the background when they are older than a set timeout, so refresh does not depend on scheduled runs. Running from scratch on each open is optional and slows loading. The page does not mention anonymous viewers or idle timeouts."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: null
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Sharing is set per project. Plan availability of groups not confirmed. The last two use hex_user_email in SQL, Python or Jinja written by the owner; Hex supplies the sign-in."
+company_case:
+  edition: "Team, hosted by Hex"
+  usd_per_month: null
+  price_note: "5 editors x 75 = 375 USD a month. The pricing page prices seats per editor and does not say whether viewers are free or paid; the billing FAQ and sharing pages do not say either. So 375 is a floor and the cost of 50 viewers is open. Compute above Medium and extra AI credits cost more. null here means unresolved, not quote only."
+  permissions: {public_and_private: 1, roles_or_groups: 1, row_level: 0.5, per_user_filters: 0.5, note: "Projects can be shared with a group, the workspace, individuals or the web. The sharing page names no plan for groups. Row and content differences by viewer use owner-written logic on hex_user_email. Per-user BigQuery OAuth is Enterprise only (quote only)."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "The official MCP server has tools to create projects, create, update and run cells, and fetch cell images. The CLI installs a skill with: hex install skill --claude. Official Cursor and Codex plugins bundle skills. Docs for LLMs: learn.hex.tech/llms.txt is a link index and says pages are served as markdown on request."
+facts_for_judged_criteria:
+  interactivity: "Public visitors can navigate to and interact with an app. Input values can be carried in a link as URL parameters. Chart tooltips are on by default and accept extra fields. App users can add filters to charts. With auto-rerun on, changing an input or filter reruns all downstream cells; with it off, the viewer presses Run. Dragging on a chart or clicking a legend entry selects points; the selection can be returned as a dataframe that downstream cells use. Whether anonymous visitors get all of this was not confirmed."
+  text_in_git: "Git features need Team or Enterprise. A project is one YAML file with each cell's logic and configuration and the app layout. Two docs pages exist. Git sync (GitHub, GitLab): saving or publishing commits to a working branch, and upstream changes enter Hex only when a user clicks Pull from working branch; requiring pull requests is deprecated for new connections. Git export (GitHub, GitLab, Bitbucket): one-way, commits on publish, does not work with branch protection or required reviews, and does not apply to Hex 4.0 yet."
+  dbt_integration: "The dbt integration needs dbt Cloud; dbt Core is not supported. For BigQuery and four other databases it shows model, source and column descriptions, tests and their status, last update, source freshness and a link to the dbt docs in the data browser. With dbt Core, only descriptions appear, through persist_docs. The older dbt Semantic Layer cell is marked legacy; a MetricFlow sync page exists, and the 2026-12-17 changelog title announces importing dbt v2 semantic models. The page does not mention lineage or exposures. It says ref and source macros in SQL cells are not supported on dbt 1.6+ connections with the Semantic Layer on."
+  ci_checks: "The vendor's CLI page says hex run executes projects and apps from scripts or CI such as GitHub Actions to catch errors. A command that validates definitions without running was not seen, and the Git sync page mentions no CI or validation step."
+  agent_loop: "MCP tools create projects and cells, run them, read output and return chart images from 100 to 2000 pixels a side. MCP edits apply to the draft, not the published app. The CLI has project, app, cell and run commands and installs by shell script or Homebrew. A publish command and Linux support were not confirmed."
+  default_look: "No screenshots were obtained, so the default look is not described."
+  design_control: "Changelog and docs titles mention app templates and Generative Apps. Chart colors take a palette, hex codes or CSS names; custom palettes need Team or Enterprise. Tick count, axis min and max, legend position, data labels and reference lines are configurable. A workspace custom styling page exists (link seen, not read). App layout and typography options were not confirmed."
+  recognition: "Searches found no data engineer job posting count that names Hex; not measured."
+images_seen: []
+limits_and_drawbacks:
+  - "A chart renders at most 10,000 points per series after aggregation, and allows at most one column series (https://learn.hex.tech/docs/explore-data/cells/visualization-cells/chart-cells)"
+  - "Custom color palettes need the Team or Enterprise plan (https://learn.hex.tech/docs/explore-data/cells/visualization-cells/chart-cells)"
+  - "Scheduled runs and alerts start at the Team plan, 75 USD per editor a month (https://hex.tech/pricing/)"
+  - "Audit logs, OIDC SSO and OAuth database connections are listed under Enterprise, which is quote only (https://hex.tech/pricing/)"
+  - "Embedded analytics is an Enterprise add-on (https://hex.tech/pricing/)"
+  - "hex_user_email is not applied on first load when an app shows cached results; the app must be set to run from scratch (https://learn.hex.tech/tutorials/develop-logic/dynamic-apps-using-hex-user-email)"
+  - "Viewers can only get Can View App, and Explorer seats need a sales contract (https://learn.hex.tech/docs/collaborate/sharing-and-permissions/roles)"
+  - "Git export is one-way, needs Team or Enterprise, requires branch protection and required reviews to be off, and does not apply to Hex 4.0 yet (https://learn.hex.tech/docs/explore-data/projects/git-export)"
+  - "Git sync needs Team or Enterprise, cannot resolve merge conflicts, and pulls upstream changes only by a manual click (https://learn.hex.tech/docs/explore-data/projects/git-sync)"
+  - "The dbt metadata integration does not support dbt Core (https://learn.hex.tech/docs/connect-to-data/data-connections/dbt-integration)"
+  - "Community and Professional allow up to 5 published apps (https://hex.tech/pricing/)"
+unverified:
+  - "Stacked columns with negative values: not described on the chart cells page"
+  - "Cohort table: whether pivot conditional formatting includes a color scale"
+  - "Whether Share to web works on Community, and what limits an anonymous visitor notices"
+  - "Whether 50 viewers are free on Team, and so the company total"
+  - "Plan availability of groups: the sharing page describes groups and names no plan. The company case counts the point on Team on that basis"
+  - "Whether Enterprise OAuth applies BigQuery row-level policies to each app viewer; if so, Enterprise could earn a full row_level point"
+  - "OAuth plan: an earlier pricing page reading placed OAuth under Team and Enterprise in one place and Enterprise in another; a second reading and the BigQuery docs say Enterprise"
+  - "Whether Git sync applies to Hex 4.0, and how Git sync and Git export relate. The export page excludes 4.0; the sync page does not say"
+  - "dbt lineage and exposures: not mentioned on the dbt page, which is not proof of absence"
+  - "First public release date"
+  - "App layout and typography options; default look (no screenshots)"
+  - "CLI publish command and Linux support (https://learn.hex.tech/docs/api-integrations/cli not read)"
+sources:
+  - https://learn.hex.tech/docs/explore-data/cells/visualization-cells/chart-cells
+  - https://hex.tech/pricing/
+  - https://hex.tech/product/cli/
+  - https://learn.hex.tech/changelog
+  - https://learn.hex.tech/docs/connect-to-data/data-connections/setup-guides/connect-to-bigquery
+  - https://learn.hex.tech/docs/collaborate/sharing-and-permissions/project-sharing
+  - https://learn.hex.tech/docs/collaborate/sharing-and-permissions/roles
+  - https://learn.hex.tech/docs/share-insights/apps/publish-and-share-apps
+  - https://learn.hex.tech/docs/administration/mcp-server
+  - https://learn.hex.tech/tutorials/develop-logic/dynamic-apps-using-hex-user-email
+  - https://learn.hex.tech/docs/administration/billing-faq
+  - https://learn.hex.tech/docs/explore-data/cells/visualization-cells/single-value-cells
+  - https://learn.hex.tech/docs/explore-data/cells/transform-cells/pivot-cells
+  - https://learn.hex.tech/docs/share-insights/apps/app-run-settings
+  - https://learn.hex.tech/docs/explore-data/projects/git-export
+  - https://learn.hex.tech/docs/explore-data/projects/git-sync
+  - https://learn.hex.tech/docs/connect-to-data/data-connections/dbt-integration
+  - https://learn.hex.tech/docs/collaborate/sharing-and-permissions/sharing-permissions
+  - https://learn.hex.tech/llms.txt

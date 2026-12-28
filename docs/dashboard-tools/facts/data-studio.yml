@@ -1,0 +1,130 @@
+tool: Google Data Studio
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Google's own BigQuery connector; connects to a table, view or graph, or a custom SQL query. Partitioned tables are supported."
+  source: https://docs.cloud.google.com/data-studio/connect-to-google-bigquery
+what_it_is: "Hosted, browser-based report builder from Google with a drag-and-drop editor. Called Looker Studio until April 2026; Data Studio Pro is the paid edition."
+license: "proprietary"
+first_public_release: "2016"
+latest_release:
+  version: "Continuous hosted service, no version number"
+  date: "2026-12-17"
+  source: https://docs.cloud.google.com/data-studio/release-notes.md
+visuals:            # null = not confirmed from a source read; see unverified
+  kpi_with_delta: {built_in: true, note: "Scorecard comparison type Period (the default) compares with a chosen date range, as percent or absolute change, with colors for positive and negative change. A sparkline can be added."}
+  multi_line: {built_in: true, note: "A public report documented in Google's GoogleCloudPlatform GitHub repository uses the native time-series component split by tool name, with one series per tool. The time series docs page was not read, so the series limit is unknown."}
+  stacked_with_negative: {built_in: true, note: "A third-party tutorial (Medium, 2021) builds a stacked combo chart with losses as negative bars below the axis, using calculated fields for the negative values. Google's 'Graph negative numbers' page says to set Axis min to (auto), the default, but does not mention stacked charts. Not confirmed on the current version."}
+  cohort_table_with_values: {built_in: true, note: "Pivot table metrics can be shown as a heatmap: 'Displays the metric value with a colored background.' BigQuery sources allow up to 10 row and 2 column dimensions; up to 500,000 cells. Empty cells can be shown as blank."}
+  ordered_histogram_28: {built_in: null, note: "The column chart can sort by any displayed dimension, and Number of bars can be raised to 'the max number of results supported by the visualization'. The reference gives no figure for that maximum, so 28 bars is not confirmed."}
+portfolio_case:
+  edition: "Data Studio (free), hosted by Google"
+  usd_per_month: 0
+  price_note: "Pricing page: no charge for creators and report viewers. BigQuery query use is not included in this figure."
+  services_to_run: 0
+  services_note: "Google hosts the editor and the reports."
+  public_link: yes_no_limits
+  public_link_note: "Google's sharing page offers 'Anyone with the link can view' and says 'No login is required for a user to view a report that is shared with' public link sharing. A report whose data source uses Viewer's Credentials, or filters by viewer email, does ask for sign-in. Workspace administrators can remove the public option."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 0
+    note: "Reports can be shared with named people, Google Groups or a domain, or publicly. Row-level: 'Filter data by viewer email' on the data source; viewers must sign in and consent. The governance page says it applies to both free and Pro. No feature that changes filters or components per user was found in the pages read."
+company_case:
+  edition: "Data Studio (free). Pro adds no permission point under the rubric in the pages read."
+  usd_per_month: 0
+  price_note: "Free: 5 authors + 50 viewers x $0 = $0. For comparison, Pro: 5 authors x $9 per user per project per month = $45 for one project; viewers of Pro reports need no license. The pricing page says Pro pricing varies with subscription length."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 0
+    note: "The first three points are on the free tier. Pro adds team workspaces, content owned by the organization through a Google Cloud project, project-level permissions, customer-managed encryption keys and data residency."
+agent_support:
+  mcp_server: false
+  agent_skill: false
+  llm_docs: true
+  note: "MCP: a Google forum feature-request thread (copy retrieved 2026-10-19) shows no official Data Studio server; a poster says the team is working on AI agent integration. Google's Data Agent Kit MCP list does not include Data Studio. Third parties such as Composio list one, not counted. Skill: none found in searches. LLM docs: the Data Studio release notes are served by Google as a markdown (.md) page, which was read; no Data Studio llms.txt was confirmed."
+facts_for_judged_criteria:
+  interactivity: >-
+    The bar chart reference documents cross-filtering: clicking or brushing a chart filters the report; zoom is off while it is on.
+    Viewers can change sorting if the editor allows it. A report in Google's GitHub repository has a report-level date control that persists
+    across its pages and a filter bar that applies to compatible charts. Fullscreen charts (August 2026) and viewer-triggered refresh (June 2026)
+    are in the release notes. The bar chart page does not cover tooltips.
+  text_in_git: >-
+    Reports are built in a browser editor. No git sync was found. A GoogleCloudPlatform repository document says there is no public API for
+    exporting a report's raw configuration; its maintainers use internal tooling. That project keeps hand-maintained YAML and JSON descriptions of its
+    report in git beside the live report. The Data Studio API returns asset metadata only. Version history lists saved versions with time and
+    editor, can name and restore them, and may merge revisions; the page mentions no diff or export.
+  dbt_integration: >-
+    Reads BigQuery tables or custom SQL. No dbt feature was found in searches. A dbt exposure can be hand-written for any
+    dashboard, which is general dbt behavior and not a Data Studio feature.
+  ci_checks: >-
+    No documented command to validate a report or its queries was found. The API covers search, metadata and permissions,
+    not report content.
+  agent_loop: >-
+    Google's API page does not describe creating or editing report content, and limits the API to Google Workspace or Cloud
+    Identity organizations with admin authorization. The Linking API opens a template report by URL with a chosen name,
+    page and data source; it cannot define charts or layout, and saving a copy needs a click on 'Edit and share'.
+  default_look: >-
+    From two Google sample reports of 2018 to 2019, possibly styled and older than the current product. Example-GitHub-Report.png:
+    white page, gray scorecards, blue headings, thin blue step lines on a light gray grid, plain tables with paging,
+    some axis dates cut off with an ellipsis. screenshot.png: large gray scorecards with red change figures, stacked green, orange and red
+    bars with values printed inside, legend below. blog1.png shows only the 2026 home screen, not a dashboard.
+  design_control: >-
+    The bar chart reference lists axis titles, ranges, tick interval, log scale, fonts, label position and background, and reference lines or bands.
+    Pages can be freeform or responsive (12-column sections); a freeform page converts directly to responsive only with at most one component.
+    Release notes list bulk styling (September 2026), rotatable components, centered stacked bar labels and bubble border colors (August 2026).
+    Community visualizations are custom charts written in code that integrate into reports. Themes set fonts, colors, chart palettes, borders,
+    shadows, corner radius (0 to 20px), bar width and grid color, and can be built in, customized or extracted from an image. A theme covers the whole
+    report, with overrides per component. Custom themes are not shared across reports; reuse means copying a report.
+  recognition: >-
+    A May 2026 analysis of 6,877 data engineer postings on one job board reports Power BI 14%, Tableau 11% and Looker 9%.
+    It gives no figure for Data Studio or Looker Studio, so the tool's own share is not measured there.
+images_seen:
+  - Example-GitHub-Report.png
+  - screenshot.png
+  - blog1.png
+limits_and_drawbacks:
+  - "The API cannot retrieve report details such as filters, sections and dimensions, and is only for Google Workspace or Cloud Identity organizations. Source: https://developers.google.com/data-studio/integrate/api"
+  - "The Linking API cannot define charts or layout; those come from a template report. Source: https://developers.google.com/data-studio/integrate/linking-api"
+  - "Row filtering by email needs a signed-in viewer who consents, and the email's letter case must match the account. Without consent, components show no data. Source: https://docs.cloud.google.com/data-studio/filter-by-email-address"
+  - "Each Pro subscription is tied to one Google Cloud project; more subscriptions need more projects. Source: https://docs.cloud.google.com/data-studio/pro-subscription-overview?hl=en"
+  - "With link sharing on, data sources embedded in the report are also accessible to anyone with the link. Source: https://docs.cloud.google.com/data-studio/invite-others-to-your-reports"
+  - "One eight-page report documented by Google's repository was still blank at 40 seconds on a cold load and fully rendered by 70 seconds (2026-07-27, one environment); its freeform layout does not support phones. Source: https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/blob/main/dashboards/looker_studio/docs/rendering-and-viewport-support.md"
+  - "Version history is not kept for copies of a report, and deleting a version is permanent. Source: https://docs.cloud.google.com/data-studio/see-whats-changed-in-reports-and-data-sources"
+unverified:
+  - "ONE VISUAL STILL OPEN (null): a column chart with 28 bars. Google's bar chart reference gives no figure for the maximum number of bars."
+  - "Stacked columns below zero: rests on one 2021 third-party tutorial for the combo chart; no Google page read confirms it for stacked charts."
+  - "The time series reference page was not read, so its series limit is unknown; multi-line rests on a Google repository document."
+  - "Whether a public report shows a cookie notice."
+  - "Tooltips, and whether cross-filtering works the same for anonymous visitors on a public link."
+  - "Whether opening a saved version highlights what changed; the version history page does not say."
+  - "First release: the year 2016 rests on the existence of Google's '2016 releases' page in search results; it was not read and the month is unknown."
+  - "Share of data engineer job postings that name Data Studio or Looker Studio: no figure read. IT Jobs Watch has UK pages for Google Data Studio, not opened."
+  - "Whether an official MCP server or agent skill was released after 2026-10-19. A December 2026 search showed none by title; no result page was opened. A search result title mentions a browser-only Copilot preview that builds Looker Studio pages from prompts (pull request 695 in the BigQuery-Agent-Analytics-SDK repository); it could not be read."
+sources:
+  - https://docs.cloud.google.com/data-studio/release-notes.md
+  - https://docs.cloud.google.com/data-studio/pro-subscription-overview?hl=en
+  - https://cloud.google.com/data-studio?hl=lt
+  - https://cloud.google.com/blog/products/data-analytics/looker-studio-is-data-studio
+  - https://docs.cloud.google.com/data-studio/filter-by-email-address
+  - https://docs.cloud.google.com/data-studio/data-governance-in-an-overview?visit_id=639289165326276405-3869729298&rd=1
+  - https://developers.google.com/data-studio/integrate/api
+  - https://developers.google.com/data-studio/integrate/linking-api
+  - https://discuss.google.dev/t/mcp-for-data-studio/366264
+  - https://docs.cloud.google.com/data-agent-kit/use-mcp-servers?hl=fr
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9
+  - https://github.com/googledatastudio/community-connectors
+  - https://github.com/googledatastudio/community-visualizations
+  - https://docs.cloud.google.com/data-studio/pivot-table-reference
+  - https://docs.cloud.google.com/data-studio/graph-negative-numbers
+  - https://docs.cloud.google.com/data-studio/scorecard-reference
+  - https://docs.cloud.google.com/data-studio/themes
+  - https://docs.cloud.google.com/data-studio/connect-to-google-bigquery
+  - https://medium.com/bite-sized-marketing/how-to-create-charts-that-display-negative-numbers-in-google-data-studio-4ecbb58c3a79
+  - https://docs.cloud.google.com/data-studio/bar-chart-and-column-chart-reference
+  - https://docs.cloud.google.com/data-studio/invite-others-to-your-reports
+  - https://docs.cloud.google.com/data-studio/see-whats-changed-in-reports-and-data-sources
+  - https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/tree/main/dashboards/looker_studio

@@ -1,0 +1,60 @@
+tool: Sigma (Sigma Computing)
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Vendor web application; transferred size is not published, so it counts as heavy by the rule for unknown sizes. A first visit starts with an empty browser cache, then Sigma checks the query ID cache (supported on BigQuery) before it runs a query. Sigma stores only the query ID, not the rows. When the cache duration has passed, it shows the cached result and re-runs the query in parallel. With no usable cached result, the first view queries BigQuery. No server sleep was found for this hosted service."
+  filter_response:
+    class: 3
+    shows_progress: false
+    note: "Visitors of a public embed can change controls. Sigma first tries to recompute from data in the browser (Alpha Query), then the query ID result cache, then queries BigQuery for the affected elements. Browser prefetch is not guaranteed: in the Default mode Sigma decides from statistics and history, with an 8-second timeout. The small summary tables could therefore behave like class 5 when prefetched, but class 3 is the documented fallback. The progress sign is unconfirmed, so it is recorded as false (see unverified)."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    note: "Official BigQuery connector, built-in charts, controls and grid layout; live queries with a configurable cache duration, and scheduled refresh is documented; hosted by the vendor."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: false
+    cold_start: false
+    browser_runtime: false
+    note: "Vendor web application; transferred size is not published, so it counts as heavy by the rule for unknown sizes. A first visit starts with an empty browser cache, then Sigma checks the query ID cache (supported on BigQuery) before it runs a query. Sigma stores only the query ID, not the rows. When the cache duration has passed, it shows the cached result and re-runs the query in parallel. With no usable cached result, the first view queries BigQuery. No server sleep was found for this hosted service."
+  filter_response:
+    class: 3
+    shows_progress: false
+    note: "Sigma first tries to recompute from data in the browser (Alpha Query), then the query ID result cache, then queries BigQuery for the affected elements. Browser prefetch is not guaranteed: in the Default mode Sigma decides from statistics and history, with an 8-second timeout. The small summary tables could therefore behave like class 5 when prefetched, but class 3 is the documented fallback. The progress sign is unconfirmed, so it is recorded as false (see unverified)."
+  services: 0
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 1
+    sign_in: 1
+    permissions: 1
+    note: "Official BigQuery connector, built-in charts, controls and grid layout; live queries with a configurable cache duration, and scheduled refresh is documented; hosted by the vendor. Member accounts, team grants, row-level and column-level security are product features."
+drawbacks:
+  - "Prefetch into the browser has an 8-second timeout; a slower one is dropped and the child elements run their own queries. With the Always setting, Sigma waits for the connection timeout instead. https://help.sigmacomputing.com/docs/configure-data-loading.md"
+  - "If the whole table does not fit the browser cache, only 10,000 rows are cached (1,000 or fewer with JSON columns), and Alpha Query cannot do joins. https://help.sigmacomputing.com/docs/best-practices-for-improved-performance.md"
+  - "The vendor's performance page lists one slow element, many slow elements, intermittent slowness and slow control values as symptoms to troubleshoot. https://help.sigmacomputing.com/docs/best-practices-for-improved-performance.md"
+  - "Manual and scheduled refresh bypass all caches and query the warehouse again. https://help.sigmacomputing.com/docs/caching-and-data-freshness.md"
+unverified:
+  - "Whether a chart shows a loading sign after a filter change. The docs pages read do not cover it. Titles of a vendor community post ('Beyond the Spinner') and a quickstart ('Custom Loading Indicators') suggest a spinner exists, but neither was read; the less favorable value (false) is used in both cases."
+  - "Page weight: no size was found or measured; heavy_page is true under the rule for unknown vendor app sizes."
+  - "Default query ID cache duration, and that this cache is on without setup: the docs describe it as a normal step before a warehouse query, but the page on setting its duration was not read. If it is off by default, queries_warehouse would be true and the filter class 2."
+  - "That caching and browser prefetch work the same in a public embed: the pages read do not mention embeds."
+  - "Whether a month filter on these tables would be answered in the browser by default; this depends on Sigma's automatic choice."
+  - "Absence of a cold start is inferred from vendor hosting; no source states it."
+sources:
+  - https://help.sigmacomputing.com/docs/caching-and-data-freshness.md
+  - https://help.sigmacomputing.com/docs/best-practices-for-improved-performance.md
+  - https://help.sigmacomputing.com/docs/configure-data-loading.md
+  - https://help.sigmacomputing.com/docs/create-and-manage-a-public-embed
+  - https://help.sigmacomputing.com/docs/connect-to-bigquery
+  - https://help.sigmacomputing.com/docs/set-up-row-level-security

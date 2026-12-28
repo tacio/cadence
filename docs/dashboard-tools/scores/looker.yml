@@ -1,0 +1,14 @@
+tool: Looker
+scores:
+  interactivity: {score: 2, confidence: medium, reason: "An anonymous visitor cannot open a dashboard at all, only single public Looks in iframes whose URLs ignore filter parameters, so the strong signed-in filtering never reaches them."}
+  text_in_git: {score: 4, confidence: high, reason: "LookML models and dashboards are version-controlled YAML-style source files, but tiles can run to dozens of option lines and dashboards built in the UI live outside git."}
+  dbt_integration: {score: 3, confidence: medium, reason: "There is no native reading of dbt models, but third-party packages generate LookML views from them and lineage is possible with a hand-written exposure."}
+  ci_checks: {score: 5, confidence: medium, reason: "The documented Looker CI runs LookML, SQL, content and data-test validators on pull requests, though which editions include it is not stated."}
+  agent_loop: {score: 4, confidence: medium, reason: "An agent can write LookML, validate it with file and line errors, and run every tile's query from a Linux CLI or MCP, but this needs a live instance and no tool for rendering the dashboard as an image was seen."}
+  default_look: {score: 3, confidence: low, reason: "The two unthemed screenshots are clean but generic, with white tiles, thin grey numbers and some truncated labels, and they show an older interface."}
+  design_control: {score: 3, confidence: medium, reason: "Highcharts overrides and custom JavaScript charts go deep, but tiles stay on a fixed grid without general CSS and custom themes are missing from the Standard edition used in the portfolio case."}
+  recognition: {score: 5, confidence: medium, reason: "It is named in 9% of 6,877 data engineer postings, not far behind Tableau at 11%, although this rests on one job-board analysis."}
+fact_problems:
+  - "stacked_with_negative is marked built_in true, but the unverified list says no source read shows a negative series in a stack."
+  - "interactivity does not say whether a public Look iframe keeps its tooltips, which the rubric anchors depend on."
+  - "public_and_private is 0 in the company case, but the rubric gives half a point for owner-written code, and signed embedding might qualify if anonymous visitors are allowed, which the file lists as unverified."

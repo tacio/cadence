@@ -1,0 +1,13 @@
+tool: AG Charts
+scores:
+  interactivity: {score: 3, confidence: high, reason: "Community gives tooltips, legend toggling and highlighting, but filters that update several charts are hand-built by the owner, and zoom and synchronized charts are Enterprise only."}
+  text_in_git: {score: 5, confidence: high, reason: "Charts are JavaScript or TypeScript options objects in the owner's source files, a diff shows the changed option, and no state is stored in a UI."}
+  dbt_integration: {score: 2, confidence: medium, reason: "The page only reads warehouse tables through the owner's query code and no dbt support was found, though a hand-written exposure could put it in lineage."}
+  ci_checks: {score: 3, confidence: high, reason: "TypeScript types and the validations.throwOn option help catch bad chart options, but no command validates definitions and queries, so the owner must write the browser test and the query check."}
+  agent_loop: {score: 5, confidence: high, reason: "An agent can edit, type-check, build, render in a headless browser, take a screenshot and read console errors on Linux with no UI step, and throwOn turns silent option mistakes into errors."}
+  default_look: {score: 3, confidence: medium, reason: "The three images show clean charts with tidy titles, light grids and readable tooltips, but the bright palette and small sans-serif text are generic, and value labels nearly vanish on faded segments."}
+  design_control: {score: 4, confidence: medium, reason: "The page around the charts is the owner's own HTML and CSS, and themes, params and stylers reach deep into each chart, but the canvas parts can be changed only through the options the library offers."}
+  recognition: {score: 2, confidence: low, reason: "It is a front-end charting library that shows JavaScript or TypeScript work beside the data work, and the file gives no evidence that data engineer postings name it."}
+fact_problems:
+  - "agent_support.llm_docs is true, but the unverified list says the served /charts/llms.txt was never opened, so that point rests on the generator in the repository."
+  - "One of the three images behind default_look is the heatmap, which is Enterprise only, while both cases are scored on the Community edition."

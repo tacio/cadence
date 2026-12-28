@@ -1,0 +1,89 @@
+tool: Malloy Publisher
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Built-in 'bigquery' connection type in publisher.config.json, with service account key, ambient credentials or service account impersonation.", source: "https://github.com/malloydata/publisher/blob/main/docs/connections.md"}
+what_it_is: "A self-hosted server for models written in the Malloy language. It serves reports (dashboards written as .malloy files), custom HTML data apps, a web console, a REST API and an MCP endpoint from the same model. Credible Data maintains it and sells a hosted platform built around it."
+license: "MIT"
+first_public_release: "2025-06"
+latest_release: {version: "0.30.1", date: "2026-12-27", source: "https://registry.npmjs.org/@malloy-publisher/server"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "'# big_value' tag with comparison_field, comparison_label, down_is_good and sparkline. The comparison value is a measure the author defines."}
+  multi_line: {built_in: true, note: "'# line_chart' with a series field or y=['a','b']; 12 series shown by default."}
+  stacked_with_negative: {built_in: true, note: "The data app kit bundled with the project has C.contrib: columns with gains stacked above zero and losses below. It is used from an HTML data app. In zero-code reports, '# bar_chart.stack' stacks a series; its docs do not mention negative values (the source uses Vega's stack transform)."}
+  cohort_table_with_values: {built_in: false, note: "'# pivot' prints values in a cohort grid but the docs show no color scale, and the project's own rubric says heatmap is not supported natively. The data app kit has heatmap components that color cells and show the value on hover, not printed in the cell. Both together need custom HTML in a data app."}
+  ordered_histogram_28: {built_in: true, note: "'# bar_chart' over an ordered dimension with order_by. The number of bars is limited by chart width unless x.limit is set, so 28 bars may need x.limit and a wide tile. No separate histogram type; bins are a dimension."}
+portfolio_case:
+  edition: "Malloy Publisher open source, self-hosted (npx or Docker)"
+  usd_per_month: 0
+  price_note: "MIT license, no fee. A server or container host is needed (generic cost, not included), plus BigQuery query costs. Credible Cloud, the vendor's hosted product, starts at $0 with metered use, but its pages read today do not mention public links."
+  services_to_run: 1
+  services_note: "One Publisher server process (Node 24+ or the Docker image). Its state store is an embedded DuckDB file. A proxy in front to block write and raw SQL routes is advised by the docs and would be a second service if self-run."
+  public_link: yes_no_limits
+  public_link_note: "No login by default: anyone who can reach the server can open reports and data apps with working filters. The docs say it is 'not an internet-facing product' and should sit behind a gateway, because the same open port also serves raw SQL routes against the connection, and management routes unless frozenConfig is true. No static export or vendor public hosting was found, so uptime depends on the owner's host."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "The model has the rules: #(authorize) refuses a caller, #(access_filter) filters rows, both read 'givens' (runtime parameters). Publisher has no user accounts, so all of them hold only if the owner puts an authenticating gateway in front that sets the givens. Public next to private depends on that gateway's route rules. Different components per user are possible by locked sources or by code in a data app."
+company_case:
+  edition: "Credible Enterprise (vendor-hosted platform built on Malloy)"
+  usd_per_month: null
+  price_note: "Enterprise is 'Contact us', no public price. Credible Cloud is metered per organization with unlimited users: 10 compute hours, 1 GB storage and 1M input / 250K output tokens free each month, then $2.40 per compute hour, $0.10 per GB and $4 / $20 per million tokens. Cloud lacks the row and column access rules, which the docs place in Enterprise. Alternative: self-hosted Publisher at $0 license with an own gateway, at the half points listed in the portfolio case."
+  permissions: {public_and_private: 0, roles_or_groups: 1, row_level: 1, per_user_filters: 1, note: "Users, groups and roles on organization, environment, package or workspace (sign-in with Google, Microsoft or GitHub; plan not tied to Enterprise in the docs). Row and column access rules, Entra ID/Okta/SAML sign-in and audit logs need Enterprise. Rules read the caller's groups or values set per user or group. The security page does not mention public or anonymous access, so that point is 0."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP endpoint is built into the server (port 4040; get_context, execute_query, compile_model, reload_package, search_malloy_docs). About 40 official skills install with 'npx @malloy-publisher/skills install'. AGENTS.md is written for agents and the README tells agents to fetch the raw file; no llms.txt file was found in the repositories."
+facts_for_judged_criteria:
+  interactivity: "Reports render filter controls (select, slider, date picker) from the parameters their tiles read; one control re-runs every tile that uses it, and filter state is in the URL. Cells can link to other reports or filter in place. Charts have tooltips, and a nested view can be placed in one. In HTML data apps the author writes the filters, or takes them from the bundled kit."
+  text_in_git: "A report is a .malloy text file: an '## artifact' tag lists the tiles, and views hold queries and chart tags. The Console's drag-and-drop builder edits this same file. Models, reports and HTML apps live in one package folder. Theme edits made in the web UI are stored in the server's database, not in the file."
+  dbt_integration: "Reads the tables dbt built, by table name. BigQuery descriptions (which dbt can persist) can be copied to the model with dbmeta. The dbt roadmap in the repo is marked 'proposed': an importer, dbt refresh and lineage commands are designed, not shipped. No ref() support; lineage in dbt would need a hand-written exposure."
+  ci_checks: "'publisher --check --config publisher.config.json' loads and compiles every package, validates report tiles, prints file, line and column, and exits 1 on errors. The docs include a GitHub Actions workflow with pull request annotations. Compiling reads table schemas, so BigQuery credentials are needed in CI. The docs do not say it runs the queries."
+  agent_loop: "Runs on Linux from the command line (npx). An agent writes text files, checks with --check or the MCP compile_model tool, reloads by watch mode, and gets rows over REST or MCP. The data app skill describes headless browser checks with screenshots; no built-in command to screenshot a report was found."
+  default_look: "Seen in storefront-dashboard.png (notebook in the Console, July 2026): white page with left navigation, breadcrumbs and Inter-like type. KPI cards are stacked full width, centered gray numbers with cents, on pale blue panels. Chart titles are raw field names (sales_by_month), a thin purple line chart has rotated and cut-off month labels, and a teal US map sits beside it. console.png shows a plain file list. storefront-data-app.png and html-data-app-dashboard.png are custom HTML examples: filter row, four or three KPI cards in a row, line and bar or donut charts in white cards, and a table; these are styled by their authors, not defaults."
+  design_control: "Reports: instance theme (palette, light and dark, font, borders), per-chart theme tags, a grid with colspan, rowspan and position, labels and subtitles. The docs say renderer tags are the ceiling and there is no code escape hatch in a report. HTML data apps: any HTML, CSS, JavaScript and chart library."
+  recognition: "Malloy is an open source language for data modeling and queries. Publisher's first npm and tagged releases are from June 2025. Mentions in job postings were not measured here."
+images_seen:
+  - storefront-dashboard.png
+  - html-data-app-dashboard.png
+  - console.png
+  - storefront-data-app.png
+limits_and_drawbacks:
+  - "No user accounts and no end-user authentication; access rules are advisory without an authenticating gateway (https://github.com/malloydata/publisher/blob/main/docs/security-posture.md)."
+  - "Raw SQL routes on the same port run with the connection's credentials and must be blocked by the owner on a public deployment (https://github.com/malloydata/publisher/blob/main/docs/security-posture.md)."
+  - "Version 0.x: every minor release is a breaking release (https://github.com/malloydata/publisher/blob/main/RELEASING.md)."
+  - "No native heatmap or pie chart in the report renderer (https://github.com/malloydata/publisher/blob/main/skills/malloy-review/reference/rubric-rendering.md)."
+  - "Models and reports are written in Malloy, a separate language from SQL; tile references are strings the compiler does not check, so errors appear at package load or in the check command (https://github.com/malloydata/publisher/blob/main/docs/reports.md)."
+  - "Report filters depend on Malloy's experimental.givens flag (https://github.com/malloydata/publisher/blob/main/docs/reports.md)."
+  - "dbt import and lineage are proposals, not shipped (https://github.com/malloydata/publisher/blob/main/docs/dbt-roadmap.md)."
+unverified:
+  - "Whether Credible (hosted) can show a dashboard to anonymous visitors; not mentioned on the pages read."
+  - "Whether '# bar_chart.stack' draws negative values correctly in a report; seen only in source code, not in docs or an image."
+  - "Whether 28 bars show without setting x.limit."
+  - "How a current grid report looks by default: the Console screenshots date from July and August 2026, before reports replaced dashboards and notebooks."
+  - "How column access rules in Credible Enterprise hide fields for a user; the security page names them without detail."
+  - "BigQuery support in hosted Credible is not named on the pages read; it is documented for Publisher."
+sources:
+  - https://github.com/malloydata/publisher (shallow clone, README, AGENTS.md, RELEASING.md)
+  - https://github.com/malloydata/publisher/blob/main/docs/connections.md
+  - https://github.com/malloydata/publisher/blob/main/docs/reports.md
+  - https://github.com/malloydata/publisher/blob/main/docs/choosing-a-surface.md
+  - https://github.com/malloydata/publisher/blob/main/docs/html-data-apps.md
+  - https://github.com/malloydata/publisher/blob/main/docs/theming.md
+  - https://github.com/malloydata/publisher/blob/main/docs/security-posture.md
+  - https://github.com/malloydata/publisher/blob/main/docs/row-level-access.md
+  - https://github.com/malloydata/publisher/blob/main/docs/deployment.md
+  - https://github.com/malloydata/publisher/blob/main/docs/configuration.md
+  - https://github.com/malloydata/publisher/blob/main/docs/dbt-roadmap.md
+  - https://github.com/malloydata/publisher/blob/main/docs/dbt.md
+  - https://github.com/malloydata/publisher/tree/main/skills/malloy-html-data-apps
+  - https://github.com/malloydata/publisher/blob/main/skills/malloy-charts/SKILL.md
+  - https://github.com/malloydata/publisher/blob/main/skills/malloy-review/reference/rubric-rendering.md
+  - https://github.com/malloydata/malloy/blob/main/packages/malloy-render/docs/renderer_tag_cheatsheet.md
+  - https://github.com/malloydata/malloydata.github.io/blob/main/src/documentation/visualizations/big_values.malloynb
+  - https://registry.npmjs.org/@malloy-publisher/server
+  - https://www.credibledata.com/malloy
+  - https://www.credibledata.com/pricing
+  - https://www.credibledata.com/docs/introduction
+  - https://www.credibledata.com/docs/platform-admin/security

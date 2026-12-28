@@ -1,0 +1,35 @@
+slug,name,branch
+tableau,Tableau,Enterprise
+power-bi,Power BI,Enterprise
+qlik,Qlik Cloud Analytics,Enterprise
+looker,Looker,Enterprise
+sigma,Sigma,Enterprise
+omni,Omni,Enterprise
+metabase,Metabase,Self-service
+superset,Apache Superset,Self-service
+redash,Redash,Self-service
+grafana,Grafana,Self-service
+data-studio,Data Studio (today),Self-service
+dash,Plotly Dash,Data science
+streamlit,Streamlit,Data science
+quarto,Quarto,Data science
+marimo,marimo,Data science
+shiny,Shiny for Python,Data science
+voila,Voila,Data science
+panel,Panel,Data science
+vizro,Vizro,Data science
+hex,Hex,Data science
+d3,D3,Build your own
+echarts,Apache ECharts,Build your own
+ag-charts,AG Charts,Build your own
+anychart,AnyChart,Build your own
+observable-plot,Observable Plot,Build your own
+recharts,Recharts,Build your own
+dbt-charts,dbt Charts,BI as code
+evidence,Evidence,BI as code
+lightdash,Lightdash,BI as code
+visivo,Visivo,BI as code
+bruin-dac,Bruin DAC,BI as code
+rill,Rill,BI as code
+observable-framework,Observable Framework,BI as code
+malloy-publisher,Malloy Publisher,BI as code

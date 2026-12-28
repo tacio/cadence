@@ -1,0 +1,13 @@
+tool: Shiny
+scores:
+  interactivity: {score: 5, confidence: medium, reason: "Sidebar inputs can drive any number of outputs and Plotly charts have hover tooltips, all of which still works in the free static export, although each filter is wired up in Python code."}
+  text_in_git: {score: 5, confidence: high, reason: "The app is short, ordinary Python plus optional CSS (the official dashboard template is about 90 lines and two small files) with no UI-saved state, so a diff shows what changed."}
+  dbt_integration: {score: 2, confidence: high, reason: "An app only reads warehouse tables by name and no dbt support was found, with a hand-written dbt exposure as the only route into lineage."}
+  ci_checks: {score: 4, confidence: medium, reason: "Shiny ships documented pytest tools that check outputs and errors in memory or in a browser, but the owner writes the tests and no single command validates every chart or query."}
+  agent_loop: {score: 5, confidence: high, reason: "Create, run, test, export and deploy all work from the command line, and the bundled skill tells agents to check console and server output and take a screenshot of each page."}
+  default_look: {score: 3, confidence: medium, reason: "The images show tidy white cards, clear spacing and large value boxes, but the look is generic and the charts keep their own fonts, colors and raw column-name labels."}
+  design_control: {score: 5, confidence: high, reason: "Layouts, Sass variables, brand.yml and custom CSS, HTML and JavaScript cover the whole page, and chart detail is set in the chosen chart library, though separately from the page theme."}
+  recognition: {score: 3, confidence: low, reason: "The name is shared with an older R version and ZipRecruiter has a results page for it, which suggests it is known, but its share of data engineer postings was not measured."}
+fact_problems:
+  - "company_case.permissions.roles_or_groups is 1, but the cited roles are Admin, Publisher and Viewer and the file says visitors have no groups, so it is not shown that roles decide which viewer sees which dashboard as the rubric requires."
+  - "agent_support.llm_docs is true based only on a site build setting; the file says the live llms.txt was not opened."

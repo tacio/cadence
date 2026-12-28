@@ -1,0 +1,14 @@
+tool: Evidence
+scores:
+  interactivity: {score: 5, confidence: high, reason: "Charts have tooltips, and dropdowns, date ranges, sliders and a filter bar can each drive several components, with click cross-filtering and live queries in the self-hosted edition."}
+  text_in_git: {score: 5, confidence: high, reason: "Markdown pages with SQL blocks and component tags, plus YAML for theme and connection, are the source of truth when self-hosted, so a diff shows what changed."}
+  dbt_integration: {score: 2, confidence: medium, reason: "No ref(), manifest import or exposure generation was found and reports only query warehouse tables by name, with a hand-written exposure on the dbt side as the only link to lineage."}
+  ci_checks: {score: 5, confidence: high, reason: "The documented evidence validate command exits 1 on errors and checks pages, tables, columns and SQL when a warehouse connection is present, though without one it silently passes on syntax-only checks apart from a mode field."}
+  agent_loop: {score: 4, confidence: high, reason: "One Linux binary covers init, query, validate with path, line and rule id, and dev without a login, but it has no screenshot command, so looking at the page needs a separate browser tool."}
+  default_look: {score: 4, confidence: medium, reason: "The images show consistent type, light gridlines, inline axis titles and well-set tables that work together, but the single-color charts and plain KPI tiles stay close to generic, and two images may predate the current fonts."}
+  design_control: {score: 4, confidence: high, reason: "The theme file, custom ECharts configs and sandboxed HTML, CSS and JavaScript blocks go well beyond chart options, but theme fonts are limited to three families and custom Svelte components are unsupported."}
+  recognition: {score: 2, confidence: low, reason: "It has been open source since 2021 and shows code-based BI work, but the job search found only the company's own openings and other vendors' roles, and no posting share was measured."}
+fact_problems:
+  - "public_link is yes_no_limits, but the note says hosts that scale to zero have a cold start after idle, which the rubric counts as a limit (the app sleeps); the value holds only on an always-on host, while usd_per_month of 0 leaves hosting cost out."
+  - "agent_skill is true, but the only skill found is migration text for legacy projects and not a skill for building reports, so counting it as an official agent skill is generous."
+  - "stacked_with_negative is marked built in from reading source code only; it was not rendered and no docs example shows it."

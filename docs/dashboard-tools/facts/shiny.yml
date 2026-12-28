@@ -1,0 +1,97 @@
+tool: Shiny
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Code library: Google's BigQuery Python client returns query results as a pandas DataFrame (to_dataframe), and Shiny's data guide says any data readable in Python can be used. Shiny has no BigQuery connector of its own. For a static export the query runs at build time."
+  source: https://raw.githubusercontent.com/googleapis/python-bigquery/main/docs/usage/pandas.rst
+what_it_is: "Shiny for Python is an open source framework from Posit for writing interactive web apps and dashboards in Python, with a reactive engine that reruns only the outputs that depend on a changed input. Shiny also exists as an older R package; this file judges the Python version."
+license: "MIT"
+first_public_release: "2022-07"
+latest_release: {version: "1.11.0", date: "2026-12-18", source: "https://github.com/posit-dev/py-shiny/blob/main/CHANGELOG.md"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "ui.value_box shows title, value and further lines of content. It has no delta argument: the change is computed in Python and passed as extra content. Plotly's Indicator has a delta mode with a reference value."}
+  multi_line: {built_in: true, note: "Shiny has no charts of its own; Plotly figures render through the shinywidgets package. px.line with color= draws several series."}
+  stacked_with_negative: {built_in: true, note: "Plotly barmode='relative' stacks bars with negative values below the axis."}
+  cohort_table_with_values: {built_in: true, note: "Plotly px.imshow(text_auto=True) prints values in colored cells. Alternatives documented for Shiny: Great Tables data_color(), or per-cell styles on render.DataGrid."}
+  ordered_histogram_28: {built_in: true, note: "Plotly bar chart with categoryorder 'array' or pre-sorted data."}
+portfolio_case:
+  edition: "Open source Shiny exported with Shinylive (Python runs in the visitor's browser through WebAssembly), on a static host such as GitHub Pages"
+  usd_per_month: 0
+  price_note: "The project README lists Shinylive, Connect Cloud, shinyapps.io and Hugging Face as free hosting options. Connect Cloud also has a Free plan (public GitHub repos, 'Powered by Connect Cloud' badge) and Basic at $19 a month."
+  services_to_run: 0
+  services_note: "Static files only, no Python server. Fresh data needs a scheduled CI job that queries BigQuery, bundles the result and exports again. A server-run app would instead be hosted by Connect Cloud, or need one self-run server with WebSockets and sticky sessions."
+  public_link: yes_no_limits
+  public_link_note: "No login and no server to sleep; inputs and filters run in the browser. The first visit downloads about 13 MB for Pyodide and Shiny, plus packages (docs: numpy 7.5 MB, pandas 13 MB), then the browser caches it. Data is a snapshot from the last build, which CI can automate. All code and bundled data are visible to visitors."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 0
+    row_level: 0
+    per_user_filters: 0
+    note: "A public static export has no sign-in, and the docs say its code and data cannot be kept secret from the user."
+company_case:
+  edition: "Posit Connect Cloud, Advanced plan (hosted by Posit)"
+  usd_per_month: null
+  price_note: "Exact price for this case not found; it is not quote only. Published: from $249 a month with 5 seats, scalable to 500 seats, with tiered per-seat pricing above 5; annual billing costs 10 months. Everyone who signs in needs a seat, so 5 authors + 50 viewers = 55 seats = $249 + 50 extra seats at an unconfirmed rate. $249 is therefore a floor, not the price. For reference, self-hosted Posit Connect Basic covers up to 10 developers and 50 viewers but has no published price ('Talk to sales'); the Posit Team bundle on AWS Marketplace that covers 50 viewers is Enhanced at $60,030 / 12 = $5,002.50 a month."
+  permissions:
+    public_and_private: 1
+    roles_or_groups: 1
+    row_level: 0.5
+    per_user_filters: 0.5
+    note: "Advanced: public sharing next to private sharing by email sign-in, and role-based access control at account and content level (Admin, Publisher, Viewer). Row-level data and per-user components: Connect Cloud passes the signed-in email to the app in a header, and the owner writes the check in Python, so half each. Connect Cloud has no groups for visitors; the groups field is always empty. Shiny also exposes session.user and session.groups when the host sends them, as Posit Connect does."
+agent_support:
+  mcp_server: false
+  agent_skill: true
+  llm_docs: true
+  note: "Skill: the shiny package ships a 'shiny-for-python' Agent Skill (references on dashboards, charts, theming, testing), and posit-dev/skills has more, including deploy-to-connect. LLM docs: the docs site build has 'llms-txt: true' in its Quarto config. MCP: none found for Shiny itself; rsconnect-python added an experimental MCP command in 1.28.0 and later removed it. Posit's docs list a 'Posit Connect MCP' for the self-hosted Connect product, which neither edition here uses (page not read)."
+facts_for_judged_criteria:
+  interactivity: "Inputs (sliders, selects, checkboxes, dates) in a sidebar or card header can drive any number of outputs through shared reactive calculations. Plotly charts have hover tooltips. Data grids can sort and filter; cards can open full screen. Each filter is connected to the data in Python code. The same app code runs in a Shinylive export, in the visitor's browser."
+  text_in_git: "The app is ordinary Python files plus optional CSS and requirements.txt; there is no UI-saved state. The official dashboard template is one app file of about 90 lines, a shared.py and a small styles.css. Git-backed deployment is documented for Posit Connect, and push-to-publish from GitHub for Connect Cloud."
+  dbt_integration: "No mention of dbt found in the py-shiny, docs site or templates repositories. An app reads the warehouse tables that dbt builds, by table name in Python or SQL. Appearing in dbt lineage would need a hand-written dbt exposure."
+  ci_checks: "Documented pytest tools ship with Shiny: test_server() / local_server run the server function in memory and check output values and errors without a browser, and Playwright controllers test the running app end to end. The owner writes the tests; no single command validates every chart or query."
+  agent_loop: "Files are plain Python; 'shiny create', 'shiny run', pytest and 'shinylive export' run from the command line. The bundled skill tells agents to run the app in a real browser, check the console and server output, and take a screenshot of each page. Playwright provides the browser. Deployment has a command line tool (rsconnect-python)."
+  default_look: "Seen in three official images (Penguins dashboard, Restaurant tipping, Model monitoring dashboard): white cards with thin shadows on a light gray page, a white left sidebar with blue sliders and checkboxes, a plain title bar, a row of value boxes with large numbers and blue gradient or status icons, and one sans-serif font. Charts keep their library's own look: a boxed matplotlib scatter with raw column names as axis labels, and Plotly charts with a pale blue plot background, so chart fonts and colors differ from the page. The templates include a small CSS file or icons, so they are not wholly unstyled."
+  design_control: "Page, sidebar, column, card and navbar layouts; ui.Theme with Bootswatch presets, Sass variables and brand.yml; custom CSS, HTML and JavaScript components. Chart detail is set through the chosen chart library, separately from the page theme."
+  recognition: "Python version public since July 2022; the R version is older and shares the name. ZipRecruiter has a results page for 'Shiny for Python' jobs. No share of data engineer postings was measured."
+images_seen:
+  - dashboard-template.png
+  - dashboard-tips.png
+  - model-monitoring-dashboard.jpg
+limits_and_drawbacks:
+  - "Shinylive: large first download, not all Python packages work, no secrets, and restricted network access, so a live BigQuery query with private credentials is not suitable (https://github.com/posit-dev/py-shiny-site/blob/main/get-started/shinylive.qmd)"
+  - "Server hosting needs WebSockets and sticky sessions because session state is in memory; the docs rule out Gunicorn with more than one worker (https://github.com/posit-dev/py-shiny-site/blob/main/get-started/deploy-on-prem.qmd)"
+  - "shinyapps.io is being retired in favor of Connect Cloud, with automatic migrations from January to June 2027 (https://docs.posit.co/shinyapps.io/guide/migration/)"
+  - "Connect Cloud has no groups for content visitors, and every person who signs in uses a billable seat (https://docs.posit.co/connect-cloud/user/manage/visitor_information.html, https://docs.posit.co/shinyapps.io/guide/migration/)"
+  - "Frequent releases include breaking changes: 1.9.0, 1.10.0 and 1.11.0, from October to December 2026, each list some (https://github.com/posit-dev/py-shiny/blob/main/CHANGELOG.md)"
+  - "No charts of its own; charts and their styling come from separate libraries (https://github.com/posit-dev/py-shiny-site/tree/main/components/outputs)"
+unverified:
+  - "Connect Cloud Advanced price per seat above 5, so the company total for 55 seats is unknown. The plans page returned no prices to the reader."
+  - "GitHub stars: the repository page and API could not be read. Needed for the adoption part of maturity."
+  - "Commits in the last 90 days: 106 on main since 2026-09-28, counted from a date-limited git clone, not from GitHub's own count."
+  - "Self-hosted Posit Connect prices; the vendor page says to talk to sales."
+  - "Idle or sleep behavior and app limits of the Connect Cloud Free plan."
+  - "What the Posit Connect MCP does; seen only as a documentation title in search results."
+  - "The live llms.txt file was not opened; only the site setting that generates it was read."
+  - "Great Tables running inside Shinylive. Plotly, shinywidgets and faicons are in the Shinylive lock file; Great Tables is not."
+  - "Share of data engineer job postings that name Shiny."
+  - "GitHub Pages' own terms and limits were not read."
+  - "The AWS Marketplace price is from a stored copy dated 2026-12-08."
+sources:
+  - https://github.com/posit-dev/py-shiny (README, CHANGELOG, source and bundled skill, from a clone)
+  - https://github.com/posit-dev/py-shiny-site (deployment, Shinylive, data, testing and component docs, _quarto.yml, from a clone)
+  - https://github.com/posit-dev/py-shiny-templates (dashboard and dashboard-tips, from a clone)
+  - https://github.com/posit-dev/shinylive (shinylive_lock.json, shinylive_requirements.json, from a clone)
+  - https://github.com/posit-dev/skills (from a clone)
+  - https://github.com/posit-dev/rsconnect-python (docs/CHANGELOG.md, from a clone)
+  - https://pypi.org/pypi/shiny/json
+  - https://raw.githubusercontent.com/googleapis/python-bigquery/main/docs/usage/pandas.rst
+  - https://raw.githubusercontent.com/posit-dev/great-tables/main/README.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/bar-charts.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/heatmaps.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/line-charts.md
+  - https://raw.githubusercontent.com/plotly/plotly.py/main/doc/python/indicator.md
+  - https://docs.posit.co/connect-cloud/user/account/plans.html
+  - https://docs.posit.co/connect-cloud/user/manage/visitor_information.html
+  - https://docs.posit.co/shinyapps.io/guide/migration/
+  - https://posit.co/blog/introducing-posit-connect-cloud-advanced-plan
+  - https://posit.co/pricing
+  - https://aws.amazon.com/marketplace/pp/prodview-xmm6qreyjiafq

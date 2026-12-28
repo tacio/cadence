@@ -1,0 +1,90 @@
+tool: Looker
+researched_on: 2026-12-27
+bigquery: {pass: true, how: "Documented Looker connection for BigQuery Standard SQL, by service account, OAuth or application default credentials", source: "https://docs.cloud.google.com/looker/docs/db-config-google-bigquery?hl=en"}
+what_it_is: "Google Cloud's hosted BI platform. Metrics and joins are defined in LookML, a modeling language kept in git, and dashboards query the database through that model. It is a separate product from Data Studio."
+license: "proprietary"
+first_public_release: "2012"
+latest_release: {version: "26.24", date: "2026-11-08", source: "https://docs.cloud.google.com/looker/docs/release-notes/"}
+visuals:
+  kpi_with_delta: {built_in: true, note: "Single value / KPI chart with a show_comparison option. Seen in the healthcare_demo LookML and its screenshots (change arrow, percent of prior year)."}
+  multi_line: {built_in: true, note: "looker_line, multi-series by pivot or several measures. Seen in a screenshot."}
+  stacked_with_negative: {built_in: true, note: "looker_column with stacking normal is a documented option. No source read shows a stacked column with a negative series; see unverified."}
+  cohort_table_with_values: {built_in: true, note: "Table chart with pivots and conditional formatting 'along a scale', values shown in cells. Not available together with Cell Visualization or Subtotals."}
+  ordered_histogram_28: {built_in: true, note: "Column chart over a sorted dimension from a pre-binned table. A histogram chart type is also listed."}
+portfolio_case:
+  edition: "Looker (Google Cloud core) Standard, hosted by Google. It cannot publish a dashboard to the public; it is the cheapest edition one author can use."
+  usd_per_month: null
+  price_note: "Google's pricing page says 'Call sales' for every edition, with an annual commitment (one, two or three years). Holistics, a competitor, reports 5,000 USD a month for the Standard platform from the Google Cloud SKU catalog (checked 2026-11-17) and a 60,000 USD 12-month AWS Marketplace listing. 10 standard and 2 developer users are included. No free edition or trial was found on the pricing page. BigQuery cost is separate."
+  services_to_run: 0
+  services_note: "Google hosts the instance. A git repository for LookML is needed but is not a running service. Signed embedding would add a web application the owner runs."
+  public_link: "no"
+  public_link_note: "Public URLs exist for Looks (single saved charts or tables), not for dashboards. A public Look can be put in an iframe, so an owner could assemble a separate web page of single charts; those URLs ignore filter parameters and show at most 500 rows under the row-limit setting. Private embedding needs a login. Signed embedding shows dashboards without a Looker login, but needs the Embed edition and an owner-run application that signs URLs; the docs describe it for users that application has authenticated and point to public Looks for unauthenticated viewers."
+  permissions:
+    public_and_private: 0
+    roles_or_groups: 1
+    row_level: 1
+    per_user_filters: 1
+    note: "Folder access, roles, access_filter and access grants are core features and the edition comparison does not list them as restricted. public_and_private is 0 because only single Looks, not dashboards, can be public."
+company_case:
+  edition: "Looker (Google Cloud core) Enterprise, hosted by Google"
+  usd_per_month: null
+  price_note: "Quote only ('Call sales'). 5 authors + 50 viewers = 55 users; Standard allows at most 50 users in total, so Enterprise is the cheapest edition that fits. Included: 10 standard and 2 developer users. If all 5 authors are developers, 3 more developer licenses and 40 to 50 viewer licenses are needed, depending on whether viewers use the 10 included standard seats. Holistics reports 30 USD per viewer and 125 USD per developer from the SKU catalog, but notes the catalog states no billing period; it gives no Enterprise platform price. For scale only, it reports the smaller Standard platform at 5,000 USD a month before extra users."
+  permissions: {public_and_private: 0, roles_or_groups: 1, row_level: 1, per_user_filters: 1, note: "(1) Private folders and public Looks can coexist, but a dashboard cannot be public in any edition; signed embedding (Embed edition) needs an owner-built application. (2) Folder View access plus roles, assignable by group. (3) access_filter in LookML tied to user attributes. (4) access_grant and required_access_grants hide explores, joins, views or fields by user attribute. No edition restriction for 2 to 4 is listed in the edition comparison."}
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: true
+  note: "MCP: a Looker-managed server for Looker-hosted instances (release notes: GA on 2026-10-26; its docs page still mentions preview limits), plus the open source MCP Toolbox from Google. Skills: looker-open-source/looker-skills, metadata 'publisher: google', about 29 skills covering LookML, dashboards, tests and the CLI, installable in Claude Code. LLM docs: documentation pages are also served as Markdown at .md URLs (one was read); no llms.txt at cloud.google.com/llms.txt (404)."
+facts_for_judged_criteria:
+  interactivity: "For signed-in users: dashboard filters linked to many tiles, cross-filtering, tooltips, drill to rows and Explore. In the portfolio case an anonymous visitor cannot open a dashboard. A public Look iframe is one visualization, and its URL ignores filter parameters."
+  text_in_git: "LookML models and LookML dashboards are version-controlled text files in a git repository; dashboard files use a YAML-based syntax. User-defined dashboards, built in the UI, live in folders in the instance, not git. They can be created or synced from a LookML dashboard. Example files in Google's demo repository list many visualization options per tile, dozens of lines each. Data Apps (preview) do not support LookML export or import."
+  dbt_integration: "No native reading of dbt models was found; Looker connects to warehouse tables and LookML views point to them. Third-party packages (dbt2looker, dbt2looker-bigquery) generate LookML views from dbt models. Looker CI can be triggered by a dbt Cloud CI job. Appearing in dbt lineage would take a hand-written exposure."
+  ci_checks: "Looker Continuous Integration is a documented feature that runs on pull requests through a GitHub app: LookML Validator, SQL Validator (runs explore dimensions against the database), Content Validator (Looks and dashboards), Assert Validator (data tests) and Style Validator. It needs a Looker-hosted instance enabled for CI. The docs page does not say which editions include it."
+  agent_loop: "Agents can write LookML, validate the project (errors with file and line), create or import dashboards, and run every tile's query as JSON through MCP tools or looker-cli, which has Linux binaries. All of it needs a live instance and API credentials. Standard edition includes 1,000 query API calls and 1,000 admin API calls a month. No image-rendering tool was seen in the MCP tool list. Data Apps (preview) let a local coding agent build a dashboard and preview it on localhost before publishing; they need Looker 26.18+ on a hosted instance."
+  default_look: "Three images from Google-run example repositories. ops_1.png and cond_1.png (healthcare demo, repository last changed 2022, older interface): white tiles on a light grey page, large thin grey KPI numbers centered with small captions and comparison bars, centered grey tile titles, no or few gridlines, blue, purple and black series, legend below charts, a dark navigation bar on top. summary-frame.png (dashboard-summarization, newer interface): custom brown and beige theme, white rounded cards with soft shadows, centered dark titles, filled KPI tiles, labeled donut, stacked bars with totals. The third image is themed, not default."
+  design_control: "Themes set font family, custom font files, key, text, background and tile colors, title size and alignment, margins, gaps, corner radius and shadow; no general CSS. Custom themes are not in the Standard edition. Tiles sit on a grid (24 columns in the newspaper layout). Charts have many options, and the Chart Config Editor accepts Highcharts JSON overrides. Custom visualizations can be written in JavaScript. Data Apps (preview) allow a freeform canvas, but not internal themes."
+  recognition: "Named in 9% of 6,877 active data engineer postings on the InterviewStack.io job board (as of May 2026); the same analysis gives Power BI 14% and Tableau 11%."
+images_seen:
+  - ops_1.png
+  - cond_1.png
+  - summary-frame.png
+limits_and_drawbacks:
+  - "Dashboards have no public URL; only single Looks do. https://docs.cloud.google.com/looker/docs/publishing-looks-with-public-urls"
+  - "Every edition is sold by quote with an annual commitment. https://cloud.google.com/looker/pricing"
+  - "Standard edition allows at most 50 users, has 1,000 query API calls a month and no custom themes. https://docs.cloud.google.com/looker/docs/looker-core-edition-types"
+  - "Signed embedding needs the Embed edition and an owner-run application. https://docs.cloud.google.com/looker/docs/signed-embedding"
+  - "A LookML model has to be written before any dashboard tile can query a table. https://github.com/looker-open-source/looker-skills"
+  - "Data Apps are in preview, with no PDF export, internal themes, or LookML export or import. https://docs.cloud.google.com/looker/docs/data-apps"
+  - "looker-cli states it is not an officially supported Google product. https://github.com/looker-open-source/gzr"
+unverified:
+  - "Official public list price: the 5,000 USD Standard price and the per-user prices come from one third-party page by a competitor; the SKU catalog itself was not read."
+  - "Stacked columns with a series below zero: stacking is documented, but no page or image read shows a negative series in a stack."
+  - "Whether anonymous public visitors may be served through signed embedding under Google's terms."
+  - "Exact month of the first public release; only the company's founding in January 2012 was confirmed, so first_public_release is an approximation."
+  - "Which editions include Looker Continuous Integration."
+  - "Whether a dashboard filter's default can be set per user from a user attribute; the page read does not cover it. The per_user_filters point rests on field and explore access grants."
+  - "Whether Google advertises the .md documentation pages as meant for LLMs."
+  - "The look of an unthemed dashboard in the current interface; the unthemed screenshots show an older one."
+sources:
+  - https://cloud.google.com/looker/pricing
+  - https://docs.cloud.google.com/looker/docs/release-notes/
+  - https://docs.cloud.google.com/looker/docs/looker-core-edition-types
+  - https://docs.cloud.google.com/looker/docs/publishing-looks-with-public-urls
+  - https://docs.cloud.google.com/looker/docs/private-embedding.md
+  - https://docs.cloud.google.com/looker/docs/signed-embedding
+  - https://docs.cloud.google.com/looker/docs/access-control-and-permission-management
+  - https://docs.cloud.google.com/looker/docs/mcp
+  - https://docs.cloud.google.com/looker/docs/continuous-integration
+  - https://docs.cloud.google.com/looker/docs/data-apps
+  - https://docs.cloud.google.com/looker/docs/types-of-dashboards
+  - https://docs.cloud.google.com/looker/docs/themes-for-internal-dashboards
+  - https://docs.cloud.google.com/looker/docs/visualization-formatting-guide
+  - https://docs.cloud.google.com/looker/docs/db-config-google-bigquery?hl=en
+  - https://holistics.io/blog/looker-pricing
+  - https://dev.to/gnana_6392e836fd500a957dc/data-engineer-skills-companies-want-in-2026-6877-posting-analysis-44p9
+  - https://en.wikipedia.org/wiki/Looker_(company)
+  - https://github.com/looker-open-source/looker-skills
+  - https://github.com/looker-open-source/gzr
+  - https://github.com/googleapis/genai-toolbox
+  - https://github.com/looker-open-source/healthcare_demo
+  - https://github.com/looker-open-source/dashboard-summarization

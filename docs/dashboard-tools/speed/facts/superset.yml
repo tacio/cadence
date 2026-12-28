@@ -1,0 +1,61 @@
+tool: "Apache Superset"
+portfolio_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Superset 6.1.0, measured in the PyPI wheel: the 20 files every page loads are 6.5 MB, 1.9 MB with gzip; the dashboard code adds 0.26 MB and a chunk with the ECharts code about 0.28 MB, so roughly 2.4 MB compressed before other lazy files. The chart data cache is off by default (DATA_CACHE_CONFIG is NullCache in config.py), so opening a dashboard queries BigQuery. The owner's server stays running; no sleep is built in."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "Charts in the filter's scope each send a new query to BigQuery; other charts stay as they are. No result cache in the default configuration, hence class 2. Setting DATA_CACHE_CONFIG (Redis, or the metadata database, which needs no extra service) would give class 3. Each updating chart shows a spinner with 'Waiting on <database>'."
+  services: 2
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    note: "BigQuery is a documented engine; its Python driver must be added to the default (lean) image. Charts, filter bar and grid layout are built in. Refresh is by live query. The owner supplies the server or container host. The 2 services are the app and a metadata database; Redis and Celery are optional and not counted."
+company_case:
+  first_load:
+    heavy_page: true
+    queries_warehouse: true
+    cold_start: false
+    browser_runtime: false
+    note: "Same edition and same files as the portfolio case: roughly 2.4 MB compressed, chart data cache off by default."
+  filter_response:
+    class: 2
+    shows_progress: true
+    note: "Same as the portfolio case. A company would probably turn on the cache (class 3), but the default is off."
+  services: 2
+  parts:
+    bigquery_connection: 1
+    charts: 1
+    filters_and_layout: 1
+    scheduled_refresh: 1
+    hosting: 0.5
+    sign_in: 1
+    permissions: 1
+    note: "Sign-in is built in (user accounts in the metadata database; OAuth, LDAP and others by configuration). Roles, row-level security and per-dashboard roles (DASHBOARD_RBAC flag) are built in and configured. The company supplies the server."
+drawbacks:
+  - "The docs say cross-filter and time-range updates can feel slow on large dashboards, that more than about 50 charts should be split or put in tabs, and that a browser sends about 6 requests at a time over HTTP/1.1. This project's pages are far smaller. https://superset.apache.org/admin-docs/configuration/dashboard-performance"
+  - "User report on 3.0: a published dashboard with about 70 charts took about one minute to open, against about 5 seconds for an unpublished copy. No cause was given in the copy read. https://github.com/apache/superset/discussions/33785"
+  - "User report on a development image: a dashboard with about 21 charts on Postgres sometimes froze for 30 to 40 seconds before any chart appeared. Charts waited for filter values ('Select first filter value by default' was on); a maintainer suspected too few server workers. Closed as stale without a confirmed fix. https://github.com/apache/superset/issues/29636"
+unverified:
+  - "Page weight is computed from the published files, not from a real page load. The chunks a dashboard page requests were inferred from the build's file names and contents. Fonts, images and chart data are not included."
+  - "cold_start is false because the owner keeps the server running; a container host that scales to zero would add a cold start."
+  - "The project's non-development Docker Compose setup turns on a Redis cache for chart data (300 seconds). The scored setup is the 2-service one without Redis, so the less favorable class 2 is used."
+  - "bigquery_connection is 1 although the driver is a separate package to install; no code is needed."
+sources:
+  - https://pypi.org/pypi/apache-superset/6.1.0/json
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/superset/config.py
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/superset-frontend/src/components/Chart/Chart.tsx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/docs/admin_docs/configuration/cache.mdx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/docs/admin_docs/installation/architecture.mdx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/docs/admin_docs/installation/docker-builds.mdx
+  - https://raw.githubusercontent.com/apache/superset/6.1.0/docker/pythonpath_dev/superset_config.py
+  - https://superset.apache.org/admin-docs/configuration/dashboard-performance
+  - https://github.com/apache/superset/discussions/33785
+  - https://github.com/apache/superset/issues/29636

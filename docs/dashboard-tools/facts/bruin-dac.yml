@@ -1,0 +1,90 @@
+tool: Bruin DAC
+researched_on: 2026-12-27
+bigquery:
+  pass: true
+  how: "Native `bigquery` connection in .bruin.yml; DAC runs queries through the Bruin CLI (`bruin query`)."
+  source: https://github.com/bruin-data/dac/blob/main/docs/configuration/connections.md
+what_it_is: "An open source command line tool that defines dashboards in YAML or TSX, validates them, and serves them live or builds them as static HTML. Bruin Cloud is the vendor's hosted data platform, which has its own dashboards using the same widget format."
+license: "AGPL-3.0-only (DAC); Bruin Cloud is a proprietary hosted service"
+first_public_release: "2026-04"
+latest_release: {version: "v0.35.3", date: "2026-12-17", source: "https://github.com/bruin-data/dac/releases (tag and date read from the git clone)"}
+visuals:
+  kpi_with_delta: {built_in: false, note: "The metric widget shows a single value; the docs and schema have no comparison or delta field. The change can be shown as a second metric tile (the official Chargebee template does this)."}
+  multi_line: {built_in: true, note: "chart: line with several y fields or a color column."}
+  stacked_with_negative: {built_in: true, note: "Through the documented `chart: vega-lite` widget with a bar-mark spec. The native `chart: bar, stacked: true` sets no sign-based stack offset in the source (Recharts), and the docs do not describe negative stacked values, so a negative series there is not confirmed to sit below zero."}
+  cohort_table_with_values: {built_in: true, note: "chart: heatmap with showValues: true, or pivot_table with color gradients (docs name cohort tables as a use). Heatmap omits a number that is too wide for its cell."}
+  ordered_histogram_28: {built_in: true, note: "chart: bar on pre-counted rows in query order; chart: histogram bins raw values in the browser (bins setting, default 10). Named x labels are thinned if they overlap."}
+portfolio_case:
+  edition: "DAC open source, `dac build` static output on a static host such as GitHub Pages"
+  usd_per_month: 0
+  price_note: "No license fee. BigQuery query costs and any CI minutes for rebuilds are separate."
+  services_to_run: 0
+  services_note: "No server for the static build. Fresh data needs a rebuild and redeploy, for example a scheduled CI job. The alternative, `dac serve`, is 1 service on the owner's own hosting."
+  public_link: yes_with_limits
+  public_link_note: "The HTML opens without a login. Query results are baked in at build time: the filter bar does not re-query, cross-filtering is off, and data changes only on rebuild (which can be scheduled). `dac build` takes one dashboard per run; several pages can be tabs in one dashboard. `dac serve` on a public host keeps filters working, but has no viewer login and exposes an endpoint that runs arbitrary SQL."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 0.5
+    row_level: 0
+    per_user_filters: 0
+    note: "DAC itself has no viewer sign-in, roles or row-level security (`--password` protects only the connection admin API). The two half points come only from a generic host or proxy, with a separate static build per dashboard."
+company_case:
+  edition: "Bruin Cloud Team (pay as you go), vendor-hosted"
+  usd_per_month: 0
+  price_note: "No platform fee and no seat fee: 5 authors x $0 + 50 viewers x $0 = $0 fixed. Usage is $0.01 a credit: AI tasks 100 to 300 credits ($1 to $3) each, SQL assets 250 credits ($2.50) an hour; $100 of starting credits, no hard cap after that. Example: 100 AI tasks a month = $100 to $300. The pricing page read does not list a charge for viewing dashboards. SSO/SAML, audit logs and an SLA need Scale (custom quote)."
+  permissions:
+    public_and_private: 0.5
+    roles_or_groups: 1
+    row_level: 0.5
+    per_user_filters: 0
+    note: "Cloud visibility is Private or Team, with no public option documented; the half point is a separate public `dac build` on a generic host. Viewer/Editor per dashboard, and sharing with groups (added 2026-12-01). Row-level: the author writes `bruin.user_email` into each query, no central policy documented; per-user OAuth, where the warehouse applies its own grants, is documented for Snowflake and Databricks, not BigQuery. No documented way to show different filters or widgets by user. The pricing page lists role-based team management on Team and role-based access control on Scale; the dashboard sharing docs name no tier."
+agent_support:
+  mcp_server: true
+  agent_skill: true
+  llm_docs: false
+  note: "`dac init` installs a create-dashboard skill for Claude and Codex. Bruin CLI has a local MCP server (query, docs, pipelines) and Bruin Cloud a remote one; their setup docs are about data and pipelines, not DAC dashboard authoring. No llms.txt found in the docs source."
+facts_for_judged_criteria:
+  interactivity: "Portfolio case (static build): chart tooltips, tabs, and CSV/PNG/PDF export work; filters do not change the data and cross-filtering is off. With `dac serve` or Bruin Cloud: select, date-range, date, number and text filters re-run all queries that use them, state is kept in the URL, and clicks cross-filter other widgets."
+  text_in_git: "YAML or TSX files in the repository are the source of truth, with inline SQL or .sql files and optional semantic model YAML. JSON schemas are published. In Bruin Cloud, dashboards are built by chat or CLI and can be exported and updated as definition files; the CLI docs also mention repo (DAC) dashboards that are published from the repo."
+  dbt_integration: "Queries the warehouse tables dbt builds. The vendor's dbt page shows SQL on a dbt model's table by name and mentions no ref(), manifest or dbt metadata. No dbt exposure generation found in the DAC docs. Bruin Cloud added dashboards to its own asset lineage on 2026-12-16; whether this covers dbt models is not stated."
+  ci_checks: "`dac validate` checks structure and references and exits 1 on errors; `--with-database` dry-runs widget SQL; `dac check` executes every widget query and reports errors per widget. The docs name CI as a use."
+  agent_loop: "init, validate, check, query, serve and build are CLI commands with Linux binaries (x86_64, arm64) and per-widget error messages; serve live-reloads. No screenshot command is documented: seeing the result needs a browser (a headless one can open the served or built page), and PNG/PDF export is a button in the viewer."
+  default_look: "Seen in the two Chargebee template screenshots (default light look): white background, thin gray card borders, small uppercase gray titles, large black KPI numbers divided by thin rules, dashed gridlines, indigo and teal series. Raw column names (mrr_added, logo_growth_pct) appear in legends; line charts are smoothed; the cohort heatmap shows blue buckets with a Low to Very High legend, no printed values, and full-date row labels. The README GIF frame shows a coral and dark green theme that is not in the current built-in list, with a chat panel and a YAML pane."
+  design_control: "12-column grid with row heights and tabs; light and dark built-in themes; custom themes set color tokens in YAML; per-series color, curve and dash; axis formats, reference lines and bands. Vega-Lite specs allow custom charts. No custom CSS or HTML widget is documented for DAC; a React package (dac-ui) lets a developer embed widgets in their own app."
+  recognition: "Public since April 2026, version 0.x. No measurement of its share in data engineer job postings was found."
+images_seen:
+  - chargebee-dashboard-overview.png
+  - chargebee-dashboard-retention.png
+  - dac_gif_7.png
+limits_and_drawbacks:
+  - "Static builds are snapshots; filters and cross-filtering do not work on them (docs/commands/build.md, docs/dashboards/filters.md, frontend/src/api/client.ts)."
+  - "`dac serve` has no viewer authentication, and its API includes POST /api/v1/query, which executes arbitrary SQL (docs/commands/serve.md, pkg/server/server.go)."
+  - "The metric widget has no built-in comparison with a previous period (docs/dashboards/widgets.md)."
+  - "Native stacked bars need long-format data with a color column, and no handling of negative values is documented (docs/dashboards/widgets.md)."
+  - "The first tag is from 2026-04-29 and the version is still 0.x (git tags)."
+  - "SSO/SAML and audit logs need the quote-only Scale plan (https://getbruin.com/pricing/)."
+  - "DAC sends anonymous usage telemetry by default; an environment variable turns it off (README.md)."
+unverified:
+  - "Whether Bruin Cloud can publish a dashboard to a public link; the docs read describe only Private and Team."
+  - "How repo (DAC) dashboards are deployed to Bruin Cloud, and whether that needs a paid plan; only mentioned in passing in the CLI docs."
+  - "Which plan custom roles and groups need."
+  - "Whether viewing or refreshing Cloud dashboards uses credits. The Cloud docs also state usage as $10 per GB-hour, while the pricing page uses credits."
+  - "How native stacked bars draw a negative series; read from source, not run."
+  - "The product page https://getbruin.com/dashboards-as-code/ could not be read (fetch budget)."
+sources:
+  - https://github.com/bruin-data/dac
+  - https://github.com/bruin-data/dac/tree/main/docs
+  - https://github.com/bruin-data/dac/blob/main/frontend/src/components/widgets/ChartWidget.tsx
+  - https://github.com/bruin-data/dac/blob/main/frontend/src/api/client.ts
+  - https://github.com/bruin-data/dac/blob/main/pkg/server/server.go
+  - https://github.com/bruin-data/bruin/blob/main/docs/cloud/dashboards.md
+  - https://github.com/bruin-data/bruin/blob/main/docs/cloud/team-settings.md
+  - https://github.com/bruin-data/bruin/blob/main/docs/cloud/insights.md
+  - https://github.com/bruin-data/bruin/blob/main/docs/cloud/mcp-setup.md
+  - https://github.com/bruin-data/bruin/blob/main/docs/cloud/ai-agents/snowflake-oauth.md
+  - https://github.com/bruin-data/bruin/blob/main/docs/commands/cloud.md
+  - https://github.com/bruin-data/bruin/blob/main/docs/getting-started/bruin-mcp.md
+  - https://getbruin.com/pricing/
+  - https://getbruin.com/changelog/
+  - https://getbruin.com/learn/metabase-to-bruin-dac/publish-and-cutover/
+  - https://getbruin.com/use-cases/dashboards-as-code/build-dashboards-directly-from-dbt-models/

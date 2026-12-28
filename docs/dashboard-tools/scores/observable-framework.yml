@@ -1,0 +1,11 @@
+tool: Observable Framework
+scores:
+  interactivity: {score: 4, confidence: high, reason: "Built-in inputs can update several charts on a page and Plot marks have a tooltip option, but the author writes the filter logic in JavaScript and filters only reach data already shipped to the browser."}
+  text_in_git: {score: 5, confidence: high, reason: "Markdown pages, JavaScript modules, loader scripts and one config file are the source of truth, and build output and cache are kept separate."}
+  dbt_integration: {score: 2, confidence: medium, reason: "Loaders only run SQL against warehouse tables with no ref() or dbt metadata, and the only route into lineage is a generic hand-written exposure that the tool does not document."}
+  ci_checks: {score: 4, confidence: high, reason: "The documented build command runs in GitHub Actions and fails when a referenced loader fails, but page syntax errors, broken links, empty loader output and browser runtime errors do not fail it."}
+  agent_loop: {score: 4, confidence: high, reason: "Create, preview and build all run from the command line with loader errors in the logs and no desktop app or account, but seeing the page or finding browser errors needs a separate headless browser."}
+  default_look: {score: 4, confidence: medium, reason: "The images show consistent cards, clear type hierarchy, good spacing and restrained axes, but the two full dashboards have author-written layouts and the only template page seen is nearly empty."}
+  design_control: {score: 5, confidence: high, reason: "Pages accept any HTML, CSS and JavaScript, the default stylesheet can be replaced, and charts can use Plot, D3 or other libraries."}
+  recognition: {score: 3, confidence: low, reason: "It comes from the company behind Observable Plot and a project shows public JavaScript, SQL and CI/CD work, but no data engineer posting was found that visibly names it and the share was not measured."}
+fact_problems: []

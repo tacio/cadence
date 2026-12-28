@@ -1,0 +1,13 @@
+tool: Omni (Omni Analytics)
+scores:
+  interactivity: {score: 4, confidence: medium, reason: "Dashboards have configurable tooltips, filter tiles, cross-filtering and drill, but only signed-in or embed users get them, and no anonymous view was found."}
+  text_in_git: {score: 3, confidence: low, reason: "Model YAML syncs to git but is regenerated from Omni and is not the source of truth, while dashboard sync is a beta whose file format was not read."}
+  dbt_integration: {score: 4, confidence: medium, reason: "Omni reads the dbt manifest, descriptions, relationships and measures, but dbt exposures come from an API endpoint and are not shown to reach dbt lineage automatically."}
+  ci_checks: {score: 4, confidence: medium, reason: "A documented validate command, a content validator and a vendor GitHub Action can fail a pull request, but the action is a controlled alpha and its core validation runs no warehouse queries."}
+  agent_loop: {score: 4, confidence: medium, reason: "The Linux CLI covers editing, validating, querying, publishing and PNG download with an API key, but some bad chart settings raise no error until render and the failure message is vague."}
+  default_look: {score: 3, confidence: low, reason: "No dashboard image was available, so this is the brief's default score."}
+  design_control: {score: 4, confidence: medium, reason: "Raw Vega specs, HTML and CSS in Markdown tiles, layout trees and custom apps go beyond per-chart options, but custom themes are recorded only for embeds and nothing shows that the whole page can be changed."}
+  recognition: {score: 3, confidence: low, reason: "A $1.5B valuation suggests the tool is known in the field, but its share of data engineer postings was not measured."}
+fact_problems:
+  - "stacked_with_negative is marked built_in: true, but the file says no source read shows a series below zero, which is the part the rubric asks for."
+  - "public_link is recorded as a firm no, but the unverified list says the embed limitations, content sharing and organization settings pages that could change it were not read."
