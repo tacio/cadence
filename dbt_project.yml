@@ -14,7 +14,7 @@ clean-targets: [target, dbt_packages]
 
 vars:
   # The loaded window. The first month is a warm-up: lifecycle states need the previous month,
-  # so marts hide it. GH Archive loses events from June 2025 on, so newer data is not used
+  # so marts hide it. GH Archive has been losing events since 2025-05-24, so newer data is not used
   # (see docs/source-gap/README.md).
   window_start: "2024-09-01"
   window_end: "2025-04-30"

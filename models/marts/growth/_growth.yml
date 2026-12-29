@@ -112,7 +112,7 @@ models:
   - name: mart_l28_histogram
     description: >
       Users by number of active days in the 28 days ending each day (L28, 1 to 28). Human users only.
-      Summed over buckets it equals that day's MAU. Read by the Depth page.
+      Summed over buckets it equals that day's MAU. Read by the dashboard.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -142,7 +142,7 @@ models:
   - name: mart_bot_share_monthly
     description: >
       Accounts and events per month by account type: human, or the bot rule that flagged the account.
-      Shows how much of GH Archive activity the bot flag removes. Read by the Depth page.
+      Shows how much of GH Archive activity the bot flag removes. Read by the dashboard.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
