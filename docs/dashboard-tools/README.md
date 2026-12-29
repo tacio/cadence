@@ -12,8 +12,8 @@ probably too little evidence to judge how a tool looks and feels in use. They ga
 smaller than the one between the two finished pages. Different weights would not have fixed it: with visual appeal counting four times as much,
 dbt Charts and Dash still tied for first.
 
-Better scoring is out of scope for this project, so the scores below stay as they were. Use the ranking to narrow the list, then build a page in the
-finalists before choosing. The measured facts (prices, permissions, repository activity, speed test) don't depend on the scoring.
+Better scoring is out of scope for this project, so the scores below stay as they were. Don't rule a tool out because of
+its rank; build a page in the ones that interest you. The measured facts (prices, permissions, repository activity, speed test) don't depend on the scoring.
 
 ## Result
 
