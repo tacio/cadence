@@ -18,7 +18,7 @@ dbt Charts and Dash still tied for first.
 Better scoring is out of scope for this project, so the scores below stay as they were. Don't rule a tool out because of
 its rank; build a page in the ones that interest you. The measured facts (prices, permissions, repository activity, speed test) don't depend on the scoring.
 
-## Result
+## Result of the ranking, 2026-12-27
 
 - **Data Studio, used until 2026-12-28, ranks 31st of 34 for this project and 32nd for a company.** It is free and easy to
   share, but nothing about it lives in git, CI can't check it, and an agent can't build it.
@@ -87,7 +87,7 @@ One author, public link, cheapest edition that does the job. Scores run from 1 t
 | 28 | AnyChart | Build your own | **3.60** | 3.5 | 5.0 | 3.4 | 2.4 | 3.6 | 3.9 | 4.0 | 3.5 |
 | 29 | Redash | Self-service | **3.59** | 4.5 | 4.5 | 3.8 | 2.6 | 2.2 | 3.0 | 4.7 | 4.0 |
 | 30 | Hex | Data science | **3.47** | 3.5 | 3.1 | 5.0 | 2.5 | 4.4 | 3.0 | 3.7 | 1.5 |
-| 31 | Data Studio (today) | Self-service | **3.45** | 4.0 | 3.1 | 5.0 | 2.1 | 1.8 | 3.5 | 4.0 | 4.0 |
+| 31 | Data Studio | Self-service | **3.45** | 4.0 | 3.1 | 5.0 | 2.1 | 1.8 | 3.5 | 4.0 | 4.0 |
 | 32 | Bruin DAC | BI as code | **3.41** | 3.1 | 3.2 | 4.6 | 2.8 | 4.0 | 3.5 | 2.7 | 2.5 |
 | 33 | Voila | Data science | **3.41** | 4.1 | 3.4 | 4.3 | 2.1 | 2.8 | 3.5 | 3.7 | 3.5 |
 | 34 | D3 | Build your own | **3.40** | 1.9 | 5.0 | 4.0 | 2.4 | 2.8 | 3.4 | 4.0 | 4.0 |
@@ -131,7 +131,7 @@ Five authors and 50 signed-in viewers. Permissions and maturity weigh more; publ
 | 29 | Hex | Data science | **3.46** | 3.5 | 2.7 | 3.7 | 3.2 | 4.4 | 3.0 | 3.7 |
 | 30 | Bruin DAC | BI as code | **3.41** | 3.1 | 1.7 | 5.0 | 3.3 | 4.0 | 3.5 | 2.7 |
 | 31 | Observable Plot | Build your own | **3.41** | 3.5 | 3.7 | 3.5 | 3.2 | 2.8 | 4.0 | 3.7 |
-| 32 | Data Studio (today) | Self-service | **3.29** | 4.0 | 2.7 | 5.0 | 2.4 | 1.8 | 3.5 | 4.0 |
+| 32 | Data Studio | Self-service | **3.29** | 4.0 | 2.7 | 5.0 | 2.4 | 1.8 | 3.5 | 4.0 |
 | 33 | Voila | Data science | **3.27** | 4.1 | 2.6 | 3.9 | 2.8 | 2.8 | 3.5 | 3.7 |
 | 34 | D3 | Build your own | **3.13** | 1.9 | 3.7 | 3.3 | 3.0 | 2.8 | 3.5 | 4.0 |
 <!-- matrix_company:end -->
@@ -160,7 +160,7 @@ check yourself, or put a generic proxy in front. "Public" means a dashboard open
 | Looker | Looker (Google Cloud core) Enterprise, hosted by Google | quote / not published | no | yes | yes | yes |
 | Omni | Omni, vendor-hosted, quoted annual contract | quote / not published | no | yes | yes | yes |
 | Redash | Open source, self-hosted with Docker Compose (the only edition) | $0 | yes | yes | no | yes |
-| Data Studio (today) | Data Studio (free). Pro adds no permission point under the rubric in the pages read. | $0 | yes | yes | yes | no |
+| Data Studio | Data Studio (free). Pro adds no permission point under the rubric in the pages read. | $0 | yes | yes | yes | no |
 | Plotly Dash | Dash Enterprise 6, self-hosted on the company's Kubernetes cluster | $4,167 | yes | yes | own code | own code |
 | Streamlit | Streamlit in Snowflake on Snowflake Enterprise Edition, container runtime | $528 | own code | yes | yes | own code |
 | Quarto | Posit Connect (self-managed, commercial), Basic tier, with the dashboard as a Shiny-backed Quarto document where rows differ by user | quote / not published | yes | yes | own code | own code |
@@ -217,8 +217,9 @@ tools and timed in Chrome, with a stand-in warehouse that takes one second per q
 <!-- bench:end -->
 
 - **Where the filter runs decides the speed.** In the browser or from server memory it takes 0.3 seconds or less. If the warehouse is asked again, it takes 1.3 to 3 seconds.
-- **dbt Charts takes over a second even when it has the answer stored,** because its server redraws the page. Its hosted version may differ.
-  In a later [trial](../dashboard.md), most of the wait came from the default labels on the lines. With a legend, a change took 0.7 seconds.
+- **dbt Charts takes over a second even when it has the answer stored,** because its server redraws the page.
+  Most of that wait came from the default labels on the lines: with a legend, a change took 0.7 seconds. The hosted version, tested later, took
+  12 seconds for a month not seen before and 0.7 seconds after.
 - **The test corrected the rules.** Streamlit reruns its whole script on every change, and the first rules marked it down for that. It turned out to be
   faster than Dash, so that penalty was removed. Four tools were also marked as heavy but measured under 2 MB.
 
