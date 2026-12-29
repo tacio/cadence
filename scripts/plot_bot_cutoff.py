@@ -74,6 +74,7 @@ def main():
             print(f"  users above the line in the four bins from {t}: "
                   f"{1 - (near.expected * integers_in_bin(near.index)).sum() / near.units.sum():.0%}")
 
+        stable = high <= 5 * low   # a break that moves more than fivefold between months is not a break
         top, bottom = axes[0, col], axes[1, col]
         g = g[(g.center >= 10) & (g.center <= 10000)]
         top.plot(g.center, g.density, color=BLUE, lw=2, label="Actual users")
@@ -95,20 +96,22 @@ def main():
         for ax in (top, bottom):
             ax.set_xscale("log")
             ax.set_xlim(10, 10000)
-            ax.set_xticks([10, 100, 250, 1000, 10000], ["10", "100", "250", "1,000", "10,000"])
+            ax.set_xticks([10, 100, 500, 1000, 10000], ["10", "100", "500", "1,000", "10,000"])
             ax.minorticks_off()
-            ax.axvspan(low, high, color=MUTED, alpha=0.13, lw=0)
+            if stable:
+                ax.axvspan(low, high, color=MUTED, alpha=0.13, lw=0)
             ax.set_facecolor(SURFACE)
             ax.grid(color=GRID, lw=0.8)
             ax.set_axisbelow(True)
             ax.spines[:].set_visible(False)
             ax.tick_params(length=0)
-        bottom.text(low / 1.08, 0.5, f"break: {low:,} to {high:,}", color=INK, fontsize=9.5, ha="right")
+        label = f"break: {low:,} to {high:,}" if stable else "no stable break"
+        bottom.text(low / 1.08 if stable else 11, 0.44, label, color=INK, fontsize=9.5, ha="right" if stable else "left")
     axes[0, 0].set_ylabel("Users at each event count (log scale)")
     axes[1, 0].set_ylabel("Actual / human curve, one line per month")
-    fig.suptitle("Events per day leave the human curve at about 160 to 280; events per month have no stable break",
+    fig.suptitle("Events per day leave the human curve at about 500 to 1,260; events per month have no stable break",
                  x=0.02, ha="left", fontsize=14, fontweight="bold")
-    fig.text(0.02, 0.012, "GH Archive public events, Dec 2025 to Jun 2026, accounts not already named as bots. "
+    fig.text(0.02, 0.012, "GH Archive public events, Oct 2024 to Apr 2025, accounts not already named as bots. "
              "Shaded: range of the monthly break points.", color=MUTED, fontsize=9)
     fig.tight_layout(rect=(0.01, 0.03, 1, 0.97))
     fig.savefig(FOLDER / "histogram.png", dpi=170, facecolor=SURFACE)
