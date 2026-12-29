@@ -7,6 +7,9 @@ A comparison of 34 dashboard tools for this project, scored on 18 criteria. Meas
 1. dbt Charts replaced Data Studio first, on one condition: a filter change on its hosted page had to take about a second. It took 12.
 2. The same page was then built in Observable Framework. A month change took about 0.04 seconds, and it looked far better side by side.
 
+Both are still online to compare: [Observable Framework](https://tacio.github.io/cadence/dashboard/), the dashboard, and
+[dbt Charts](https://dbtcharts.com/ubiquiser/cadence/d/user-growth), kept for contrast and built from [`charts/`](../../charts/user-growth.yml).
+
 **Why the ranking missed it: the AI scoring wasn't good enough.** Agents scored each tool from facts, documentation and a few screenshots, which was
 probably too little evidence to judge how a tool looks and feels in use. They gave dbt Charts 4.0 for visual appeal and Framework 4.5, a gap far
 smaller than the one between the two finished pages. Different weights would not have fixed it: with visual appeal counting four times as much,
