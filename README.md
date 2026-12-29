@@ -4,9 +4,9 @@
 GitHub, and this project tracks it the way a growth team would: DAU, WAU, MAU, stickiness, and
 how many users are new, retained, resurrected or churned each month.
 
-**Dashboard:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/) (dbt Charts, built from [`charts/user-growth.yml`](charts/user-growth.yml))  
+**Dashboard:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/) (Observable Framework, source in [`dashboard/`](dashboard))  
 **Data model docs:** [dbt docs site](https://tacio.github.io/cadence/dbt/) (every model, column, test and the lineage graph)  
-**Dashboard tool study:** [34 tools scored on 18 criteria](docs/dashboard-tools/README.md) (decision matrix, permissions, speed test)  
+**Dashboard tool study:** [34 tools scored on 18 criteria](docs/dashboard-tools/README.md) (and why the choice went against the ranking)  
 
 ![Dashboard](docs/dashboard.png)
 
@@ -69,8 +69,9 @@ int_human_activity_daily  (view: bots removed)
 All transformation logic lives in [dbt](https://www.getdbt.com/) models under [`models/`](models), in layers:
 `base_` is the only model that reads GH Archive, `stg_` cleans it, `int_` holds reusable building blocks,
 `dim_` and `fct_` are the dimensional model, and `mart_` tables are small and dashboard-ready.
-The dashboard reads only `mart_` tables. It is one YAML file rendered with dbt Charts:
-[docs/dashboard.md](docs/dashboard.md) has the steps, and [docs/dashboard-tools](docs/dashboard-tools/README.md) why it replaced Data Studio.
+The dashboard reads only `mart_` tables. It is a static page built with Observable Framework that ships its data with it, so opening it or
+changing the month never queries BigQuery. [docs/dashboard.md](docs/dashboard.md) has the steps, [docs/dashboard-tools](docs/dashboard-tools/README.md) the tool study,
+and [docs/decisions.md](docs/decisions.md) every decision with its reason.
 
 ## Engineering highlights
 
@@ -79,7 +80,7 @@ The dashboard reads only `mart_` tables. It is one YAML file rendered with dbt C
 - **Raw stays raw.** `base_user_day` keeps bots and event types as they come. The event taxonomy is a seed and the bot rule lives in `dim_users`, so changing either never means reloading GH Archive.
 - **Cost control from v0 on.** Reading 3 columns instead of `select *` cut the first scan from 443 GiB to 16 GiB (-96%). v0 and v1 together used 59 GiB; v2 used 465 GiB: 306 GiB for the first build, including the 146.6 GiB all-years backfill, and 159 GiB to check and load the new window. That is 45% of the free 1 TiB, $0.
 - **Exact rolling distinct counts without a row explosion.** Each active day adds +1 to a user's window and removes it 7 or 28 days later (or at their next active day); a running sum gives exact WAU and MAU in one pass. The L28 histogram uses the same idea one level deeper: at each change point a user moves from one bucket to another, so a running sum per bucket gives every day's histogram without expanding 165M user-days into 4.6B rows.
-- **Tested, not assumed.** `dbt build` runs 68 tests: keys are unique and not null at every model's stated grain; states and ranges are valid; tiers add up to the event total; and five business rules hold (active this month = active last month + new + resurrected - churned; DAU ≤ WAU ≤ MAU; the L28 histogram sums to MAU every day; every cohort is 100% at month 0; a "new" user's first event falls in that month). A data-quality test fails any day whose DAU is more than 50% off its trailing week, which is how a GH Archive collection gap would show up. [`sql/checks.sql`](sql/checks.sql) matches account counts against a direct count from GH Archive.
+- **Tested, not assumed.** `dbt build` runs 68 tests: keys are unique and not null at every model's stated grain; states and ranges are valid; tiers add up to the event total; and five business rules hold (active this month = active last month + new + resurrected - churned; DAU ≤ WAU ≤ MAU; the L28 histogram sums to MAU every day; every cohort is 100% at month 0; a "new" user's first event falls in that month). A data-quality test fails any day whose DAU is more than 50% off its trailing week, which catches a sudden collection failure. It can't see a slow loss like the one below. [`sql/checks.sql`](sql/checks.sql) matches account counts against a direct count from GH Archive.
 - **Guardrails in config.** Each dbt target has `maximum_bytes_billed` (5 GiB dev, 10 GiB prod), so a bad query fails instead of billing; the full refresh runs in monthly batches to stay under it. Dev tables expire after 7 days.
 - **A broken source, caught and measured.** GH Archive's daily total looked steady in 2026, but the event mix, a missing weekend dip and independent star counts showed it was losing most events: 1.7% of stars captured in late June 2026. v2 moved to the last months before the break. See [why v2 uses Sep 2024 to Apr 2025](docs/source-gap/README.md).
 
@@ -93,6 +94,7 @@ The dashboard reads only `mart_` tables. It is one YAML file rendered with dbt C
 | v3 | The pipeline runs unattended for 7 days, every change checked in CI | Planned |
 | v4 | The platform rebuilds in a new project from the repo in under 30 minutes (Terraform) | Planned |
 | v5 | Production readiness: alerts, SLAs, contracts, semantic layer | Planned |
+| Later | GitHub activity can be measured after May 2025 despite the [events GH Archive is missing](docs/source-gap/README.md) | Idea |
 
 ## How it was built
 

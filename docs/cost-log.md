@@ -18,7 +18,9 @@ Column pruning alone cuts the Mar to Jul scan by **96%** (443 GiB to 16 GiB).
 Shard pruning with `_TABLE_SUFFIX` matters just as much: `githubarchive.day.*` covers every day since 2011,
 and a dry run over all of it did not even finish in 2 minutes.
 
-## Runs
+## v0 and v1 runs (2026-12-08)
+
+### v0
 
 | Date | File | Bytes processed | Bytes billed | Notes |
 | --- | --- | --- | --- | --- |
@@ -27,6 +29,14 @@ and a dry run over all of it did not even finish in 2 minutes.
 | 2026-12-08 | sql/02 to 04 (metrics tables) | 1.23 GiB each | 1.23 GiB each | Read only user_day, never GH Archive |
 | 2026-12-08 | sql/checks.sql | 1.44 GiB | 1.44 GiB | Includes the raw DAU hand check on 2 days |
 
+**v0 total, all 20 jobs: 41.6 GiB billed, about 4% of the monthly free 1 TiB, $0.**
+Storage: 2.84 GiB of the 10 GiB free.
+A dashboard load read only `daily_metrics`, `kpi_monthly` and `monthly_lifecycle` (each a few KB; BigQuery bills a 10 MB minimum per table).
+
+### v1
+
+| Date | File | Bytes processed | Bytes billed | Notes |
+| --- | --- | --- | --- | --- |
 | 2026-12-08 | dbt build, dev (v1, 8 models + 34 tests) | ~8.3 GiB | ~8.3 GiB | Reads only cadence.user_day. Largest: int_user_activity_monthly 1.8 GiB, mart_kpi_daily 1.2 GiB |
 | 2026-12-08 | dbt build, prod (v1) | ~7.8 GiB | ~7.8 GiB | Same models into `cadence` |
 | 2026-12-08 | analyses/reconcile_v0.sql (dev and prod) | <1 MiB | 20 MiB | 0 rows differ from v0 |
@@ -39,10 +49,6 @@ Storage after v1: 6.5 GiB (user_day 2.8, plus int and fct tables 1.8 in each of 
 `mart_lifecycle_monthly` first excluded the warm-up month with `where not is_warm_up_month`. BigQuery cannot prune partitions on a boolean column,
 so it read every month of `fct_user_lifecycle_monthly`: **586 MiB**. Filtering on the partition column instead
 (`where month > date_trunc(window_start, month)`) skips the March partition: **468 MiB (-20%)**. `mart_kpi_monthly` went from 784 to 615 MiB the same way.
-
-**v0 total, all 20 jobs tonight: 41.6 GiB billed, about 4% of the monthly free 1 TiB, $0.**
-Storage: 2.84 GiB of the 10 GiB free.
-A dashboard load reads only `daily_metrics`, `kpi_monthly` and `monthly_lifecycle` (each a few KB; BigQuery bills a 10 MB minimum per table).
 
 ## v2 (2026-12-08): incremental models, Nov 2025 to Jun 2026
 
@@ -102,24 +108,9 @@ quota forces them, as it did here (10 GiB prod cap, ~0.2 TiB daily quota).
 | 2026-12-09 | dbt build, prod, everything downstream of dim_users + 71 tests | 32.03 GiB | all pass |
 | 2026-12-09 | sql/checks.sql | 0.31 GiB | match |
 
-**v2 total: 306 GiB, 30% of the free tier, $0.** The hypothesis (under 25%) missed by 5 points. Where it went:
+**First build of v2: 306 GiB, 30% of the free tier, $0** (465 GiB after the move to the new window, below). The hypothesis (under 25%) missed by 5 points. Where it went:
 the backfill (147) was planned; batching overhead (~11) and building the marts twice, before and after the
 backfill (~32), were not. Running the backfill first would have kept v2 near 26%.
-
-### Storage after v2
-| Table | Rows | Logical | Physical |
-| --- | --- | --- | --- |
-| base_user_day | 155.4M | 9.22 GiB | 1.88 GiB |
-| int_user_activity_daily | 155.4M | 8.80 GiB | |
-| fct_user_lifecycle_monthly | 72.4M | 2.15 GiB | |
-| int_user_activity_monthly | 49.1M | 2.20 GiB | |
-| dim_users | 22.7M | 1.69 GiB | |
-| user_first_seen (backfill) | 83.9M | 1.25 GiB | |
-| user_day (v1 source, no longer read) | 82.5M | 2.84 GiB | |
-
-Logical storage is now ~28 GiB, over the 10 GiB free tier: about $0.35 a month at $0.02/GiB. base_user_day compresses
-5x (logical 9.2 vs physical 1.9 GiB), so switching the dataset to physical storage billing would bring it back under
-the free tier. Dropping the unused v1 `user_day` saves 2.8 GiB.
 
 ### Bot cutoff analysis (analyses/bot_cutoff.sql)
 | Query | Billed | Notes |
@@ -167,7 +158,30 @@ Checks: 1,245,610,089 events loaded, equal to the day-table count on all 242 day
 on both days (770,128 and 791,967 accounts). **v2 total: 465 GiB, 45% of the free tier, $0** (306 + 16.8 + 142.6;
 the bot pilot is counted apart). The reload hit the ~0.2 TiB daily quota at the end of the day.
 
-### Dashboard
+### Storage after the reload (2026-12-28)
+| Table | Rows | Logical | Physical |
+| --- | --- | --- | --- |
+| base_user_day | 165.3M | 10.61 GiB | 3.75 GiB |
+| int_user_activity_daily | 165.3M | 9.27 GiB | 3.46 GiB |
+| base_user_day_2026 (backup of the damaged months) | 155.4M | 9.22 GiB | 1.78 GiB |
+| user_day (v1 source, no longer read) | 82.5M | 2.84 GiB | 0.89 GiB |
+| fct_user_lifecycle_monthly | 70.7M | 2.20 GiB | 0.47 GiB |
+| int_user_activity_monthly | 49.3M | 2.20 GiB | 0.36 GiB |
+| dim_users | 21.4M | 1.57 GiB | 0.55 GiB |
+| user_first_seen (backfill) | 83.9M | 1.25 GiB | 0.24 GiB |
+| **Total** | | **39.16 GiB** | **11.5 GiB** |
+
+Logical storage is over the 10 GiB free tier: about $0.58 a month at $0.02/GiB. Dropping the unused `user_day` would save 2.84 GiB.
+Physical size was read right after the reload and may still include old versions of the rewritten tables.
+
+## Dashboard
+None of these read GH Archive. Opening the Observable Framework page or changing its month costs nothing.
+
 | Step | Billed |
 | --- | --- |
-| Render charts/user-growth.yml as a static page and image (2026-12-28) | 50 MiB |
+| Render the dbt Charts page (charts/user-growth.yml) as a static page and image (2026-12-28) | 50 MiB |
+| Check that a cached-rows version of the dbt Charts page gives the same output (2026-12-28, version not used) | 120 MiB |
+| Each new month chosen on the hosted dbt Charts page, still online for contrast | 40 MiB |
+| First export of the marts for the Observable Framework page (2026-12-28) | 60 MiB |
+| Test of scripts/export_dashboard_data.sh: same values (2026-12-28) | 60 MiB |
+| dbt docs regenerated twice (2026-12-28) | 240 MiB |

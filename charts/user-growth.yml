@@ -1,4 +1,5 @@
-# The project's dashboard. Reads mart_ tables (and dim_date) only. How to run and publish it: docs/dashboard.md
+# Kept for contrast with the dashboard in dashboard/ (docs/dashboard-tools/README.md). Reads mart_ tables (and dim_date) only.
+# The hosted page at https://dbtcharts.com/ubiquiser/cadence/ is built from this file on main.
 title: "GitHub Users, Oct 2024 to Apr 2025: A Holiday Dip, Then 18% Growth"
 text: "Source: GH Archive, bots removed. [github.com/tacio/cadence](https://github.com/tacio/cadence)"
 source: cadence

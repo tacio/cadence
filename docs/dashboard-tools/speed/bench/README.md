@@ -11,7 +11,7 @@ and writes the medians to `result.json`. Everything ran on one 4-core machine on
 | ECharts | 6.1.0 | Static page, rows baked into a JSON file |
 | Dash | 4.5.2 | Rows loaded into memory at start, two workers |
 | Streamlit | 1.69.0 | Rows kept in memory with `st.cache_data`, behind a gzip proxy |
-| dbt Charts | 1.0.0 | `dct serve` on this machine, once with its cache and once without. The hosted version was not tested |
+| dbt Charts | 1.0.0 | `dct serve` on this machine, once with its cache and once without. The hosted version was tested later, on the real page (see the [study](../../README.md#speed-test)) |
 | Evidence | 0.18.0 | Official container, default settings |
 | Metabase | `latest` image of 2026-12-27 | Official container, default settings, public link |
 

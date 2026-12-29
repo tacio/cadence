@@ -14,9 +14,12 @@ Current version: **v2**. Hypothesis: incremental, partition-aware models cover t
 - `seeds/` event_type_tiers (contributor vs light) and known_bots; `macros/` load-range and rolling-count helpers
 - `scripts/backfill_base_user_day.sh` full refresh of base_user_day in monthly batches (each under the 10 GiB prod cap)
 - `tests/` singular dbt tests (business rules); `analyses/` one-off SQL compiled by dbt (not run by `dbt build`)
+- `dashboard/` Observable Framework source of the dashboard; `npm run build` writes `docs/dashboard` (see `docs/dashboard.md`). `scripts/export_dashboard_data.sh` refreshes its CSV files from the marts
+- `charts/`, `dbt_charts.yml` the earlier dbt Charts page, kept online for contrast only
 - `docs/dbt/index.html` static dbt docs site (`dbt docs generate --target prod --static`, then copy target/static_index.html)
 - `docs/cost-log.md` every query against GH Archive with measured bytes
 - `docs/decisions.md` one line per decision, newest first
+- `docs/source-gap/` why the data stops in April 2025; `docs/dashboard-tools/` the dashboard tool study
 
 ## Agentic development
 Claude Code writes the code; the owner is the tech lead and reviews every change.
@@ -48,4 +51,5 @@ Branch per brief, conventional commits, never push to main without review,
 never commit credentials, keys or `profiles.yml`.
 
 ## Definition of done
-`dbt build` green, `sql/checks.sql` matches, cost logged, dbt docs regenerated if models changed, README updated if user-visible.
+`dbt build` green, `sql/checks.sql` matches, cost logged, dbt docs regenerated if models changed,
+dashboard data exported and page rebuilt if mart numbers changed (check its fixed headings too), README updated if user-visible.

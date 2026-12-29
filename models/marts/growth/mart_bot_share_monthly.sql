@@ -1,5 +1,5 @@
 -- Grain: one row per calendar month per account type (human, or the rule that flagged a bot).
--- How much of GH Archive's activity is automation, and which rule caught it. Feeds the Depth page.
+-- How much of GH Archive's activity is automation, and which rule caught it. Read by the dashboard.
 -- Reads every account, bots included, so it is the one mart that does not start from int_human_activity_daily.
 with
 

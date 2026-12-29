@@ -9,7 +9,7 @@ metabase,Metabase,Self-service
 superset,Apache Superset,Self-service
 redash,Redash,Self-service
 grafana,Grafana,Self-service
-data-studio,Data Studio (today),Self-service
+data-studio,Data Studio,Self-service
 dash,Plotly Dash,Data science
 streamlit,Streamlit,Data science
 quarto,Quarto,Data science
