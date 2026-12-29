@@ -166,3 +166,8 @@ the bot pilot is counted apart). The reload hit the ~0.2 TiB daily quota at the 
 | Step | Billed |
 | --- | --- |
 | Render charts/user-growth.yml as a static page and image (2026-12-28) | 50 MiB |
+| Check that a cached-rows version of the dbt Charts page gives the same output (2026-12-28, not kept) | 120 MiB |
+| Each new month chosen on the hosted dbt Charts page (2026-12-28, not kept) | 40 MiB |
+| First export of the marts for the Observable Framework page (2026-12-28) | 60 MiB |
+| Test of scripts/export_dashboard_data.sh: same values (2026-12-28) | 60 MiB |
+| dbt docs with the dashboard exposure (2026-12-28) | 120 MiB |

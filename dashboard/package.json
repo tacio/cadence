@@ -1,0 +1,18 @@
+{
+  "name": "cadence-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "observable preview",
+    "build": "rm -rf ../docs/dashboard && observable build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@observablehq/framework": "1.13.4",
+    "@observablehq/plot": "0.6.19",
+    "d3-array": "3.2.5",
+    "d3-time-format": "4.1.1"
+  }
+}

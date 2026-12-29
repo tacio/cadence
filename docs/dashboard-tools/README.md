@@ -2,8 +2,18 @@
 
 A comparison of 34 dashboard tools for this project, scored on 18 criteria. Measured and scored on 2026-12-27.
 
-**Status: decided on 2026-12-28.** dbt Charts replaced Data Studio (see [docs/dashboard.md](../dashboard.md)). It is published as a static page, so the two tests
-below still apply only if the hosted version is used later.
+**Status: decided on 2026-12-28, against this ranking.** The dashboard is built with [Observable Framework](../dashboard.md), 18th in the matrix.
+
+1. dbt Charts replaced Data Studio first, on one condition: a filter change on its hosted page had to take about a second. It took 12.
+2. The same page was then built in Observable Framework. A month change took about 0.04 seconds, and it looked far better side by side.
+
+**Why the ranking missed it: the AI scoring wasn't good enough.** Agents scored each tool from facts, documentation and a few screenshots, which was
+probably too little evidence to judge how a tool looks and feels in use. They gave dbt Charts 4.0 for visual appeal and Framework 4.5, a gap far
+smaller than the one between the two finished pages. Different weights would not have fixed it: with visual appeal counting four times as much,
+dbt Charts and Dash still tied for first.
+
+Better scoring is out of scope for this project, so the scores below stay as they were. Don't rule a tool out because of
+its rank; build a page in the ones that interest you. The measured facts (prices, permissions, repository activity, speed test) don't depend on the scoring.
 
 ## Result
 
@@ -13,7 +23,7 @@ below still apply only if the hosted version is used later.
   so the choice comes down to what matters most:
   - **dbt Charts** fits the repo best. It reads the dbt models with `ref()`, puts each dashboard in dbt lineage, and checks dashboards and their queries in a pull request.
   - **Plotly Dash** is faster. In the [speed test](#speed-test) a filter change took 0.3 seconds, against 1.2 to 3 seconds in dbt Charts. But every filter is hand-written code, and free apps sleep after 15 minutes.
-- **Recommendation: try dbt Charts first, on one page, and keep it only if it passes two tests.** Its free plan must allow a public link, and a filter
+- **Recommendation at the time: try dbt Charts first, on one page, and keep it only if it passes two tests.** Its free plan must allow a public link, and a filter
   change on the hosted page must take about a second or less. If either fails, use Dash. dbt Charts is also four months old, and its prices are still marked as estimates.
 - **For a company, Rill leads (4.31), then Power BI and Panel (both 4.20).** Rill and Power BI have all four permission features built in.
   Panel leaves most of them to your own code. The cheapest published price for all four is Power BI at $770 a month for 55 people.

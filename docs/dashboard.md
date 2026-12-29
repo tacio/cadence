@@ -1,79 +1,62 @@
 # Dashboard
 
-One page, [`charts/user-growth.yml`](../charts/user-growth.yml), built with [dbt Charts](https://docs.dbtcharts.com). It reads the `mart_` tables and
-`dim_date` through `ref()`. It replaced the Data Studio dashboard on 2026-12-28 ([why](dashboard-tools/README.md)).
+**Public page:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/)
 
-**Public page:** [tacio.github.io/cadence/dashboard](https://tacio.github.io/cadence/dashboard/). It is a snapshot, so the month filter works only
-locally or on the hosted version. The data window is fixed (Sep 2024 to Apr 2025), so the snapshot doesn't go out of date.
+One static page built with [Observable Framework](https://observablehq.com/framework/), source in [`dashboard/`](../dashboard). It replaced a
+dbt Charts page, which had replaced Data Studio ([why](dashboard-tools/README.md)).
 
-**Not on the page yet:** retention, L28 and bot share. Their marts exist (`mart_cohort_retention`, `mart_l28_histogram`, `mart_bot_share_monthly`).
+## How it works
+
+```
+mart_ tables ─► scripts/export_dashboard_data.sh ─► dashboard/src/data/*.csv ─► npm run build ─► docs/dashboard ─► GitHub Pages
+```
+
+- Six small CSV exports of the marts are in git. They hold totals only, no accounts.
+- [`dashboard.json.js`](../dashboard/src/data/dashboard.json.js) turns them into one 36 KB file when the page is built.
+- The page downloads that file once and filters in the browser. Opening the page or changing the month never queries BigQuery.
+- The data window is fixed (Sep 2024 to Apr 2025), so the page doesn't go out of date.
+- dbt knows the page as the exposure `user_growth_dashboard`, so `dbt ls -s +exposure:user_growth_dashboard` lists what it depends on.
+
+## Change the page
+
+Needs Node 20 or newer.
+
+```bash
+cd dashboard
+export OBSERVABLE_TELEMETRY_DISABLE=true   # Framework sends anonymous usage statistics unless this is set
+npm ci
+npm run dev      # local preview, reloads as you edit
+npm run build    # writes docs/dashboard; commit it, and the public page updates after the merge
+```
+
+| File | What it holds |
+|---|---|
+| `src/index.md` | The page: text and where each chart goes |
+| `src/components/charts.js` | Tiles and charts |
+| `src/components/calendar.js` | The calendar and the month filter |
+| `src/style.css` | Colours for light and dark, type and layout |
+
+The headings state findings as fixed text. If the data changes, check them against the new numbers.
+
+## Refresh the data
+
+Only needed when a mart changes. From the repo root, with `GCP_PROJECT` set:
+
+```bash
+scripts/export_dashboard_data.sh           # about 60 MiB of BigQuery reads
+cd dashboard && npm run build
+```
 
 ## What was tested
 
-- `dct validate --strict` passes, and it checks every table and column against the dbt models.
-- The month filter updates all four tiles and both charts. With stored query results a change took 0.7 seconds on one machine.
-- On the local server the page goes blank for over a second on each filter change, because `dct serve` reloads the whole page.
-- The April 2025 tiles should read 6.41M MAU, 741K average DAU, 11.6% stickiness and a 0.98 quick ratio, matching the README.
-- `dct validate` warns that it can't read the columns of `mart_kpi_daily`, because the model builds them with a loop. The warning is harmless.
+- All seven months update the tiles and charts, and every tile matches `mart_kpi_monthly`.
+- A month change took about 0.04 seconds on one machine, from a local server, with no network request.
+- axe-core finds no accessibility problems at phone width, in light and dark. The month filter works from the keyboard.
+- No sideways scrolling at 390 px and 1360 px.
 
-Not tested: the hosted version. Use it only if its free plan allows a public link and a filter change takes about a second or less.
+## Watch out for
 
-## 1. See it locally, with the month filter
-
-```bash
-export GCP_PROJECT=<your project id>
-export DO_NOT_TRACK=1                      # dct sends anonymous usage statistics unless this is set
-uv pip install -p .venv/bin/python "dbt-charts[bigquery]~=1.0"   # without uv, see below
-.venv/bin/dbt deps                         # installs exactly the packages the project lists
-.venv/bin/dbt parse --target prod          # dct reads table names from this
-.venv/bin/dct validate --warehouse charts  # BigQuery dry run, not billed
-.venv/bin/dct serve
-```
-
-If uv says no version matches because of `exclude-newer`, your uv setup skips recent releases, and 1.0.0 came out on 2026-12-22.
-Allow this one package by adding `--exclude-newer-package dbt-charts=2026-12-23` to that command, or wait until 2027-01-01.
-
-Without uv, run `.venv/bin/python -m ensurepip` and then `.venv/bin/python -m pip install "dbt-charts[bigquery]~=1.0"`.
-
-BigQuery bills at least 10 MB per table read, so a view that isn't stored yet costs about 50 MB of the free 1 TiB.
-
-## 2. Publish it
-
-The public page is a static file that GitHub Pages serves from `docs/`. With the setup from step 1:
-
-```bash
-.venv/bin/dct render charts/user-growth.yml --no-cache --format html -o docs/dashboard/index.html
-.venv/bin/dct render charts/user-growth.yml --format png -o docs/dashboard.png
-```
-
-Commit both files; the page updates after the merge. It costs about 50 MB of BigQuery reads.
-
-## 3. Optional: the hosted version
-
-This brings the month filter to the public page. It needs a dbt Charts account and a read-only BigQuery key.
-The platform reads the default branch.
-
-```bash
-# a read-only key that can see only the cadence dataset
-gcloud iam service-accounts create dbt-charts --project $GCP_PROJECT
-SA=dbt-charts@$GCP_PROJECT.iam.gserviceaccount.com
-gcloud projects add-iam-policy-binding $GCP_PROJECT --member serviceAccount:$SA --role roles/bigquery.jobUser
-bq show --format=prettyjson $GCP_PROJECT:cadence > /tmp/ds.json
-# add {"role": "READER", "userByEmail": "<the $SA address>"} to "access" in /tmp/ds.json, then:
-bq update --source /tmp/ds.json $GCP_PROJECT:cadence
-gcloud iam service-accounts keys create /tmp/dct-key.json --iam-account $SA
-
-.venv/bin/dct cloud login                  # sign up or sign in, and create an organization
-.venv/bin/dct cloud project connect git --org <org> --git-url https://github.com/tacio/cadence
-.venv/bin/dct cloud connection create --org <org> --type bigquery --keyfile /tmp/dct-key.json \
-  --set project=$GCP_PROJECT --set dataset=cadence --project <project> --map-all-sources
-rm /tmp/dct-key.json /tmp/ds.json
-.venv/bin/dct cloud status --org <org>     # says what is still missing
-
-# test 1: public link
-.venv/bin/dct cloud public allow --org <org>
-.venv/bin/dct cloud public allow --org <org> --project <project>
-.venv/bin/dct cloud access general public --org <org> --project <project>
-```
-
-Then open the link in a private window (test 1) and change the month a few times (test 2).
+- The newest Framework release is 1.13.4, from March 2026, and the one before it is from April 2025. The built page is plain HTML and JavaScript,
+  so it keeps working if the project stops.
+- `npm audit` reports 7 vulnerabilities in the packages that build the page.
+- Framework's page shell sets no language and blocks zooming on phones. `src/index.md` fixes both.

@@ -1,0 +1,36 @@
+month,account_type,is_likely_bot,accounts,events
+2024-10-01,[bot] login,true,4450,45230957
+2024-10-01,bot-like login,true,3432,745809
+2024-10-01,human,false,6069208,90315308
+2024-10-01,known bot list,true,8,241761
+2024-10-01,over 500 events in a day,true,2932,20626716
+2024-11-01,[bot] login,true,4541,51085402
+2024-11-01,bot-like login,true,3277,725311
+2024-11-01,human,false,6010799,85216938
+2024-11-01,known bot list,true,8,162160
+2024-11-01,over 500 events in a day,true,2955,19123231
+2024-12-01,[bot] login,true,4414,40933102
+2024-12-01,bot-like login,true,3374,727571
+2024-12-01,human,false,5840770,81375065
+2024-12-01,known bot list,true,8,274034
+2024-12-01,over 500 events in a day,true,3464,22432307
+2025-01-01,[bot] login,true,4749,46757804
+2025-01-01,bot-like login,true,3378,730732
+2025-01-01,human,false,5893280,86827785
+2025-01-01,known bot list,true,7,351716
+2025-01-01,over 500 events in a day,true,3245,22535079
+2025-02-01,[bot] login,true,5072,40039688
+2025-02-01,bot-like login,true,3364,703669
+2025-02-01,human,false,6205923,89027541
+2025-02-01,known bot list,true,8,291661
+2025-02-01,over 500 events in a day,true,3472,22617298
+2025-03-01,[bot] login,true,5453,42198085
+2025-03-01,bot-like login,true,3628,827131
+2025-03-01,human,false,6764926,100907565
+2025-03-01,known bot list,true,7,324980
+2025-03-01,over 500 events in a day,true,3448,27896972
+2025-04-01,[bot] login,true,5515,41245471
+2025-04-01,bot-like login,true,3698,809974
+2025-04-01,human,false,6688788,96383152
+2025-04-01,known bot list,true,8,320295
+2025-04-01,over 500 events in a day,true,3725,23677892
