@@ -179,4 +179,4 @@ None of these read GH Archive. Opening the Observable Framework page or changing
 | Each new month chosen on the hosted dbt Charts page, still online for contrast | 40 MiB |
 | First export of the marts for the Observable Framework page (2026-12-28) | 60 MiB |
 | Test of scripts/export_dashboard_data.sh: same values (2026-12-28) | 60 MiB |
-| dbt docs with the dashboard exposure (2026-12-28) | 120 MiB |
+| dbt docs regenerated twice (2026-12-28) | 240 MiB |
