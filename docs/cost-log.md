@@ -112,23 +112,6 @@ quota forces them, as it did here (10 GiB prod cap, ~0.2 TiB daily quota).
 the backfill (147) was planned; batching overhead (~11) and building the marts twice, before and after the
 backfill (~32), were not. Running the backfill first would have kept v2 near 26%.
 
-### Storage after the first v2 build
-Not measured again after the move to Sep 2024 to Apr 2025, which also added the backup `base_user_day_2026`.
-
-| Table | Rows | Logical | Physical |
-| --- | --- | --- | --- |
-| base_user_day | 155.4M | 9.22 GiB | 1.88 GiB |
-| int_user_activity_daily | 155.4M | 8.80 GiB | |
-| fct_user_lifecycle_monthly | 72.4M | 2.15 GiB | |
-| int_user_activity_monthly | 49.1M | 2.20 GiB | |
-| dim_users | 22.7M | 1.69 GiB | |
-| user_first_seen (backfill) | 83.9M | 1.25 GiB | |
-| user_day (v1 source, no longer read) | 82.5M | 2.84 GiB | |
-
-Logical storage is now ~28 GiB, over the 10 GiB free tier: about $0.35 a month at $0.02/GiB. base_user_day compresses
-5x (logical 9.2 vs physical 1.9 GiB), so switching the dataset to physical storage billing would bring it back under
-the free tier. Dropping the unused v1 `user_day` saves 2.8 GiB.
-
 ## Bot heuristic pilot, June 2026 (2026-12-28)
 Only the first query reads GH Archive; the rest read its temporary copy (`cadence_dev.bot_pilot_events_202606`, expires after 7 days) or prod tables. `sql/04` and `sql/05` are on branch `analysis/bot-features`.
 
@@ -169,6 +152,22 @@ Only the first query reads GH Archive; the rest read its temporary copy (`cadenc
 Checks: 1,245,610,089 events loaded, equal to the day-table count on all 242 days; all tests pass; the hand check matches
 on both days (770,128 and 791,967 accounts). **v2 total: 465 GiB, 45% of the free tier, $0** (306 + 16.8 + 142.6;
 the bot pilot is counted apart). The reload hit the ~0.2 TiB daily quota at the end of the day.
+
+### Storage after the reload (2026-12-28)
+| Table | Rows | Logical | Physical |
+| --- | --- | --- | --- |
+| base_user_day | 165.3M | 10.61 GiB | 3.75 GiB |
+| int_user_activity_daily | 165.3M | 9.27 GiB | 3.46 GiB |
+| base_user_day_2026 (backup of the damaged months) | 155.4M | 9.22 GiB | 1.78 GiB |
+| user_day (v1 source, no longer read) | 82.5M | 2.84 GiB | 0.89 GiB |
+| fct_user_lifecycle_monthly | 70.7M | 2.20 GiB | 0.47 GiB |
+| int_user_activity_monthly | 49.3M | 2.20 GiB | 0.36 GiB |
+| dim_users | 21.4M | 1.57 GiB | 0.55 GiB |
+| user_first_seen (backfill) | 83.9M | 1.25 GiB | 0.24 GiB |
+| **Total** | | **39.16 GiB** | **11.5 GiB** |
+
+Logical storage is over the 10 GiB free tier: about $0.58 a month at $0.02/GiB. Dropping the unused `user_day` would save 2.84 GiB.
+Physical size was read right after the reload and may still include old versions of the rewritten tables.
 
 ## Dashboard
 None of these read GH Archive. Opening the Observable Framework page or changing its month costs nothing.

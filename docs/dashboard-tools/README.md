@@ -282,7 +282,7 @@ A company:
 ## Limits
 
 - **Most tools were not installed.** Six were run for the speed test. Everything else rests on documentation, source code and screenshots.
-- **Hosted tools were not timed.** That includes Data Studio, Power BI and Rill. When page size or a loading sign could not be confirmed, the lower score was used.
+- **Hosted tools were not timed for the scores.** That includes Data Studio, Power BI and Rill. Only dbt Charts was timed later, with one click per month. When page size or a loading sign could not be confirmed, the lower score was used.
 - **Each judged score is one AI opinion.** The random test above shows how much that matters.
 - **Unconfirmed facts count against a tool.** They are listed in [open_points.csv](open_points.csv). If all went the tools' way, dbt Charts would come
   first in both cases. For a company that needs row-level security, which no page mentions.
