@@ -1,0 +1,8 @@
+# dbt Charts project (https://docs.dbtcharts.com). Boards live in charts/ and read the dbt marts with ref().
+# Kept for contrast; the dashboard is in dashboard/.
+sources:
+  cadence:
+    type: dbt_profile
+    target: prod   # the marts in the `cadence` dataset, as in profiles.example.yml
+
+published_to: "https://dbtcharts.com/ubiquiser/cadence/"
