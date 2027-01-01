@@ -4,6 +4,7 @@ Newest first, grouped by version. One line each: date, decision, why. A decision
 
 ## v2
 
+- 2027-01-01: Kept the bot cutoff at 500 events in a day. In the events-per-user histogram, daily activity leaves the human curve at about 630 (501 to 1,259 by month), and any cutoff from 150 to 1,000 moves April DAU by less than 1% ([bot-cutoff](bot-cutoff/README.md)). A first run had pointed to 250, on the months when GH Archive was losing events.
 - 2026-12-28: Observable Framework is the dashboard tool. Data Studio went first (31st of 34 in the [tool study](dashboard-tools/README.md): nothing about it lives in git and CI can't check it). dbt Charts replaced it for a day, but looked dated, and its hosted page took 12 seconds to show a new month. Built side by side, the Framework page looks far better and changes month in about 0.04 seconds, because its data ships with it. The price: about 575 lines of code instead of 135, and a data export to rerun when the marts change (scripts/export_dashboard_data.sh).
 - 2026-12-28: Left the tool study's scores as they were, although they put Framework 18th. The AI scoring wasn't good enough, probably because facts and screenshots were too little evidence to judge look and feel. Improving it is out of scope; the study says so at the top.
 - 2026-12-28: Kept the hosted dbt Charts page online for contrast. It is built from charts/ and dbt_charts.yml on main, so those two files stay.

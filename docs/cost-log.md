@@ -112,6 +112,13 @@ quota forces them, as it did here (10 GiB prod cap, ~0.2 TiB daily quota).
 the backfill (147) was planned; batching overhead (~11) and building the marts twice, before and after the
 backfill (~32), were not. Running the backfill first would have kept v2 near 26%.
 
+### Bot cutoff analysis (analyses/bot_cutoff.sql)
+| Query | Billed | Notes |
+| --- | --- | --- |
+| Histograms of events per user, by month and by day | **4.43 GiB** | dry run 4.43 GiB, on the damaged months Dec 2025 to Jun 2026, replaced by the run below; never reads GH Archive |
+| The same query on Oct 2024 to Apr 2025 (2026-12-29) | 4.67 GiB (dry run) | capped at 5 GiB |
+| `analyses/bot_cutoff_impact.sql` (2026-12-29) | 0.82 GiB (dry run) | capped at 2.5 GiB; brings the reload and its checks to 148 of the 150 GiB approved |
+
 ## Bot heuristic pilot, June 2026 (2026-12-28)
 Only the first query reads GH Archive; the rest read its temporary copy (`cadence_dev.bot_pilot_events_202606`, expires after 7 days) or prod tables. `sql/04` and `sql/05` are on branch `analysis/bot-features`.
 
