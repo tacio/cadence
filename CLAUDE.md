@@ -19,7 +19,8 @@ Current version: **v2**. Hypothesis: incremental, partition-aware models cover t
 - `docs/dbt/index.html` static dbt docs site (`dbt docs generate --target prod --static`, then copy target/static_index.html)
 - `docs/cost-log.md` every query against GH Archive with measured bytes
 - `docs/decisions.md` one line per decision, newest first
-- `docs/source-gap/` why the data stops in April 2025; `docs/dashboard-tools/` the dashboard tool study
+- `docs/source-gap/` why the data stops in April 2025; `docs/dashboard-tools/` the dashboard tool study;
+  `docs/bot-cutoff/` why an account over 500 events in a day counts as a bot
 
 ## Agentic development
 Claude Code writes the code; the owner is the tech lead and reviews every change.

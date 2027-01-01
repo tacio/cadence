@@ -17,7 +17,7 @@ how many users are new, retained, resurrected or churned each month.
 - **Four in five new users don't come back the next month.** Between 18% and 24% of a cohort is active one month later. Of the accounts that joined in October, 11% were active in April.
 - **Engagement is shallow.** At every month end, 46 to 48% of the 28-day MAU were active on exactly one of those 28 days, and under 4% on half of them or more. Stickiness (DAU / MAU) holds between 11% and 12%.
 - **GitHub keeps office hours.** Weekend DAU is 24 to 29% below weekday DAU in every month.
-- **Over 40% of public events are automation.** About 0.2% of accounts are flagged as bots (by [bot] login, a known-bots list, a bot-like login or more than 500 events in a day), and they produce 41 to 46% of the events each month. Without the flag, "activity" would mostly measure CI pipelines.
+- **Over 40% of public events are automation.** About 0.2% of accounts are flagged as bots (by [bot] login, a known-bots list, a bot-like login or [more than 500 events in a day](docs/bot-cutoff/README.md)), and they produce 41 to 46% of the events each month. Without the flag, "activity" would mostly measure CI pipelines.
 
 **Why not newer data?** GH Archive has been losing events since 24 May 2025, so newer months show the archive shrinking, not GitHub. [The evidence is here](docs/source-gap/README.md).
 

@@ -5,7 +5,7 @@ the data that supports that number, or a better one?
 
 **Answer: 500 holds up. Events per day leave the human curve at about 630, and between 500 and 1,260 depending on
 the month. Events per month have no stable break.** The exact number matters little: any cutoff from 150 to 1,000
-moves April's average DAU by less than 1% and its MAU by 0.2% or less.
+moves April's average DAU by less than 1% and its MAU by 0.2% or less. The rule stays at 500 (decided 2027-01-01).
 
 ![Events per user, by month and by day](histogram.png)
 
